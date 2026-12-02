@@ -143,7 +143,7 @@ service cloud.firestore {
         ))
         && (!('songs' in data) || (
           data.songs is list
-          && data.songs.size() <= 20
+          && data.songs.size() <= 100
           && (data.songs.size() == 0 || data.songs[0] is map)
         ))
         && (!('reactions' in data) || data.reactions is map);
@@ -220,13 +220,14 @@ service cloud.firestore {
 
     function isValidWebhookConfig(data) {
       return data.keys().hasAll(['id', 'updatedAt'])
-        && data.keys().hasOnly(['id', 'dailyMission', 'weeklyMission', 'newSong', 'updates', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'dailyMission', 'weeklyMission', 'newSong', 'updates', 'templates', 'updatedAt'])
         && isValidId(data.id)
         && data.updatedAt is timestamp
         && (!('dailyMission' in data) || (data.dailyMission is string && data.dailyMission.size() <= 512))
         && (!('weeklyMission' in data) || (data.weeklyMission is string && data.weeklyMission.size() <= 512))
         && (!('newSong' in data) || (data.newSong is string && data.newSong.size() <= 512))
-        && (!('updates' in data) || (data.updates is string && data.updates.size() <= 512));
+        && (!('updates' in data) || (data.updates is string && data.updates.size() <= 512))
+        && (!('templates' in data) || data.templates is map);
     }
 
     function isValidWebUpdate(data) {
@@ -267,7 +268,7 @@ service cloud.firestore {
         && incoming().id == userId
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time
-        && (isAdmin() || (isOwner(userId) && incoming().role == 'player'));
+        && ((isOwner(userId) && incoming().role == 'player') || isAdmin());
 
       allow update: if isVerified()
         && isValidId(userId)
@@ -505,7 +506,7 @@ service cloud.firestore {
     }
 
     match /webhooks/{webhookId} {
-      allow get: if isAdmin() && isValidId(webhookId);
+      allow get: if isStaff() && isValidId(webhookId);
       allow list: if isBootstrapAdmin();
 
       allow create: if isAdmin()
@@ -520,7 +521,7 @@ service cloud.firestore {
         && incoming().id == existing().id
         && incoming().updatedAt == request.time
         && incoming().diff(existing()).affectedKeys().hasOnly([
-          'dailyMission', 'weeklyMission', 'newSong', 'updates', 'updatedAt'
+          'dailyMission', 'weeklyMission', 'newSong', 'updates', 'templates', 'updatedAt'
         ]);
 
       allow delete: if isAdmin() && isValidId(webhookId);

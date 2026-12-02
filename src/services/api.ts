@@ -116,6 +116,7 @@ export async function publishToDiscord(id: string): Promise<{ success: boolean; 
   const headers = await getAuthHeadersWithFirebase();
   let postPayload: Article | null = null;
   let webhookUrl = '';
+  let webhookTemplate: any = undefined;
 
   try {
     postPayload = await fetchPostByIdFromFirestore(id);
@@ -130,6 +131,7 @@ export async function publishToDiscord(id: string): Promise<{ success: boolean; 
       if (cat && hooks[cat]) {
         const entry = hooks[cat];
         webhookUrl = typeof entry === 'string' ? entry : entry?.url || '';
+        webhookTemplate = typeof entry === 'object' ? entry?.template : undefined;
       }
     } catch {
       // Ignore
@@ -145,6 +147,7 @@ export async function publishToDiscord(id: string): Promise<{ success: boolean; 
     body: JSON.stringify({
       ...(postPayload || {}),
       ...(webhookUrl ? { webhookUrl } : {}),
+      ...(webhookTemplate ? { webhookTemplate } : {}),
     }),
   });
   const data = await safeJson(res, {});
@@ -354,7 +357,20 @@ export async function fetchDiscordWebhooks(): Promise<DiscordWebhooksConfig> {
 
 export async function updateDiscordWebhooks(config: DiscordWebhooksConfig): Promise<void> {
   if (auth.currentUser) {
-    await saveDiscordWebhooksInFirestore(config);
+    const saved = await saveDiscordWebhooksInFirestore(config);
+    // Best-effort sync to Express server webhooks.json so local server stays aligned with Firestore
+    getAuthHeadersWithFirebase()
+      .then((headers) =>
+        fetch('/api/admin/webhooks', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...headers,
+          },
+          body: JSON.stringify(saved),
+        })
+      )
+      .catch(() => {});
     return;
   }
   const headers = await getAuthHeadersWithFirebase();

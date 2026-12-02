@@ -10,21 +10,14 @@ export const ELEMENT_BASE_COLORS: Record<string, { color: string; hex: string; b
 
 const PRIMARY_ELEMENTS = ['Rush', 'Flow', 'Beat', 'Vibe', 'Chill'] as const;
 
-// Generate inline SVG element badge
-export function createDefaultElementSvg(name: string, primaryHex: string, secondaryHex?: string): string {
-  const isCombo = Boolean(secondaryHex && secondaryHex !== primaryHex);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
-    <defs>
-      <linearGradient id="grad_${name.replace(/[^a-zA-Z0-9]/g, '_')}" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="${primaryHex}" />
-        <stop offset="100%" stop-color="${isCombo ? secondaryHex : primaryHex}" />
-      </linearGradient>
-    </defs>
-    <rect width="48" height="48" rx="12" fill="#0C1017" stroke="${primaryHex}" stroke-opacity="0.4" stroke-width="2"/>
-    <polygon points="24,7 39,24 24,41 9,24" fill="url(#grad_${name.replace(/[^a-zA-Z0-9]/g, '_')})" opacity="0.9"/>
-    <circle cx="24" cy="24" r="5" fill="#FFFFFF" opacity="0.95"/>
-  </svg>`;
-  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+export function sanitizeElementImageUrl(url?: string): string {
+  if (!url) return '';
+  const trimmed = String(url).trim();
+  if (!trimmed) return '';
+  if (trimmed.toLowerCase().startsWith('data:image/svg+xml')) {
+    return '';
+  }
+  return trimmed;
 }
 
 export const ALL_ELEMENT_NAMES: string[] = [
@@ -79,10 +72,38 @@ export function buildDefaultElements(): ElementConfig[] {
       color: colorDesc,
       hexColor: primInfo.hex,
       secondaryHexColor: secInfo?.hex,
-      imageUrl: createDefaultElementSvg(name, primInfo.hex, secInfo?.hex),
+      imageUrl: '',
     };
   });
 }
+
+export const DISCORD_ELEMENT_EMOJIS: Record<string, string> = {
+  Beat: '<:Beat:1176283551113687051>',
+  'Beat/Chill': '<:Beat_Chill:1177564235090370561>',
+  'Beat/Flow': '<:Beat_Flow:1177564238588428330>',
+  'Beat/Rush': '<:Beat_Rush:1177564241767702589>',
+  'Beat/Vibe': '<:Beat_Vibe:1177564233651720253>',
+  Rush: '<:Rush:1176283545673666620>',
+  'Rush/Chill': '<:Rush_Chill:1177564262898614403>',
+  'Rush/Flow': '<:Rush_Flow:1177564264697974815>',
+  'Rush/Beat': '<:Rush_Beat:1177564253633380392>',
+  'Rush/Vibe': '<:Rush_Vibe:1177564267663343636>',
+  Vibe: '<:Vibe:1176283542343397407>',
+  'Vibe/Beat': '<:Vibe_Beat:1177564291025616916>',
+  'Vibe/Chill': '<:Vibe_Chill:1177564285308764242>',
+  'Vibe/Rush': '<:Vibe_Rush:1177564287233957958>',
+  'Vibe/Flow': '<:Vibe_Flow:1177564282188206140>',
+  Chill: '<:Chill:1176283540476924004>',
+  'Chill/Flow': '<:Chill_Flow:1177564272990109696>',
+  'Chill/Beat': '<:Chill_Beat:1177564280204312627>',
+  'Chill/Rush': '<:Chill_Rush:1177564271064911882>',
+  'Chill/Vibe': '<:Chill_Vibe:1177564276748197989>',
+  Flow: '<:Flow:1176283549331116133>',
+  'Flow/Beat': '<:Flow_Beat:1177564246658265158>',
+  'Flow/Chill': '<:Flow_Chill:1177564248239509585>',
+  'Flow/Rush': '<:Flow_Rush:1177564243487367199>',
+  'Flow/Vibe': '<:Flow_Vibe:1177564251402031115>',
+};
 
 function normalizePrimaryToken(token: string): string {
   const clean = token.trim();
@@ -98,12 +119,17 @@ export function normalizeElementName(elementName?: string): string {
     return '';
   }
 
-  if (trimmed.includes('/')) {
+  if (/[\/_\-\s]/.test(trimmed)) {
     const parts = trimmed
-      .split('/')
+      .split(/[\/_\-\s]+/)
       .map(normalizePrimaryToken)
       .filter(Boolean);
-    return parts.join('/');
+    if (parts.length === 2 && PRIMARY_ELEMENTS.includes(parts[0] as any) && PRIMARY_ELEMENTS.includes(parts[1] as any)) {
+      return `${parts[0]}/${parts[1]}`;
+    }
+    if (trimmed.includes('/')) {
+      return parts.join('/');
+    }
   }
   
   // Check if it's two primary element names concatenated without slash, e.g. BeatChill -> Beat/Chill, RushFlow -> Rush/Flow
@@ -115,6 +141,17 @@ export function normalizeElementName(elementName?: string): string {
     }
   }
   return normalizePrimaryToken(trimmed);
+}
+
+export function getDiscordElementEmoji(elementName?: string): string {
+  if (!elementName) return '';
+  const trimmed = String(elementName).trim();
+  if (!trimmed) return '';
+  if (/^<a?:[a-zA-Z0-9_]+:\d+>$/.test(trimmed)) return trimmed;
+
+  const normalized = normalizeElementName(trimmed);
+  if (!normalized) return '';
+  return DISCORD_ELEMENT_EMOJIS[normalized] || normalized;
 }
 
 export function getElementStyles(elementName: string) {
@@ -148,9 +185,7 @@ export function getElementData(elementName: string, customElements?: ElementConf
   );
   
   const styles = getElementStyles(cleanName);
-  const resolvedImageUrl = (custom?.imageUrl && custom.imageUrl.trim()) 
-    ? custom.imageUrl.trim() 
-    : createDefaultElementSvg(cleanName, styles.hexColor, styles.secondaryHexColor);
+  const resolvedImageUrl = sanitizeElementImageUrl(custom?.imageUrl);
   
   return {
     name: cleanName,

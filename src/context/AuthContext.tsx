@@ -7,7 +7,6 @@ import {
   fetchAllUsersFromFirestore,
   updateUserInFirestoreAsAdmin,
   deleteUserInFirestoreAsAdmin,
-  syncStreakLeaderboardEntryInFirestore,
 } from '../services/firestoreService';
 import { User } from '../types';
 import { safeJson } from '../utils/safeJson';
@@ -96,8 +95,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       const cred = await signInWithPopup(auth, googleProvider);
       if (cred.user) {
+        const idToken = await cred.user.getIdToken(true);
         const syncedUser = await syncFirebaseUserDocs(cred.user);
-        const idToken = await cred.user.getIdToken();
         setFirebaseUser(cred.user);
         setUser(syncedUser);
         setToken(idToken);
@@ -162,30 +161,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (profileData.bio !== undefined) fsUpdate.bio = String(profileData.bio).slice(0, 500);
       if (profileData.roBeatsRank !== undefined) fsUpdate.roBeatsRank = String(profileData.roBeatsRank).slice(0, 40);
       if (profileData.preferredNoteSpeed !== undefined) fsUpdate.preferredNoteSpeed = String(profileData.preferredNoteSpeed).slice(0, 20);
-      if (profileData.currentStreak !== undefined) fsUpdate.currentStreak = Number(profileData.currentStreak);
-      if (profileData.bestStreak !== undefined) fsUpdate.bestStreak = Number(profileData.bestStreak);
       await updateDoc(doc(db, 'users', uid), fsUpdate);
-
-      if (profileData.lastCheckInDate !== undefined) {
-        await updateDoc(doc(db, 'users', uid, 'private', 'info'), {
-          lastCheckInDate: String(profileData.lastCheckInDate).slice(0, 32),
-          updatedAt: serverTimestamp(),
-        }).catch(() => {});
-      }
-
-      if (
-        (updatedUser.currentStreak ?? 0) > 0 ||
-        (updatedUser.bestStreak ?? 0) > 0
-      ) {
-        syncStreakLeaderboardEntryInFirestore({
-          uid,
-          username: updatedUser.username,
-          displayName: updatedUser.displayName || updatedUser.username,
-          avatar: updatedUser.avatar || '',
-          currentStreak: Number(updatedUser.currentStreak) || 0,
-          bestStreak: Number(updatedUser.bestStreak) || 0,
-        }).catch(() => {});
-      }
 
       setUser(updatedUser);
       localStorage.setItem('robeats_current_user', JSON.stringify(updatedUser));

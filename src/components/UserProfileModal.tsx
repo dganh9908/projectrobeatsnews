@@ -6,7 +6,6 @@ import {
   Zap,
   User as UserIcon,
   Edit3,
-  Flame,
 } from 'lucide-react';
 import { User, RankConfig } from '../types';
 import { useAuth } from '../context/AuthContext';
@@ -43,7 +42,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
     fetchRanksList().then(setRanks).catch(() => {});
   }, []);
 
-  // When initialUser changes, fetch full profile so rank, streak, and role are up to date
+  // When initialUser changes, fetch full profile so rank and role are up to date
   useEffect(() => {
     if (!initialUser || !isOpen) return;
 
@@ -139,18 +138,11 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
             <h3 className="text-lg font-black text-white leading-tight font-display">{displayName}</h3>
             <p className="text-xs text-cyan-400 font-mono mt-0.5">@{username}</p>
 
-            {/* Role, Rank & Streak Badges */}
+            {/* Role & Rank Badges */}
             <div className="flex items-center gap-1.5 mt-2 flex-wrap justify-center">
               <span className={`text-[10px] uppercase font-bold tracking-wider px-2.5 py-0.5 rounded-full border ${roleColorClass}`}>
                 {roleName}
               </span>
-
-              {profileData.currentStreak && profileData.currentStreak > 0 && (
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full border bg-orange-950/80 text-orange-300 border-orange-500/40 flex items-center gap-1 shadow-xs">
-                  <Flame className="w-3 h-3 text-orange-400" />
-                  <span>{profileData.currentStreak}d Streak</span>
-                </span>
-              )}
 
               {rankObj && (
                 <span

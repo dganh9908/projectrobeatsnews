@@ -9,7 +9,6 @@ import { CreatePostModal } from './components/CreatePostModal';
 import { EditPostModal } from './components/EditPostModal';
 import { SongDetailsModal } from './components/SongDetailsModal';
 import { UserProfileModal } from './components/UserProfileModal';
-import { StreakModal } from './components/StreakModal';
 import { PrivacyPolicy } from './components/PrivacyPolicy';
 import { WebUpdatesPage } from './components/WebUpdatesPage';
 import { WelcomePopupModal } from './components/WelcomePopupModal';
@@ -64,9 +63,6 @@ export default function App() {
   // Account Modal State
   const [isAccountModalOpen, setIsAccountModalOpen] = useState(false);
   const [accountModalTab, setAccountModalTab] = useState<'login' | 'profile'>('login');
-
-  // Streak Modal State
-  const [isStreakModalOpen, setIsStreakModalOpen] = useState(false);
 
   // Admin Panel State
   const [isAdminPanelOpen, setIsAdminPanelOpen] = useState(false);
@@ -311,7 +307,6 @@ export default function App() {
         onOpenAccount={handleOpenAccount}
         onOpenAdminPanel={() => setIsAdminPanelOpen(true)}
         onOpenCreatePost={() => setIsCreatePostModalOpen(true)}
-        onOpenStreak={() => setIsStreakModalOpen(true)}
         isPrivacyPage={isPrivacyPage}
         onOpenPrivacy={() => navigateTo('/privacy')}
         isWebUpdatesPage={isWebUpdatesPage}
@@ -494,13 +489,6 @@ export default function App() {
           }}
         />
       )}
-
-      {/* Login Streak Modal */}
-      <StreakModal
-        isOpen={isStreakModalOpen}
-        onClose={() => setIsStreakModalOpen(false)}
-        onOpenAccount={handleOpenAccount}
-      />
 
       {/* Welcome Demo Website Pop-up */}
       <WelcomePopupModal

@@ -76,7 +76,7 @@ export async function onRequestPut(context) {
       maskPaths.push('coverImage');
     }
     if (Array.isArray(body.songs)) {
-      updateData.songs = body.songs.slice(0, 20);
+      updateData.songs = body.songs.slice(0, 100);
       maskPaths.push('songs');
     }
     if (Array.isArray(body.tags)) {

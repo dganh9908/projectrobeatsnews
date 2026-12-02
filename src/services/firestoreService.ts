@@ -141,7 +141,7 @@ function buildSafePostPayload(
     ? article.tags.filter((t): t is string => typeof t === 'string' && t.length > 0).slice(0, 15)
     : undefined;
   const safeSongs = Array.isArray(article.songs)
-    ? stripUndefinedDeep(article.songs.slice(0, 20))
+    ? stripUndefinedDeep(article.songs.slice(0, 100))
     : undefined;
 
   const base: Record<string, any> = {
@@ -470,7 +470,7 @@ export async function propagateSongUpdatesToPostsInFirestore(
       if (currentSongs.length === 0) continue;
 
       let changed = false;
-      const nextSongs = currentSongs.slice(0, 20).map((ps) => {
+      const nextSongs = currentSongs.slice(0, 100).map((ps) => {
         const merged = mergePostSongWithCatalog(ps, lookup);
         if (JSON.stringify(merged) !== JSON.stringify(ps)) {
           changed = true;
@@ -772,12 +772,14 @@ export async function fetchElementsFromFirestore(): Promise<ElementConfig[]> {
     const snap = await getDocs(collection(db, path));
     return snap.docs.map((d) => {
       const data = d.data();
+      const rawUrl = typeof data.imageUrl === 'string' ? data.imageUrl.trim() : '';
+      const cleanUrl = rawUrl.toLowerCase().startsWith('data:image/svg+xml') ? '' : rawUrl;
       return {
         name: String(data.name || d.id),
         color: String(data.color || 'Cyan'),
         hexColor: data.hexColor || undefined,
         secondaryHexColor: data.secondaryHexColor || undefined,
-        imageUrl: data.imageUrl || undefined,
+        imageUrl: cleanUrl || undefined,
       } as ElementConfig;
     });
   } catch (err) {
@@ -795,6 +797,8 @@ export async function saveElementsInFirestore(elements: ElementConfig[]): Promis
     const elementId = sanitizeFirestoreId((el as any).id || el.name.toLowerCase());
     const path = `elements/${elementId}`;
     const elRef = doc(db, 'elements', elementId);
+    const rawUrl = typeof el.imageUrl === 'string' ? el.imageUrl.trim() : '';
+    const cleanUrl = rawUrl.toLowerCase().startsWith('data:image/svg+xml') ? '' : rawUrl;
     const payload: Record<string, any> = stripUndefinedDeep({
       name: String(el.name || elementId).slice(0, 64),
       color: String(el.color || 'Cyan').slice(0, 64),
@@ -802,7 +806,7 @@ export async function saveElementsInFirestore(elements: ElementConfig[]): Promis
       ...(el.secondaryHexColor !== undefined
         ? { secondaryHexColor: String(el.secondaryHexColor || '').slice(0, 32) }
         : {}),
-      ...(el.imageUrl !== undefined ? { imageUrl: String(el.imageUrl || '').slice(0, 2048) } : {}),
+      ...(el.imageUrl !== undefined ? { imageUrl: cleanUrl.slice(0, 2048) } : {}),
     });
 
     try {
@@ -953,6 +957,22 @@ export async function fetchDiscordWebhooksFromFirestore(): Promise<DiscordWebhoo
   const path = 'webhooks/discord';
   try {
     const snap = await getDoc(doc(db, 'webhooks', 'discord'));
+    const buildEntry = (url: string, tpl?: any) => {
+      const cleanUrl = typeof url === 'string' ? url : '';
+      if (tpl && typeof tpl === 'object') {
+        const titleTemplate = typeof tpl.titleTemplate === 'string' ? tpl.titleTemplate : '';
+        const bodyTemplate = typeof tpl.bodyTemplate === 'string' ? tpl.bodyTemplate : '';
+        const footerTemplate = typeof tpl.footerTemplate === 'string' ? tpl.footerTemplate : '';
+        if (titleTemplate || bodyTemplate || footerTemplate) {
+          return {
+            url: cleanUrl,
+            template: { titleTemplate, bodyTemplate, footerTemplate },
+          };
+        }
+      }
+      return cleanUrl;
+    };
+
     if (!snap.exists()) {
       return {
         'Daily mission': '',
@@ -962,11 +982,12 @@ export async function fetchDiscordWebhooksFromFirestore(): Promise<DiscordWebhoo
       };
     }
     const data = snap.data();
+    const templates = data.templates && typeof data.templates === 'object' ? data.templates : {};
     return {
-      'Daily mission': data.dailyMission || '',
-      'Weekly mission': data.weeklyMission || '',
-      'New song': data.newSong || '',
-      'Updates': data.updates || '',
+      'Daily mission': buildEntry(data.dailyMission || '', templates['Daily mission']),
+      'Weekly mission': buildEntry(data.weeklyMission || '', templates['Weekly mission']),
+      'New song': buildEntry(data.newSong || '', templates['New song']),
+      'Updates': buildEntry(data.updates || '', templates['Updates']),
     };
   } catch (err) {
     handleFirestoreError(err, OperationType.GET, path);
@@ -984,14 +1005,36 @@ export async function saveDiscordWebhooksInFirestore(
   const webhookRef = doc(db, 'webhooks', 'discord');
   const extractUrl = (val: any) =>
     (typeof val === 'string' ? val : val?.url || '').trim().slice(0, 512);
+  const extractTemplate = (val: any) => {
+    const tpl = val && typeof val === 'object' ? val.template : undefined;
+    if (!tpl || typeof tpl !== 'object') return undefined;
+    const titleTemplate = typeof tpl.titleTemplate === 'string' ? tpl.titleTemplate.slice(0, 300) : '';
+    const bodyTemplate = typeof tpl.bodyTemplate === 'string' ? tpl.bodyTemplate.slice(0, 4000) : '';
+    const footerTemplate = typeof tpl.footerTemplate === 'string' ? tpl.footerTemplate.slice(0, 500) : '';
+    if (!titleTemplate.trim() && !bodyTemplate.trim() && !footerTemplate.trim()) return undefined;
+    return { titleTemplate, bodyTemplate, footerTemplate };
+  };
+
+  const categories = ['Daily mission', 'Weekly mission', 'New song', 'Updates'] as const;
+  const templatesMap: Record<string, { titleTemplate: string; bodyTemplate: string; footerTemplate: string }> = {};
+  for (const cat of categories) {
+    const tpl = extractTemplate(config[cat]);
+    if (tpl) {
+      templatesMap[cat] = tpl;
+    }
+  }
 
   const fieldsPayload = {
     dailyMission: extractUrl(config['Daily mission']),
     weeklyMission: extractUrl(config['Weekly mission']),
     newSong: extractUrl(config['New song']),
     updates: extractUrl(config['Updates']),
+    templates: templatesMap,
     updatedAt: serverTimestamp(),
   };
+
+  const buildResultEntry = (cat: (typeof categories)[number], url: string) =>
+    templatesMap[cat] ? { url, template: templatesMap[cat] } : url;
 
   try {
     const snap = await getDoc(webhookRef);
@@ -1001,10 +1044,10 @@ export async function saveDiscordWebhooksInFirestore(
       await setDoc(webhookRef, { id: 'discord', ...fieldsPayload });
     }
     return {
-      'Daily mission': fieldsPayload.dailyMission,
-      'Weekly mission': fieldsPayload.weeklyMission,
-      'New song': fieldsPayload.newSong,
-      'Updates': fieldsPayload.updates,
+      'Daily mission': buildResultEntry('Daily mission', fieldsPayload.dailyMission),
+      'Weekly mission': buildResultEntry('Weekly mission', fieldsPayload.weeklyMission),
+      'New song': buildResultEntry('New song', fieldsPayload.newSong),
+      'Updates': buildResultEntry('Updates', fieldsPayload.updates),
     };
   } catch (err) {
     handleFirestoreError(err, OperationType.WRITE, path);
@@ -1078,125 +1121,160 @@ export function getPermissionsForRole(role: UserRole): UserPermissions {
   };
 }
 
+const inFlightUserSyncs = new Map<string, Promise<User>>();
+
 export async function syncFirebaseUserDocs(firebaseUser: FirebaseUser): Promise<User> {
   const uid = sanitizeFirestoreId(firebaseUser.uid);
-  const role = await resolveUserRoleFromFirestore(firebaseUser);
-  const userRef = doc(db, 'users', uid);
-  const privateRef = doc(db, 'users', uid, 'private', 'info');
-
-  let existingPublic: any = null;
-  let existingPrivate: any = null;
-  try {
-    const [snap, privSnap] = await Promise.all([getDoc(userRef), getDoc(privateRef)]);
-    if (snap.exists()) existingPublic = snap.data();
-    if (privSnap.exists()) existingPrivate = privSnap.data();
-  } catch (err) {
-    handleFirestoreError(err, OperationType.GET, `users/${uid}`);
+  const existingSync = inFlightUserSyncs.get(uid);
+  if (existingSync) {
+    return existingSync;
   }
 
-  const baseUsername =
-    (
-      existingPublic?.username ||
-      firebaseUser.email?.split('@')[0] ||
-      firebaseUser.displayName ||
-      `player_${uid.slice(0, 6)}`
-    )
-      .toLowerCase()
-      .replace(/[^a-z0-9_]/g, '')
-      .slice(0, 64) || `player_${uid.slice(0, 6)}`;
+  const syncPromise = (async (): Promise<User> => {
+    const role = await resolveUserRoleFromFirestore(firebaseUser);
+    const userRef = doc(db, 'users', uid);
+    const privateRef = doc(db, 'users', uid, 'private', 'info');
 
-  const displayName = (existingPublic?.displayName || firebaseUser.displayName || baseUsername).slice(
-    0,
-    80
-  );
-  const avatar = (
-    existingPublic?.avatar ||
-    firebaseUser.photoURL ||
-    'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80'
-  ).slice(0, 2048);
-
-  if (!existingPublic) {
+    let existingPublic: any = null;
+    let existingPrivate: any = null;
     try {
-      await setDoc(userRef, {
-        id: uid,
+      const [snap, privSnap] = await Promise.all([getDoc(userRef), getDoc(privateRef)]);
+      if (snap.exists()) existingPublic = snap.data();
+      if (privSnap.exists()) existingPrivate = privSnap.data();
+    } catch (err) {
+      handleFirestoreError(err, OperationType.GET, `users/${uid}`);
+    }
+
+    let baseUsername =
+      (
+        existingPublic?.username ||
+        firebaseUser.email?.split('@')[0] ||
+        firebaseUser.displayName ||
+        `player_${uid.slice(0, 6)}`
+      )
+        .toLowerCase()
+        .replace(/[^a-z0-9_]/g, '')
+        .slice(0, 64);
+
+    if (baseUsername.length < 2) {
+      baseUsername = `player_${uid.slice(0, 6)}`.slice(0, 64);
+    }
+
+    const displayName = (
+      existingPublic?.displayName ||
+      firebaseUser.displayName ||
+      baseUsername
+    )
+      .trim()
+      .slice(0, 80) || baseUsername;
+    const avatar = (
+      existingPublic?.avatar ||
+      firebaseUser.photoURL ||
+      'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80'
+    ).slice(0, 2048);
+
+    if (!existingPublic) {
+      try {
+        await setDoc(userRef, {
+          id: uid,
+          username: baseUsername,
+          displayName,
+          avatar,
+          bio: role === 'admin' ? 'Administrator of RoBeats News' : 'RoBeats rhythm player',
+          role: role === 'admin' ? 'admin' : 'player',
+          currentStreak: 0,
+          bestStreak: 0,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+      } catch (err) {
+        // Handle rare cross-tab race where another tab just created users/{uid}
+        try {
+          const retrySnap = await getDoc(userRef);
+          if (retrySnap.exists()) {
+            existingPublic = retrySnap.data();
+          } else {
+            handleFirestoreError(err, OperationType.CREATE, `users/${uid}`);
+          }
+        } catch {
+          handleFirestoreError(err, OperationType.CREATE, `users/${uid}`);
+        }
+      }
+    }
+
+    if (existingPublic) {
+      try {
+        const updatePayload: Record<string, any> = {
+          displayName,
+          avatar,
+          updatedAt: serverTimestamp(),
+        };
+        if (role === 'admin' && existingPublic.role !== 'admin') {
+          updatePayload.role = 'admin';
+        }
+        await updateDoc(userRef, updatePayload);
+      } catch (err) {
+        handleFirestoreError(err, OperationType.UPDATE, `users/${uid}`);
+      }
+    }
+
+    // Write PII strictly into isolated private subcollection
+    try {
+      const emailStr = (firebaseUser.email || '').slice(0, 254);
+      if (existingPrivate) {
+        await updateDoc(privateRef, {
+          email: emailStr,
+          updatedAt: serverTimestamp(),
+        });
+      } else {
+        await setDoc(privateRef, {
+          uid,
+          email: emailStr,
+          updatedAt: serverTimestamp(),
+        });
+      }
+    } catch (err) {
+      handleFirestoreError(err, OperationType.WRITE, `users/${uid}/private/info`);
+    }
+
+    const initialCurrentStreak = Number(existingPublic?.currentStreak ?? 0);
+    const initialBestStreak = Number(existingPublic?.bestStreak ?? 0);
+    if (initialCurrentStreak > 0 || initialBestStreak > 0) {
+      syncStreakLeaderboardEntryInFirestore({
+        uid,
         username: baseUsername,
         displayName,
         avatar,
-        bio: role === 'admin' ? 'Administrator of RoBeats News' : 'RoBeats rhythm player',
-        role: role === 'admin' ? 'admin' : 'player',
-        currentStreak: 0,
-        bestStreak: 0,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
-    } catch (err) {
-      handleFirestoreError(err, OperationType.CREATE, `users/${uid}`);
+        currentStreak: initialCurrentStreak,
+        bestStreak: initialBestStreak,
+      }).catch(() => {});
     }
-  } else {
-    try {
-      const updatePayload: Record<string, any> = {
-        displayName,
-        avatar,
-        updatedAt: serverTimestamp(),
-      };
-      if (role === 'admin' && existingPublic.role !== 'admin') {
-        updatePayload.role = 'admin';
-      }
-      await updateDoc(userRef, updatePayload);
-    } catch (err) {
-      handleFirestoreError(err, OperationType.UPDATE, `users/${uid}`);
-    }
-  }
 
-  // Write PII strictly into isolated private subcollection
-  try {
-    const emailStr = (firebaseUser.email || '').slice(0, 254);
-    if (existingPrivate) {
-      await updateDoc(privateRef, {
-        email: emailStr,
-        updatedAt: serverTimestamp(),
-      });
-    } else {
-      await setDoc(privateRef, {
-        uid,
-        email: emailStr,
-        updatedAt: serverTimestamp(),
-      });
-    }
-  } catch (err) {
-    handleFirestoreError(err, OperationType.WRITE, `users/${uid}/private/info`);
-  }
-
-  const initialCurrentStreak = Number(existingPublic?.currentStreak ?? 0);
-  const initialBestStreak = Number(existingPublic?.bestStreak ?? 0);
-  if (initialCurrentStreak > 0 || initialBestStreak > 0) {
-    syncStreakLeaderboardEntryInFirestore({
-      uid,
+    return {
+      id: uid,
       username: baseUsername,
+      email: firebaseUser.email || undefined,
       displayName,
       avatar,
+      bio: existingPublic?.bio || (role === 'admin' ? 'Administrator of RoBeats News' : 'RoBeats rhythm player'),
+      robloxUsername: existingPublic?.robloxUsername || '',
+      roBeatsRank: existingPublic?.roBeatsRank || 'Beginner',
+      preferredNoteSpeed: existingPublic?.preferredNoteSpeed || '1.8x',
+      role,
+      permissions: getPermissionsForRole(role),
+      createdAt: normalizeTimestamp(existingPublic?.createdAt),
       currentStreak: initialCurrentStreak,
       bestStreak: initialBestStreak,
-    }).catch(() => {});
-  }
+      lastCheckInDate: existingPrivate?.lastCheckInDate || '',
+    };
+  })();
 
-  return {
-    id: uid,
-    username: baseUsername,
-    email: firebaseUser.email || undefined,
-    displayName,
-    avatar,
-    bio: existingPublic?.bio || (role === 'admin' ? 'Administrator of RoBeats News' : 'RoBeats rhythm player'),
-    robloxUsername: existingPublic?.robloxUsername || '',
-    roBeatsRank: existingPublic?.roBeatsRank || 'Beginner',
-    preferredNoteSpeed: existingPublic?.preferredNoteSpeed || '1.8x',
-    role,
-    permissions: getPermissionsForRole(role),
-    createdAt: normalizeTimestamp(existingPublic?.createdAt),
-    currentStreak: initialCurrentStreak,
-    bestStreak: initialBestStreak,
-    lastCheckInDate: existingPrivate?.lastCheckInDate || '',
-  };
+  inFlightUserSyncs.set(uid, syncPromise);
+  try {
+    return await syncPromise;
+  } finally {
+    inFlightUserSyncs.delete(uid);
+  }
 }
 
 function getGmt8DateString(offsetDays = 0): string {

@@ -30,7 +30,7 @@ export const AuthModal: React.FC<{
         <div className="text-center space-y-1.5">
           <h2 className="text-lg font-bold text-zinc-100">Sign In to RoBeats News</h2>
           <p className="text-xs text-zinc-400">
-            Use your Google account to sync your profile, daily streak, and Staff/Admin permissions.
+            Use your Google account to sync your profile and Staff/Admin permissions.
           </p>
         </div>
 

@@ -169,6 +169,10 @@
         "weeklyMission": { "type": "string", "maxLength": 512 },
         "newSong": { "type": "string", "maxLength": 512 },
         "updates": { "type": "string", "maxLength": 512 },
+        "templates": {
+          "type": "object",
+          "description": "Per-category Discord webhook publishing templates (titleTemplate, bodyTemplate, footerTemplate)"
+        },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "updatedAt"]

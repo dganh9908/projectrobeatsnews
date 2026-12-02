@@ -25,11 +25,13 @@ const ALL_ELEMENT_NAMES = [
   'Beat/Vibe', 'Beat/Rush', 'Beat/Chill', 'Beat/Flow',
 ];
 
-function createDefaultElementSvg(name, primaryHex, secondaryHex) {
-  const isCombo = Boolean(secondaryHex && secondaryHex !== primaryHex);
-  const gradId = `grad_${name.replace(/[^a-zA-Z0-9]/g, '_')}`;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48"><defs><linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${primaryHex}" /><stop offset="100%" stop-color="${isCombo ? secondaryHex : primaryHex}" /></linearGradient></defs><rect width="48" height="48" rx="12" fill="#0C1017" stroke="${primaryHex}" stroke-opacity="0.4" stroke-width="2"/><polygon points="24,7 39,24 24,41 9,24" fill="url(#${gradId})" opacity="0.9"/><circle cx="24" cy="24" r="5" fill="#FFFFFF" opacity="0.95"/></svg>`;
-  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+function sanitizeElementImageUrl(url) {
+  if (!url) return '';
+  const trimmed = String(url).trim();
+  if (!trimmed || trimmed.toLowerCase().startsWith('data:image/svg+xml')) {
+    return '';
+  }
+  return trimmed;
 }
 
 function buildDefaultElements() {
@@ -43,7 +45,7 @@ function buildDefaultElements() {
       color: secInfo ? `${primInfo.color} / ${secInfo.color}` : primInfo.color,
       hexColor: primInfo.hex,
       ...(secInfo ? { secondaryHexColor: secInfo.hex } : {}),
-      imageUrl: createDefaultElementSvg(name, primInfo.hex, secInfo?.hex),
+      imageUrl: '',
     };
   });
 }
@@ -66,6 +68,11 @@ export async function onRequestGet(context) {
 
     if (!Array.isArray(elements) || elements.length === 0) {
       elements = buildDefaultElements();
+    } else {
+      elements = elements.map((el) => ({
+        ...el,
+        imageUrl: sanitizeElementImageUrl(el.imageUrl),
+      }));
     }
 
     return jsonResponse(elements, 200);
@@ -90,6 +97,7 @@ export async function onRequestPut(context) {
 
     for (const el of elements) {
       const elementId = sanitizeId(el.id || el.name);
+      const cleanImageUrl = sanitizeElementImageUrl(el.imageUrl);
       await commitFirestoreDocument(
         env,
         `elements/${elementId}`,
@@ -99,7 +107,7 @@ export async function onRequestPut(context) {
           color: String(el.color || 'Cyan').slice(0, 64),
           ...(el.hexColor ? { hexColor: String(el.hexColor).slice(0, 32) } : {}),
           ...(el.secondaryHexColor ? { secondaryHexColor: String(el.secondaryHexColor).slice(0, 32) } : {}),
-          ...(el.imageUrl ? { imageUrl: String(el.imageUrl).slice(0, 2048) } : {}),
+          imageUrl: cleanImageUrl.slice(0, 2048),
         },
         {
           isCreate: false,

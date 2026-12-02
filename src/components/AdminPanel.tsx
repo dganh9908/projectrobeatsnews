@@ -16,6 +16,10 @@ import {
   RotateCcw,
   Square,
   Image as ImageIcon,
+  FileText,
+  ChevronDown,
+  ChevronUp,
+  Eye,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { AdminEditUserModal } from './AdminEditUserModal';
@@ -31,6 +35,7 @@ import {
   ElementConfig,
   RankConfig,
   DiscordWebhooksConfig,
+  WebhookTemplateConfig,
   User,
   DEFAULT_ROBEATS_RANKS,
   RoBeatsRank,
@@ -40,7 +45,110 @@ import {
 import { fetchDifficultyFrames, updateDifficultyFrames } from '../services/fandomService';
 import { BOOTSTRAP_ADMIN_EMAILS } from '../services/firestoreService';
 import { FramedSongCover } from './FramedSongCover';
-import { safeJson } from '../utils/safeJson';
+
+const WEBHOOK_CATEGORIES = ['Daily mission', 'Weekly mission', 'New song', 'Updates'] as const;
+type WebhookCatKey = (typeof WEBHOOK_CATEGORIES)[number];
+
+const DEFAULT_WEBHOOK_TEMPLATES: Record<WebhookCatKey, Required<WebhookTemplateConfig>> = {
+  'Daily mission': {
+    titleTemplate: 'Header: " {title}"',
+    bodyTemplate: [
+      '## <:star:1295611495383695451> - Star missions',
+      '{star_songs}',
+      '{nomiss_star}',
+      '',
+      '## <:pro:1295611421866070016> - Pro missions',
+      '{pro_songs}',
+      '{nomiss_pro}',
+      '',
+      '## <:amateur:1295611203325792287> - Amateur missions',
+      '{amateur_songs}',
+      '{nomiss_amateur}',
+      '',
+      '## <:novice:1284381928044367944> - Novice missions',
+      '{novice_songs}',
+      '',
+      '## <:beginner:1284381903578861578> ',
+      ' - Beginner missions',
+      '{beginner_songs}',
+    ].join('\n'),
+    footerTemplate: 'Poster: "{author}" | Post date: "{date}"',
+  },
+  'Weekly mission': {
+    titleTemplate: '🎶 {title}',
+    bodyTemplate: '{content}\n\n{songs}',
+    footerTemplate: 'RoBeats News Network • Posted by {author}',
+  },
+  'New song': {
+    titleTemplate: '🎶 {title}',
+    bodyTemplate: '{content}\n\n{songs}',
+    footerTemplate: 'RoBeats News Network • Posted by {author}',
+  },
+  Updates: {
+    titleTemplate: '🎶 {title}',
+    bodyTemplate: '{content}',
+    footerTemplate: 'RoBeats News Network • Posted by {author}',
+  },
+};
+
+const WEBHOOK_TEMPLATE_VARIABLES: Record<WebhookCatKey, string[]> = {
+  'Daily mission': [
+    '{title}',
+    '{author}',
+    '{date}',
+    '{category}',
+    '{star_songs}',
+    '{nomiss_star}',
+    '{pro_songs}',
+    '{nomiss_pro}',
+    '{amateur_songs}',
+    '{nomiss_amateur}',
+    '{novice_songs}',
+    '{beginner_songs}',
+    '{nomiss_song}',
+  ],
+  'Weekly mission': ['{title}', '{author}', '{date}', '{category}', '{content}', '{songs}'],
+  'New song': ['{title}', '{author}', '{date}', '{category}', '{content}', '{songs}'],
+  Updates: ['{title}', '{author}', '{date}', '{category}', '{content}'],
+};
+
+function renderWebhookTemplatePreview(cat: WebhookCatKey, tpl: WebhookTemplateConfig, authorName: string) {
+  const defaults = DEFAULT_WEBHOOK_TEMPLATES[cat];
+  const sampleDate = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+  const sampleTitle =
+    cat === 'Daily mission'
+      ? 'Today daily missions'
+      : cat === 'Weekly mission'
+      ? 'Weekly missions'
+      : cat === 'New song'
+      ? 'New Song Release'
+      : 'RoBeats Game Update';
+
+  const replaceVars = (input: string) =>
+    input
+      .replace(/\{title\}/g, sampleTitle)
+      .replace(/\{author\}/g, authorName)
+      .replace(/\{poster\}/g, authorName)
+      .replace(/\{date\}/g, sampleDate)
+      .replace(/\{category\}/g, cat)
+      .replace(/\{content\}/g, `Sample ${cat} announcement content...`)
+      .replace(/\{star_songs\}/g, '- `28` <:Beat:1176283551113687051> GHOUL (Hard)')
+      .replace(/\{nomiss_star\}/g, '- `27` <:Beat:1176283551113687051> Star No Miss Song (Hard) <:star:1310519474058956861>')
+      .replace(/\{pro_songs\}/g, '- `22` <:Rush:1176283545673666620> Track Name (Hard)')
+      .replace(/\{nomiss_pro\}/g, '- `21` <:Rush:1176283545673666620> Pro No Miss Song (Hard) <:star:1310519474058956861>')
+      .replace(/\{amateur_songs\}/g, '- `16` <:Flow:1176283549331116133> Track Name (Normal)')
+      .replace(/\{nomiss_amateur\}/g, '- `15` <:Flow:1176283549331116133> Amateur No Miss Song (Normal) <:star:1310519474058956861>')
+      .replace(/\{novice_songs\}/g, '- `10` <:Chill:1176283540476924004> Track Name (Normal)')
+      .replace(/\{beginner_songs\}/g, '- `4` <:Vibe:1176283542343397407> Track Name (Easy)')
+      .replace(/\{nomiss_song\}/g, '- `28` <:Beat:1176283551113687051> GHOUL (Hard) <:star:1310519474058956861>')
+      .replace(/\{songs\}/g, '1. <:Beat:1176283551113687051> **GHOUL** by Camellia [**H 28**]');
+
+  return {
+    title: replaceVars(tpl.titleTemplate?.trim() ? tpl.titleTemplate : defaults.titleTemplate),
+    body: replaceVars(tpl.bodyTemplate?.trim() ? tpl.bodyTemplate : defaults.bodyTemplate),
+    footer: replaceVars(tpl.footerTemplate?.trim() ? tpl.footerTemplate : defaults.footerTemplate),
+  };
+}
 
 export const AdminPanel: React.FC<{
   isOpen: boolean;
@@ -70,6 +178,10 @@ export const AdminPanel: React.FC<{
     'New song': '',
     'Updates': '',
   });
+  const [expandedWebhookTemplates, setExpandedWebhookTemplates] = useState<Record<string, boolean>>({
+    'Daily mission': true,
+  });
+  const [previewWebhookCategory, setPreviewWebhookCategory] = useState<Record<string, boolean>>({});
 
   // Ranks state
   const [ranks, setRanks] = useState<RankConfig[]>([]);
@@ -370,39 +482,266 @@ export const AdminPanel: React.FC<{
         {/* Tab Content Body */}
         <div className="flex-1 overflow-y-auto p-6">
 
-          {/* TAB 2: DISCORD WEBHOOKS */}
+          {/* TAB 2: DISCORD WEBHOOKS & PUBLISHING TEMPLATES (Admin Only) */}
           {activeTab === 'webhooks' && (
-            <form onSubmit={handleSaveWebhooks} className="space-y-6 max-w-3xl">
-              <div>
-                <h3 className="text-sm font-bold text-zinc-100">Discord Category Webhook Endpoints</h3>
-                <p className="text-xs text-zinc-400 mt-0.5">
-                  When publishing breaking news, the system posts an embed directly to the category's Discord channel.
-                </p>
+            <form onSubmit={handleSaveWebhooks} className="space-y-6 max-w-4xl">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-zinc-900/40 p-4 rounded-xl border border-zinc-800/80">
+                <div>
+                  <h3 className="text-sm font-bold text-zinc-100">Discord Webhooks &amp; Publishing Templates</h3>
+                  <p className="text-xs text-zinc-400 mt-0.5">
+                    Configure Discord webhook URLs and customize the embed publishing template (title, body, footer) for each category.
+                  </p>
+                </div>
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs rounded-xl shadow-md transition disabled:opacity-50 flex items-center gap-2 shrink-0 cursor-pointer self-start sm:self-auto"
+                >
+                  <Save className="w-4 h-4" />
+                  <span>{saving ? 'Saving...' : 'Save Webhooks & Templates'}</span>
+                </button>
               </div>
 
-              {(['Daily mission', 'Weekly mission', 'New song', 'Updates'] as const).map((cat) => {
-                const curVal = typeof webhooks[cat] === 'string' ? (webhooks[cat] as string) : (webhooks[cat] as any)?.url || '';
+              {WEBHOOK_CATEGORIES.map((cat) => {
+                const entry = webhooks[cat];
+                const curUrl = typeof entry === 'string' ? entry : entry?.url || '';
+                const curTemplate: WebhookTemplateConfig =
+                  entry && typeof entry === 'object' && entry.template ? entry.template : {};
+                const defaults = DEFAULT_WEBHOOK_TEMPLATES[cat];
+                const hasCustomTemplate = Boolean(
+                  curTemplate.titleTemplate?.trim() ||
+                    curTemplate.bodyTemplate?.trim() ||
+                    curTemplate.footerTemplate?.trim()
+                );
+                const isExpanded = Boolean(expandedWebhookTemplates[cat]);
+                const isPreviewOpen = Boolean(previewWebhookCategory[cat]);
+
+                const updateTemplateField = (field: keyof WebhookTemplateConfig, value: string) => {
+                  setWebhooks((prev) => {
+                    const prevEntry = prev[cat];
+                    const prevUrl = typeof prevEntry === 'string' ? prevEntry : prevEntry?.url || '';
+                    const prevTpl =
+                      prevEntry && typeof prevEntry === 'object' && prevEntry.template ? prevEntry.template : {};
+                    return {
+                      ...prev,
+                      [cat]: {
+                        url: prevUrl,
+                        template: {
+                          ...prevTpl,
+                          [field]: value,
+                        },
+                      },
+                    };
+                  });
+                };
+
+                const handleLoadDefaultTemplate = () => {
+                  setWebhooks((prev) => {
+                    const prevEntry = prev[cat];
+                    const prevUrl = typeof prevEntry === 'string' ? prevEntry : prevEntry?.url || '';
+                    return {
+                      ...prev,
+                      [cat]: {
+                        url: prevUrl,
+                        template: { ...defaults },
+                      },
+                    };
+                  });
+                };
+
+                const handleResetTemplate = () => {
+                  setWebhooks((prev) => {
+                    const prevEntry = prev[cat];
+                    const prevUrl = typeof prevEntry === 'string' ? prevEntry : prevEntry?.url || '';
+                    return {
+                      ...prev,
+                      [cat]: {
+                        url: prevUrl,
+                        template: {
+                          titleTemplate: '',
+                          bodyTemplate: '',
+                          footerTemplate: '',
+                        },
+                      },
+                    };
+                  });
+                };
+
+                const previewData = renderWebhookTemplatePreview(
+                  cat,
+                  curTemplate,
+                  currentUser?.displayName || currentUser?.username || 'Admin'
+                );
+
                 return (
-                  <div key={cat} className="p-4 rounded-xl bg-zinc-900/60 border border-zinc-800 space-y-2">
-                    <label className="text-xs font-semibold text-zinc-200 flex items-center gap-2">
-                      <span className="w-2.5 h-2.5 rounded-full bg-indigo-500" />
-                      {cat} Discord Webhook URL
-                    </label>
+                  <div key={cat} className="p-4 rounded-xl bg-zinc-900/60 border border-zinc-800 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <label className="text-xs font-semibold text-zinc-200 flex items-center gap-2">
+                        <span className="w-2.5 h-2.5 rounded-full bg-indigo-500" />
+                        <span>{cat} Discord Webhook</span>
+                        <span
+                          className={`text-[10px] font-mono px-2 py-0.5 rounded border ${
+                            hasCustomTemplate
+                              ? 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30'
+                              : 'bg-zinc-800 text-zinc-400 border-zinc-700'
+                          }`}
+                        >
+                          {hasCustomTemplate ? 'Custom Template' : 'Default Template'}
+                        </span>
+                      </label>
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExpandedWebhookTemplates((prev) => ({ ...prev, [cat]: !prev[cat] }))
+                        }
+                        className="px-2.5 py-1 rounded-lg bg-zinc-800/90 hover:bg-indigo-500/20 text-zinc-200 hover:text-indigo-200 border border-zinc-700 hover:border-indigo-500/40 text-[11px] font-semibold flex items-center gap-1.5 transition cursor-pointer"
+                      >
+                        <FileText className="w-3.5 h-3.5 text-indigo-400" />
+                        <span>{isExpanded ? 'Hide Template' : 'View / Edit Template'}</span>
+                        {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                      </button>
+                    </div>
+
                     <input
                       type="url"
                       placeholder="https://discord.com/api/webhooks/..."
-                      value={curVal}
+                      value={curUrl}
                       onChange={(e) => {
                         const val = e.target.value;
-                        setWebhooks({
-                          ...webhooks,
-                          [cat]: typeof webhooks[cat] === 'object'
-                            ? { ...(webhooks[cat] as any), url: val }
-                            : val,
-                        });
+                        setWebhooks((prev) => ({
+                          ...prev,
+                          [cat]:
+                            prev[cat] && typeof prev[cat] === 'object'
+                              ? { ...(prev[cat] as any), url: val }
+                              : val,
+                        }));
                       }}
                       className="w-full px-3 py-2 bg-black/60 border border-zinc-700/80 rounded-lg text-xs text-zinc-100 font-mono focus:outline-none focus:border-indigo-500"
                     />
+
+                    {/* Admin-Only Publishing Template Editor */}
+                    {isExpanded && (
+                      <div className="pt-3 mt-2 border-t border-zinc-800/90 space-y-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="text-[11px] font-bold text-indigo-300 uppercase tracking-wider flex items-center gap-1.5">
+                            <FileText className="w-3.5 h-3.5" />
+                            <span>Publishing Embed Template ({cat})</span>
+                          </span>
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setPreviewWebhookCategory((prev) => ({ ...prev, [cat]: !prev[cat] }))
+                              }
+                              className="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-cyan-300 border border-zinc-700 text-[11px] font-semibold flex items-center gap-1 cursor-pointer transition"
+                            >
+                              <Eye className="w-3 h-3" />
+                              <span>{isPreviewOpen ? 'Hide Preview' : 'Preview'}</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={handleLoadDefaultTemplate}
+                              className="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-700 text-[11px] font-semibold cursor-pointer transition"
+                              title="Fill fields with the default template so you can customize it"
+                            >
+                              Load Default
+                            </button>
+                            {hasCustomTemplate && (
+                              <button
+                                type="button"
+                                onClick={handleResetTemplate}
+                                className="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-rose-950/60 text-zinc-400 hover:text-rose-300 border border-zinc-700 hover:border-rose-500/40 text-[11px] font-semibold flex items-center gap-1 cursor-pointer transition"
+                                title="Clear custom template and revert to built-in default"
+                              >
+                                <RotateCcw className="w-3 h-3" />
+                                <span>Reset</span>
+                              </button>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Available Variables */}
+                        <div className="flex flex-wrap items-center gap-1.5 text-[10px] text-zinc-400">
+                          <span className="font-semibold text-zinc-300">Variables:</span>
+                          {WEBHOOK_TEMPLATE_VARIABLES[cat].map((variable) => (
+                            <button
+                              key={variable}
+                              type="button"
+                              onClick={() => {
+                                const currentBody = curTemplate.bodyTemplate ?? '';
+                                const nextBody = currentBody
+                                  ? `${currentBody}${currentBody.endsWith('\n') || currentBody.endsWith(' ') ? '' : ' '}${variable}`
+                                  : variable;
+                                updateTemplateField('bodyTemplate', nextBody);
+                              }}
+                              title={`Click to append ${variable} to Body Template`}
+                              className="px-1.5 py-0.5 rounded bg-black/70 hover:bg-indigo-500/20 text-indigo-300 border border-zinc-700/80 hover:border-indigo-500/40 font-mono cursor-pointer transition"
+                            >
+                              {variable}
+                            </button>
+                          ))}
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <div>
+                            <label className="text-[11px] font-semibold text-zinc-300 block mb-1">
+                              Embed Title Template
+                            </label>
+                            <input
+                              type="text"
+                              value={curTemplate.titleTemplate || ''}
+                              onChange={(e) => updateTemplateField('titleTemplate', e.target.value)}
+                              placeholder={defaults.titleTemplate}
+                              className="w-full px-3 py-2 bg-black/60 border border-zinc-700/80 rounded-lg text-xs text-zinc-100 font-mono focus:outline-none focus:border-indigo-500"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="text-[11px] font-semibold text-zinc-300 block mb-1">
+                              Embed Footer Template
+                            </label>
+                            <input
+                              type="text"
+                              value={curTemplate.footerTemplate || ''}
+                              onChange={(e) => updateTemplateField('footerTemplate', e.target.value)}
+                              placeholder={defaults.footerTemplate}
+                              className="w-full px-3 py-2 bg-black/60 border border-zinc-700/80 rounded-lg text-xs text-zinc-100 font-mono focus:outline-none focus:border-indigo-500"
+                            />
+                          </div>
+                        </div>
+
+                        <div>
+                          <label className="text-[11px] font-semibold text-zinc-300 block mb-1">
+                            Embed Body Template (leave empty to use default)
+                          </label>
+                          <textarea
+                            rows={cat === 'Daily mission' ? 10 : 5}
+                            value={curTemplate.bodyTemplate || ''}
+                            onChange={(e) => updateTemplateField('bodyTemplate', e.target.value)}
+                            placeholder={defaults.bodyTemplate}
+                            className="w-full px-3 py-2 bg-black/60 border border-zinc-700/80 rounded-lg text-xs text-zinc-100 font-mono leading-relaxed focus:outline-none focus:border-indigo-500"
+                          />
+                        </div>
+
+                        {isPreviewOpen && (
+                          <div className="p-3.5 rounded-xl bg-[#1E1F22] border-l-4 border-indigo-500 space-y-2">
+                            <div className="text-[10px] font-mono uppercase tracking-wider text-zinc-400">
+                              Discord Embed Preview ({cat})
+                            </div>
+                            <div className="text-xs font-bold text-white whitespace-pre-wrap break-words">
+                              {previewData.title}
+                            </div>
+                            <pre className="text-[11px] text-zinc-200 whitespace-pre-wrap break-words font-sans leading-relaxed">
+                              {previewData.body}
+                            </pre>
+                            <div className="text-[10px] text-zinc-400 pt-1 border-t border-zinc-700/60">
+                              {previewData.footer}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </div>
                 );
               })}
@@ -410,10 +749,10 @@ export const AdminPanel: React.FC<{
               <button
                 type="submit"
                 disabled={saving}
-                className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs rounded-xl shadow-md transition disabled:opacity-50 flex items-center gap-2"
+                className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs rounded-xl shadow-md transition disabled:opacity-50 flex items-center gap-2 cursor-pointer"
               >
                 <Save className="w-4 h-4" />
-                Save Discord Webhooks
+                <span>{saving ? 'Saving...' : 'Save Discord Webhooks & Templates'}</span>
               </button>
             </form>
           )}

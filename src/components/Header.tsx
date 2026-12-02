@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { User, Shield, PlusCircle, Clock, Music, Flame, Lock, Megaphone } from 'lucide-react';
+import { User, Shield, PlusCircle, Clock, Music, Lock, Megaphone } from 'lucide-react';
 import { NewsCategory } from '../types';
 import { useAuth } from '../context/AuthContext';
 import { UserAvatar } from './UserAvatar';
@@ -12,7 +12,6 @@ interface HeaderProps {
   onOpenAccount: (tab?: 'login' | 'profile') => void;
   onOpenAdminPanel?: () => void;
   onOpenCreatePost?: () => void;
-  onOpenStreak?: () => void;
   isPrivacyPage?: boolean;
   onOpenPrivacy?: () => void;
   isWebUpdatesPage?: boolean;
@@ -67,7 +66,6 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenAccount,
   onOpenAdminPanel,
   onOpenCreatePost,
-  onOpenStreak,
   isPrivacyPage = false,
   onOpenPrivacy,
   isWebUpdatesPage = false,
@@ -120,7 +118,7 @@ export const Header: React.FC<HeaderProps> = ({
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         {/* Top date bar + Account trigger: Guaranteed SAME LINE with Date and Hello "user" on mobile & desktop */}
         <div className="pt-2 sm:pt-2.5 pb-1 flex flex-row items-center justify-between gap-1.5 sm:gap-2 text-xs text-zinc-400 font-mono-numbers w-full flex-nowrap">
-          {/* Left: Date + Hello "user" + Privacy button */}
+          {/* Left: Date + Hello "user" */}
           <div className="flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-xs min-w-0">
             <span className="shrink-0 text-zinc-400">
               <span className="hidden sm:inline">{weekdayFormatted}, </span>
@@ -130,42 +128,6 @@ export const Header: React.FC<HeaderProps> = ({
             <span className="font-sans font-medium text-cyan-300 truncate">
               Hello <span className="font-bold text-white">"{user?.displayName || user?.username || 'user'}"</span>!
             </span>
-            {onOpenPrivacy && (
-              <a
-                href="/privacy"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onOpenPrivacy();
-                }}
-                className={`font-sans shrink-0 whitespace-nowrap inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-[10px] sm:text-[11px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
-                  isPrivacyPage
-                    ? 'bg-cyan-500/20 text-cyan-200 border-cyan-400/60'
-                    : 'bg-zinc-900/80 hover:bg-zinc-800 text-zinc-300 hover:text-cyan-300 border-zinc-700/80 hover:border-cyan-500/40'
-                }`}
-                title="View Privacy Policy (/privacy)"
-              >
-                <Lock className="w-2.5 h-2.5 text-cyan-400" />
-                <span>Privacy</span>
-              </a>
-            )}
-            {onOpenWebUpdates && (
-              <a
-                href="/webupdate"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onOpenWebUpdates();
-                }}
-                className={`font-sans shrink-0 whitespace-nowrap inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-[10px] sm:text-[11px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
-                  isWebUpdatesPage
-                    ? 'bg-cyan-500/20 text-cyan-200 border-cyan-400/60'
-                    : 'bg-zinc-900/80 hover:bg-zinc-800 text-zinc-300 hover:text-cyan-300 border-zinc-700/80 hover:border-cyan-500/40'
-                }`}
-                title="View Web Updates (/webupdate)"
-              >
-                <Megaphone className="w-2.5 h-2.5 text-cyan-400" />
-                <span>Web Updates</span>
-              </a>
-            )}
           </div>
 
           {/* Right: Merged Account button + Staff/Admin actions on same line */}
@@ -213,20 +175,6 @@ export const Header: React.FC<HeaderProps> = ({
               </button>
             )}
 
-            {/* Daily Streak Check-in button (signed-in users only) */}
-            {isAuthenticated && user && (
-              <button
-                onClick={onOpenStreak}
-                className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 rounded-xl bg-orange-500/15 hover:bg-orange-500/25 text-orange-300 border border-orange-500/30 text-[11px] sm:text-xs font-bold transition-all cursor-pointer shadow-xs shadow-orange-500/10 shrink-0"
-                title="Login Streak"
-              >
-                <Flame className="w-3.5 h-3.5 text-orange-400 animate-pulse" />
-                <span className="font-mono">
-                  {user.currentStreak ? `${user.currentStreak}d` : 'Streak'}
-                </span>
-              </button>
-            )}
-
             {/* Merged Account Button: Same line with Date and Hello "user" */}
             {isAuthenticated && user ? (
               <button
@@ -255,23 +203,66 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
         </div>
 
-        {/* Brand Header: RoBeats! News on Left, RoBeats! Time Clock on Right (Guaranteed SAME LINE for mobile web user) */}
-        <div className="py-2.5 sm:py-3 flex flex-row items-center justify-between gap-2">
-          <h1 
-            onClick={() => onSelectCategory('All')}
-            className="text-xl sm:text-3xl font-black tracking-tight text-white cursor-pointer text-left inline-block bg-gradient-to-r from-cyan-400 via-sky-300 to-indigo-400 bg-clip-text text-transparent animate-gradient-flow hover:opacity-90 active:scale-[0.98] transition-all whitespace-nowrap"
-          >
-            RoBeats! News
-          </h1>
+        {/* Brand Header: RoBeats! News on Left, RoBeats! Time Clock on Right, with Privacy & Web Updates below */}
+        <div className="py-2.5 sm:py-3 flex flex-col gap-1.5">
+          <div className="flex flex-row items-center justify-between gap-2">
+            <h1 
+              onClick={() => onSelectCategory('All')}
+              className="text-xl sm:text-3xl font-black tracking-tight text-white cursor-pointer text-left inline-block bg-gradient-to-r from-cyan-400 via-sky-300 to-indigo-400 bg-clip-text text-transparent animate-gradient-flow hover:opacity-90 active:scale-[0.98] transition-all whitespace-nowrap"
+            >
+              RoBeats! News
+            </h1>
 
-          {/* Real-time Clock RoBeats! Time aligned to the Right (Always same line with title) */}
-          <div className="flex items-center gap-1.5 sm:gap-2 px-2 py-1 sm:px-3 sm:py-1.5 rounded-xl bg-zinc-900/90 border border-zinc-800 shadow-sm text-xs font-mono-numbers shrink-0">
-            <Clock className="w-3.5 h-3.5 text-cyan-400 animate-pulse shrink-0" />
-            <span className="font-semibold text-zinc-100 text-[11px] sm:text-xs">{timeGmt8}</span>
-            <span className="text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 uppercase tracking-wider font-mono whitespace-nowrap">
-              RoBeats! Time
-            </span>
+            {/* Real-time Clock RoBeats! Time aligned to the Right (Always same line with title) */}
+            <div className="flex items-center gap-1.5 sm:gap-2 px-2 py-1 sm:px-3 sm:py-1.5 rounded-xl bg-zinc-900/90 border border-zinc-800 shadow-sm text-xs font-mono-numbers shrink-0">
+              <Clock className="w-3.5 h-3.5 text-cyan-400 animate-pulse shrink-0" />
+              <span className="font-semibold text-zinc-100 text-[11px] sm:text-xs">{timeGmt8}</span>
+              <span className="text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 uppercase tracking-wider font-mono whitespace-nowrap">
+                RoBeats! Time
+              </span>
+            </div>
           </div>
+
+          {(onOpenPrivacy || onOpenWebUpdates) && (
+            <div className="flex flex-row items-center gap-1.5 flex-nowrap w-fit">
+              {onOpenPrivacy && (
+                <a
+                  href="/privacy"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onOpenPrivacy();
+                  }}
+                  className={`font-sans shrink-0 whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg border text-[11px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
+                    isPrivacyPage
+                      ? 'bg-cyan-500/20 text-cyan-200 border-cyan-400/60'
+                      : 'bg-zinc-900/80 hover:bg-zinc-800 text-zinc-300 hover:text-cyan-300 border-zinc-700/80 hover:border-cyan-500/40'
+                  }`}
+                  title="View Privacy Policy (/privacy)"
+                >
+                  <Lock className="w-3 h-3 text-cyan-400" />
+                  <span>Privacy</span>
+                </a>
+              )}
+              {onOpenWebUpdates && (
+                <a
+                  href="/webupdate"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onOpenWebUpdates();
+                  }}
+                  className={`font-sans shrink-0 whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg border text-[11px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
+                    isWebUpdatesPage
+                      ? 'bg-cyan-500/20 text-cyan-200 border-cyan-400/60'
+                      : 'bg-zinc-900/80 hover:bg-zinc-800 text-zinc-300 hover:text-cyan-300 border-zinc-700/80 hover:border-cyan-500/40'
+                  }`}
+                  title="View Web Updates (/webupdate)"
+                >
+                  <Megaphone className="w-3 h-3 text-cyan-400" />
+                  <span>Web Updates</span>
+                </a>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Categories Bar: Always visible, horizontally scrollable chips */}

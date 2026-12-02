@@ -92,7 +92,7 @@ export async function onRequestPost(context) {
     const safeTags = Array.isArray(body.tags)
       ? body.tags.filter((t) => typeof t === 'string').slice(0, 15)
       : [category, 'RoBeats'];
-    const safeSongs = Array.isArray(body.songs) ? body.songs.slice(0, 20) : [];
+    const safeSongs = Array.isArray(body.songs) ? body.songs.slice(0, 100) : [];
     const finalCover =
       (body.coverImage && String(body.coverImage).trim().slice(0, 2048)) ||
       (safeSongs[0]?.coverArt && String(safeSongs[0].coverArt).slice(0, 2048)) ||

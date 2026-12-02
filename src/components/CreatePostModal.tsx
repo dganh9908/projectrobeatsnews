@@ -1137,8 +1137,8 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                                     : 'bg-zinc-900/80 border-zinc-800 text-zinc-400 hover:text-zinc-200 hover:border-zinc-700'
                                 }`}
                               >
-                                {el.imageUrl ? (
-                                  <img src={el.imageUrl} alt={el.name} className="w-3.5 h-3.5 object-contain" />
+                                {elData.imageUrl ? (
+                                  <img src={elData.imageUrl} alt={el.name} className="w-3.5 h-3.5 object-contain" />
                                 ) : (
                                   <Disc className="w-3.5 h-3.5" />
                                 )}

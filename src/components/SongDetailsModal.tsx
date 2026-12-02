@@ -68,10 +68,6 @@ export const SongDetailsModal: React.FC<SongDetailsModalProps> = ({ song: initia
   const elementData = getElementData(song.element || '', elements);
   const singleCover = (song.coverArt || song.coverArtNormal || '').trim();
   const hasEasy = hasDifficulty(song.difficulty?.easy);
-  const hasNormal = hasDifficulty(song.difficulty?.normal);
-  const hasHard = hasDifficulty(song.difficulty?.hard);
-  const availableDiffCount = (hasEasy ? 1 : 0) + (hasNormal ? 1 : 0) + (hasHard ? 1 : 0);
-  const gridColsClass = availableDiffCount === 1 ? 'grid-cols-1 max-w-xs mx-auto' : availableDiffCount === 2 ? 'grid-cols-2' : 'grid-cols-3';
 
   const handleSaveCover = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -278,62 +274,6 @@ export const SongDetailsModal: React.FC<SongDetailsModalProps> = ({ song: initia
             </form>
           )}
 
-          {/* Difficulty Levels */}
-          <div className="space-y-2.5">
-            <div className="flex items-center justify-between">
-              <label className="text-xs font-bold text-zinc-300 uppercase tracking-wider flex items-center gap-1.5">
-                <Music className="w-3.5 h-3.5 text-cyan-400" />
-                <span>Difficulties</span>
-              </label>
-            </div>
-
-            <div className={`grid ${gridColsClass} gap-2.5`}>
-              {/* Easy - ONLY shown if song has Easy difficulty */}
-              {hasEasy && (
-                <div 
-                  onClick={() => setSelectedDifficulty('easy')}
-                  className={`p-3 rounded-xl border flex flex-col items-center gap-1 cursor-pointer transition-all ${
-                    selectedDifficulty === 'easy'
-                      ? 'bg-emerald-950/40 border-emerald-500/80 ring-2 ring-emerald-500/30'
-                      : 'bg-zinc-900/60 border-zinc-800 hover:border-zinc-700'
-                  }`}
-                >
-                  <div className="text-[11px] font-bold text-emerald-400">Easy</div>
-                  <div className="text-xs font-mono font-bold text-zinc-200">LV {song.difficulty?.easy}</div>
-                </div>
-              )}
-
-              {/* Normal */}
-              {hasNormal && (
-                <div 
-                  onClick={() => setSelectedDifficulty('normal')}
-                  className={`p-3 rounded-xl border flex flex-col items-center gap-1 cursor-pointer transition-all ${
-                    selectedDifficulty === 'normal'
-                      ? 'bg-blue-950/40 border-blue-500/80 ring-2 ring-blue-500/30'
-                      : 'bg-zinc-900/60 border-zinc-800 hover:border-zinc-700'
-                  }`}
-                >
-                  <div className="text-[11px] font-bold text-blue-400">Normal</div>
-                  <div className="text-xs font-mono font-bold text-zinc-200">LV {song.difficulty?.normal}</div>
-                </div>
-              )}
-
-              {/* Hard */}
-              {hasHard && (
-                <div 
-                  onClick={() => setSelectedDifficulty('hard')}
-                  className={`p-3 rounded-xl border flex flex-col items-center gap-1 cursor-pointer transition-all ${
-                    selectedDifficulty === 'hard'
-                      ? 'bg-rose-950/40 border-rose-500/80 ring-2 ring-rose-500/30'
-                      : 'bg-zinc-900/60 border-zinc-800 hover:border-zinc-700'
-                  }`}
-                >
-                  <div className="text-[11px] font-bold text-rose-400">Hard</div>
-                  <div className="text-xs font-mono font-bold text-zinc-200">LV {song.difficulty?.hard}</div>
-                </div>
-              )}
-            </div>
-          </div>
         </div>
 
         {/* Footer */}

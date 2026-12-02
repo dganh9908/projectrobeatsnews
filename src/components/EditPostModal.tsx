@@ -408,6 +408,12 @@ export const EditPostModal: React.FC<EditPostModalProps> = ({
         coverImage: coverImage.trim() || selectedSongs[0]?.coverArt || undefined,
         songs: finalSongs,
         tags: updatedTags,
+        author: post.author || {
+          name: user?.displayName || user?.username || 'Staff',
+          role: user?.role === 'admin' ? 'Admin' : 'Staff',
+          avatar: user?.avatar || '',
+        },
+        publishedAt: post.publishedAt,
       };
 
       const res = await publishNewsToDiscordWebhook(post.id, payload);

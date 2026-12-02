@@ -172,41 +172,108 @@ export interface SongMissionItem {
   difficultyText: 'Easy' | 'Normal' | 'Hard';
 }
 
+const PRIMARY_DISCORD_ELEMENTS = ['Beat', 'Rush', 'Vibe', 'Chill', 'Flow'] as const;
+
+export const DISCORD_ELEMENT_EMOJIS: Record<string, string> = {
+  Beat: '<:Beat:1176283551113687051>',
+  'Beat/Chill': '<:Beat_Chill:1177564235090370561>',
+  'Beat/Flow': '<:Beat_Flow:1177564238588428330>',
+  'Beat/Rush': '<:Beat_Rush:1177564241767702589>',
+  'Beat/Vibe': '<:Beat_Vibe:1177564233651720253>',
+  Rush: '<:Rush:1176283545673666620>',
+  'Rush/Chill': '<:Rush_Chill:1177564262898614403>',
+  'Rush/Flow': '<:Rush_Flow:1177564264697974815>',
+  'Rush/Beat': '<:Rush_Beat:1177564253633380392>',
+  'Rush/Vibe': '<:Rush_Vibe:1177564267663343636>',
+  Vibe: '<:Vibe:1176283542343397407>',
+  'Vibe/Beat': '<:Vibe_Beat:1177564291025616916>',
+  'Vibe/Chill': '<:Vibe_Chill:1177564285308764242>',
+  'Vibe/Rush': '<:Vibe_Rush:1177564287233957958>',
+  'Vibe/Flow': '<:Vibe_Flow:1177564282188206140>',
+  Chill: '<:Chill:1176283540476924004>',
+  'Chill/Flow': '<:Chill_Flow:1177564272990109696>',
+  'Chill/Beat': '<:Chill_Beat:1177564280204312627>',
+  'Chill/Rush': '<:Chill_Rush:1177564271064911882>',
+  'Chill/Vibe': '<:Chill_Vibe:1177564276748197989>',
+  Flow: '<:Flow:1176283549331116133>',
+  'Flow/Beat': '<:Flow_Beat:1177564246658265158>',
+  'Flow/Chill': '<:Flow_Chill:1177564248239509585>',
+  'Flow/Rush': '<:Flow_Rush:1177564243487367199>',
+  'Flow/Vibe': '<:Flow_Vibe:1177564251402031115>',
+};
+
+export function getDiscordElementEmoji(elementName?: string): string {
+  if (!elementName) return '';
+  const trimmed = String(elementName).trim();
+  const lower = trimmed.toLowerCase();
+  if (!trimmed || lower === 'standard' || lower === 'none' || lower === 'null' || lower === 'undefined' || lower === '-') {
+    return '';
+  }
+  if (/^<a?:[a-zA-Z0-9_]+:\d+>$/.test(trimmed)) return trimmed;
+
+  const normalizeToken = (tok: string) =>
+    PRIMARY_DISCORD_ELEMENTS.find((p) => p.toLowerCase() === tok.trim().toLowerCase()) || tok.trim();
+
+  if (/[\/_\-\s]/.test(trimmed)) {
+    const parts = trimmed
+      .split(/[\/_\-\s]+/)
+      .map(normalizeToken)
+      .filter(Boolean);
+    const key = parts.join('/');
+    if (DISCORD_ELEMENT_EMOJIS[key]) return DISCORD_ELEMENT_EMOJIS[key];
+  }
+
+  for (const p1 of PRIMARY_DISCORD_ELEMENTS) {
+    if (lower === p1.toLowerCase()) return DISCORD_ELEMENT_EMOJIS[p1];
+    for (const p2 of PRIMARY_DISCORD_ELEMENTS) {
+      if (p1 !== p2 && lower === `${p1}${p2}`.toLowerCase()) {
+        return DISCORD_ELEMENT_EMOJIS[`${p1}/${p2}`] || `${p1}/${p2}`;
+      }
+    }
+  }
+
+  return trimmed;
+}
+
 export const DAILY_MISSION_DEFAULT_RAW_TEMPLATE = `Header: " Today daily missions"
 ## <:star:1295611495383695451> - Star missions
-- [Level] SongElement / SongName - Artist [Easy/Normal/Hard]
-- :star: [Level] SongElement / SongName - Artist [Easy/Normal/Hard] (No Misses)
-...[Type the rest until no more Novice rank songs]
+- \`(difficulty)\` (element) (songname) (Easy/Normal/Hard)
+- \`(difficulty)\` (element) (songname) (Easy/Normal/Hard) <:star:1310519474058956861>
 
 ## <:pro:1295611421866070016> - Pro missions
-- [Level] SongElement / SongName - Artist [Easy/Normal/Hard]
-- :star: [Level] SongElement / SongName - Artist [Easy/Normal/Hard] (No Misses)
-...[Type the rest until no more Novice rank songs]
+- \`(difficulty)\` (element) (songname) (Easy/Normal/Hard)
+- \`(difficulty)\` (element) (songname) (Easy/Normal/Hard) <:star:1310519474058956861>
 
 ## <:amateur:1295611203325792287> - Amateur missions
-- [Level] SongElement / SongName - Artist [Easy/Normal/Hard]
-- :star: [Level] SongElement / SongName - Artist [Easy/Normal/Hard] (No Misses)
-...[Type the rest until no more Novice rank songs]
+- \`(difficulty)\` (element) (songname) (Easy/Normal/Hard)
+- \`(difficulty)\` (element) (songname) (Easy/Normal/Hard) <:star:1310519474058956861>
 
 ## <:novice:1284381928044367944> - Novice missions
-- [Level] SongElement / SongName - Artist [Easy/Normal/Hard]
-...[Type the rest until no more Novice rank songs]
+- \`(difficulty)\` (element) (songname) (Easy/Normal/Hard)
 
 ## <:beginner:1284381903578861578> 
  - Beginner missions
-- [Level] SongElement / SongName - Artist [Easy/Normal/Hard]
-...[Type the rest until no more Novice rank songs]
+- \`(difficulty)\` (element) (songname) (Easy/Normal/Hard)
 
 Poster: "Poster" | Post date: "Post date"`;
 
 export function buildDailyMissionDiscordPayload(post: NewsArticle) {
-  const buckets: Record<'Star' | 'Pro' | 'Amateur' | 'Novice' | 'Beginner', Array<SongMissionItem>> = {
+  type MissionRankKey = 'Star' | 'Pro' | 'Amateur' | 'Novice' | 'Beginner';
+  const buckets: Record<MissionRankKey, Array<SongMissionItem>> = {
     Star: [],
     Pro: [],
     Amateur: [],
     Novice: [],
     Beginner: [],
   };
+  const noMissBuckets: Record<MissionRankKey, Array<SongMissionItem>> = {
+    Star: [],
+    Pro: [],
+    Amateur: [],
+    Novice: [],
+    Beginner: [],
+  };
+  const allNoMissItems: Array<SongMissionItem> = [];
 
   const songs = post.songs || [];
   for (const song of songs) {
@@ -237,7 +304,8 @@ export function buildDailyMissionDiscordPayload(post: NewsArticle) {
     const cleanLevel = diffVal !== '-' ? diffVal : '1';
     const rawElement = String(song.element || '').trim();
     const cleanElement = rawElement.toLowerCase() === 'standard' ? '' : rawElement;
-    const targetRank = rank as keyof typeof buckets;
+    const resolvedRank: MissionRankKey =
+      rank && rank in buckets ? (rank as MissionRankKey) : 'Beginner';
     const songItem: SongMissionItem = {
       level: cleanLevel,
       title: song.title || 'Unknown Song',
@@ -247,32 +315,52 @@ export function buildDailyMissionDiscordPayload(post: NewsArticle) {
       difficultyText,
     };
 
-    if (targetRank && buckets[targetRank]) {
-      buckets[targetRank].push(songItem);
+    if (isNoMisses) {
+      allNoMissItems.push(songItem);
+      noMissBuckets[resolvedRank].push(songItem);
     } else {
-      buckets.Beginner.push(songItem);
+      buckets[resolvedRank].push(songItem);
     }
   }
 
-  const formatList = (items: Array<SongMissionItem>, _rankType: 'Star' | 'Pro' | 'Amateur' | 'Novice' | 'Beginner') => {
-    if (items.length === 0) return '- "No missions" - None';
-    return items.map((s) => {
-      const rawEl = String(s.element || '').trim();
-      const elementStr = rawEl.toLowerCase() === 'standard' ? '' : rawEl;
-      const elementPrefix = elementStr ? `${elementStr} / ` : '';
-      const artistStr = s.artist || 'Unknown Artist';
-      if (s.isNoMisses) {
-        return `- :star: [${s.level}] ${elementPrefix}${s.title} - ${artistStr} [${s.difficultyText}] (No Misses)`;
-      }
-      return `- [${s.level}] ${elementPrefix}${s.title} - ${artistStr} [${s.difficultyText}]`;
+  const formatRegularLines = (items: Array<SongMissionItem>) =>
+    items.map((s) => {
+      const elementEmoji = getDiscordElementEmoji(s.element);
+      const elementPart = elementEmoji ? `${elementEmoji} ` : '';
+      return `- \`${s.level}\` ${elementPart}${s.title} (${s.difficultyText})`;
     }).join('\n');
+
+  const formatNoMissLines = (items: Array<SongMissionItem>) =>
+    items.map((s) => {
+      const elementEmoji = getDiscordElementEmoji(s.element);
+      const elementPart = elementEmoji ? `${elementEmoji} ` : '';
+      return `- \`${s.level}\` ${elementPart}${s.title} (${s.difficultyText}) <:star:1310519474058956861>`;
+    }).join('\n');
+
+  const formatSection = (rank: MissionRankKey) => {
+    const parts = [
+      formatRegularLines(buckets[rank]),
+      formatNoMissLines(noMissBuckets[rank]),
+    ].filter(Boolean);
+    return parts.length > 0 ? parts.join('\n') : '- "No missions" - None';
   };
 
-  const starSongs = formatList(buckets.Star, 'Star');
-  const proSongs = formatList(buckets.Pro, 'Pro');
-  const amateurSongs = formatList(buckets.Amateur, 'Amateur');
-  const noviceSongs = formatList(buckets.Novice, 'Novice');
-  const beginnerSongs = formatList(buckets.Beginner, 'Beginner');
+  const starSongsRaw = formatRegularLines(buckets.Star);
+  const proSongsRaw = formatRegularLines(buckets.Pro);
+  const amateurSongsRaw = formatRegularLines(buckets.Amateur);
+  const noviceSongsRaw = formatRegularLines(buckets.Novice);
+  const beginnerSongsRaw = formatRegularLines(buckets.Beginner);
+
+  const starSongs = starSongsRaw || '- "No missions" - None';
+  const proSongs = proSongsRaw || '- "No missions" - None';
+  const amateurSongs = amateurSongsRaw || '- "No missions" - None';
+  const noviceSongs = noviceSongsRaw || '- "No missions" - None';
+  const beginnerSongs = beginnerSongsRaw || '- "No missions" - None';
+
+  const nomissStar = formatNoMissLines(noMissBuckets.Star);
+  const nomissPro = formatNoMissLines(noMissBuckets.Pro);
+  const nomissAmateur = formatNoMissLines(noMissBuckets.Amateur);
+  const nomissSongs = formatNoMissLines(allNoMissItems) || '- "No missions" - None';
 
   const posterName = post.author?.name || 'Poster';
   const postDate = post.publishedAt
@@ -287,54 +375,185 @@ export function buildDailyMissionDiscordPayload(post: NewsArticle) {
         year: 'numeric',
       });
 
-  const formattedDiscordText = [
-    `Header: " ${post.title || 'Today daily missions'}"`,
+  const embedSections = [
     `## <:star:1295611495383695451> - Star missions`,
-    starSongs,
+    formatSection('Star'),
     ``,
     `## <:pro:1295611421866070016> - Pro missions`,
-    proSongs,
+    formatSection('Pro'),
     ``,
     `## <:amateur:1295611203325792287> - Amateur missions`,
-    amateurSongs,
+    formatSection('Amateur'),
     ``,
     `## <:novice:1284381928044367944> - Novice missions`,
-    noviceSongs,
+    formatSection('Novice'),
     ``,
     `## <:beginner:1284381903578861578> \n - Beginner missions`,
-    beginnerSongs,
+    formatSection('Beginner'),
+  ];
+
+  const defaultEmbedDescription = embedSections.join('\n');
+  const formattedDiscordText = [
+    `Header: " ${post.title || 'Today daily missions'}"`,
+    defaultEmbedDescription,
     ``,
-    `Poster: "${posterName}" | Post date: "${postDate}"`
+    `Poster: "${posterName}" | Post date: "${postDate}"`,
   ].join('\n');
 
   return {
     rawTemplate: DAILY_MISSION_DEFAULT_RAW_TEMPLATE,
     formattedDiscordText,
+    defaultEmbedDescription,
     starSongs,
     proSongs,
     amateurSongs,
     noviceSongs,
     beginnerSongs,
+    starSongsRaw,
+    proSongsRaw,
+    amateurSongsRaw,
+    nomissStar,
+    nomissPro,
+    nomissAmateur,
+    nomissSongs,
+    hasNoMissSongs: allNoMissItems.length > 0,
     posterName,
     postDate,
   };
 }
 
-async function sendDiscordWebhookForPost(post: NewsArticle) {
+function interpolateDailyMissionBodyTemplate(
+  bodyTemplate: string,
+  dailyData: ReturnType<typeof buildDailyMissionDiscordPayload> | null
+): string {
+  const hasStarNoMissVar = bodyTemplate.includes('{nomiss_star}');
+  const hasProNoMissVar = bodyTemplate.includes('{nomiss_pro}');
+  const hasAmateurNoMissVar = bodyTemplate.includes('{nomiss_amateur}');
+
+  const starValue = dailyData
+    ? (hasStarNoMissVar && !dailyData.starSongsRaw && dailyData.nomissStar ? '' : dailyData.starSongs)
+    : '';
+  const proValue = dailyData
+    ? (hasProNoMissVar && !dailyData.proSongsRaw && dailyData.nomissPro ? '' : dailyData.proSongs)
+    : '';
+  const amateurValue = dailyData
+    ? (hasAmateurNoMissVar && !dailyData.amateurSongsRaw && dailyData.nomissAmateur ? '' : dailyData.amateurSongs)
+    : '';
+
+  const tokenValues: Record<string, string> = {
+    '{star_songs}': starValue,
+    '{pro_songs}': proValue,
+    '{amateur_songs}': amateurValue,
+    '{novice_songs}': dailyData?.noviceSongs || '',
+    '{beginner_songs}': dailyData?.beginnerSongs || '',
+    '{nomiss_star}': dailyData?.nomissStar || '',
+    '{nomiss_pro}': dailyData?.nomissPro || '',
+    '{nomiss_amateur}': dailyData?.nomissAmateur || '',
+    '{nomiss_song}': dailyData?.nomissSongs || '- "No missions" - None',
+  };
+
+  return bodyTemplate
+    .split('\n')
+    .reduce<string[]>((acc, line) => {
+      const trimmed = line.trim();
+      if (trimmed in tokenValues) {
+        const val = tokenValues[trimmed];
+        if (val) acc.push(val);
+        return acc;
+      }
+      let next = line;
+      for (const [token, val] of Object.entries(tokenValues)) {
+        if (next.includes(token)) {
+          next = next.split(token).join(val);
+        }
+      }
+      acc.push(next);
+      return acc;
+    }, [])
+    .join('\n');
+}
+
+function isValidDiscordWebhookUrl(rawUrl: string): boolean {
+  if (!rawUrl || typeof rawUrl !== 'string') return false;
+  try {
+    const parsed = new URL(rawUrl.trim());
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return false;
+    const host = parsed.hostname.toLowerCase();
+    const allowedHosts = new Set([
+      'discord.com',
+      'www.discord.com',
+      'discordapp.com',
+      'www.discordapp.com',
+      'ptb.discord.com',
+      'canary.discord.com',
+    ]);
+    return allowedHosts.has(host) && parsed.pathname.startsWith('/api/webhooks/');
+  } catch {
+    return false;
+  }
+}
+
+function splitTextIntoDiscordChunks(text: string, maxChunkLength = 3900): string[] {
+  const safeText = String(text || '');
+  if (safeText.length <= maxChunkLength) return [safeText];
+
+  const lines = safeText.split('\n');
+  const chunks: string[] = [];
+  let current = '';
+
+  for (const line of lines) {
+    if (line.length > maxChunkLength) {
+      if (current) {
+        chunks.push(current);
+        current = '';
+      }
+      for (let i = 0; i < line.length; i += maxChunkLength) {
+        chunks.push(line.slice(i, i + maxChunkLength));
+      }
+      continue;
+    }
+
+    const candidate = current ? `${current}\n${line}` : line;
+    if (candidate.length > maxChunkLength) {
+      if (current) chunks.push(current);
+      current = line;
+    } else {
+      current = candidate;
+    }
+  }
+
+  if (current) chunks.push(current);
+  return chunks.length > 0 ? chunks : [''];
+}
+
+async function sendDiscordWebhookForPost(
+  post: NewsArticle,
+  options?: { webhookUrlOverride?: string; templateOverride?: WebhookTemplateConfig; throwOnError?: boolean }
+) {
   try {
     const webhooks = readWebhooks();
     const catEntry = webhooks[post.category as keyof DiscordWebhooksConfig];
-    let webhookUrl = '';
-    let customTemplate: WebhookTemplateConfig | undefined = undefined;
+    let webhookUrl = typeof options?.webhookUrlOverride === 'string' ? options.webhookUrlOverride.trim() : '';
+    let customTemplate: WebhookTemplateConfig | undefined = options?.templateOverride;
 
     if (typeof catEntry === 'string') {
-      webhookUrl = catEntry;
+      if (!webhookUrl) webhookUrl = catEntry;
     } else if (catEntry && typeof catEntry === 'object') {
-      webhookUrl = catEntry.url || '';
-      customTemplate = catEntry.template;
+      if (!webhookUrl) webhookUrl = catEntry.url || '';
+      if (!customTemplate) customTemplate = catEntry.template;
     }
 
     if (!webhookUrl || typeof webhookUrl !== 'string' || !webhookUrl.trim().startsWith('http')) {
+      if (options?.throwOnError) {
+        throw new Error(`No Discord Webhook URL is configured for category "${post.category}". Please configure the webhook URL in Admin Panel first.`);
+      }
+      return;
+    }
+
+    if (!isValidDiscordWebhookUrl(webhookUrl)) {
+      if (options?.throwOnError) {
+        throw new Error('Invalid Discord Webhook URL. Please use a valid https://discord.com/api/webhooks/... URL.');
+      }
       return;
     }
 
@@ -344,6 +563,9 @@ async function sendDiscordWebhookForPost(post: NewsArticle) {
     else if (post.category === 'New song') color = 0x2563EB; // Dark blue
     else if (post.category === 'Updates') color = 0x71717A; // Dark white / zinc
 
+    const safeAuthorName = post.author?.name || 'Staff';
+    const safeAuthorRole = post.author?.role || 'Staff';
+
     const fields: Array<{ name: string; value: string; inline?: boolean }> = [
       {
         name: '📂 Category',
@@ -352,13 +574,14 @@ async function sendDiscordWebhookForPost(post: NewsArticle) {
       },
       {
         name: '👤 Author',
-        value: `${post.author.name} (${post.author.role})`,
+        value: `${safeAuthorName} (${safeAuthorRole})`,
         inline: true,
       },
     ];
 
     const isDailyMission = post.category === 'Daily mission';
     const dailyData = isDailyMission ? buildDailyMissionDiscordPayload(post) : null;
+    let formattedSongsBlock = '';
 
     if (post.songs && post.songs.length > 0 && !isDailyMission) {
       if (post.category === 'New song') {
@@ -366,10 +589,11 @@ async function sendDiscordWebhookForPost(post: NewsArticle) {
           const rawChosen = (s.chosenDifficulty || 'N').toUpperCase();
           const diffLetter = rawChosen.startsWith('E') ? 'E' : rawChosen.startsWith('H') ? 'H' : 'N';
           const diffNum = diffLetter === 'E' ? (s.difficulty?.easy || '-') : diffLetter === 'H' ? (s.difficulty?.hard || '-') : (s.difficulty?.normal || '-');
-          const rawEl = String(s.element || '').trim();
-          const elText = rawEl && rawEl.toLowerCase() !== 'standard' ? ` | Element: \`${rawEl}\`` : '';
+          const elEmoji = getDiscordElementEmoji(s.element);
+          const elText = elEmoji ? ` | Element: ${elEmoji}` : '';
           return `**${idx + 1}. ${s.title}** - *${s.artist}*\n↳ Difficulty: **${diffLetter} ${diffNum}**${elText}`;
         }).join('\n\n');
+        formattedSongsBlock = songLines;
         fields.push({
           name: `🎵 Released Songs (${post.songs.length})`,
           value: songLines.slice(0, 1024),
@@ -392,10 +616,11 @@ async function sendDiscordWebhookForPost(post: NewsArticle) {
           }
 
           const scoreText = s.requiredScore ? ` (Score: ${s.requiredScore})` : '';
-          const rawEl = String(s.element || '').trim();
-          const elSuffix = rawEl && rawEl.toLowerCase() !== 'standard' ? ` - ${rawEl}` : '';
+          const elEmoji = getDiscordElementEmoji(s.element);
+          const elSuffix = elEmoji ? ` ${elEmoji}` : '';
           return `${rankPrefix}**${s.title}** by ${s.artist} [**${diffLetter} ${diffNum}**${elSuffix}]${scoreText}`;
         }).join('\n');
+        formattedSongsBlock = songLines;
 
         fields.push({
           name: isWeeklyMission ? `🎯 Weekly Mission Objectives (${post.songs.length})` : `🎼 Featured Tracks (${post.songs.length})`,
@@ -417,29 +642,15 @@ async function sendDiscordWebhookForPost(post: NewsArticle) {
     // Apply template interpolation if admin configured one or use standard format
     let embedTitle = isDailyMission ? `Header: " ${post.title}"` : `🎶 ${post.title}`;
     let embedDesc = description;
-    let embedFooterText = `RoBeats News Network • Posted by ${post.author.name}`;
+    let embedFooterText = `RoBeats News Network • Posted by ${safeAuthorName}`;
+    let usedSongsPlaceholder = false;
 
     const postDateFormatted = post.publishedAt
       ? new Date(post.publishedAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
       : new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
 
     if (isDailyMission && dailyData) {
-      embedDesc = [
-        `## <:star:1295611495383695451> - Star missions`,
-        dailyData.starSongs,
-        ``,
-        `## <:pro:1295611421866070016> - Pro missions`,
-        dailyData.proSongs,
-        ``,
-        `## <:amateur:1295611203325792287> - Amateur missions`,
-        dailyData.amateurSongs,
-        ``,
-        `## <:novice:1284381928044367944> - Novice missions`,
-        dailyData.noviceSongs,
-        ``,
-        `## <:beginner:1284381903578861578> \n - Beginner missions`,
-        dailyData.beginnerSongs,
-      ].join('\n');
+      embedDesc = dailyData.defaultEmbedDescription;
       embedFooterText = `Poster: "${dailyData.posterName}" | Post date: "${dailyData.postDate}"`;
     }
 
@@ -447,65 +658,88 @@ async function sendDiscordWebhookForPost(post: NewsArticle) {
       if (customTemplate.titleTemplate && customTemplate.titleTemplate.trim()) {
         embedTitle = customTemplate.titleTemplate
           .replace(/\{title\}/g, post.title)
-          .replace(/\{author\}/g, post.author.name)
-          .replace(/\{poster\}/g, post.author.name)
+          .replace(/\{author\}/g, safeAuthorName)
+          .replace(/\{poster\}/g, safeAuthorName)
           .replace(/\{date\}/g, postDateFormatted)
           .replace(/\{category\}/g, post.category);
       }
       if (customTemplate.bodyTemplate && customTemplate.bodyTemplate.trim()) {
-        embedDesc = customTemplate.bodyTemplate
-          .replace(/\{star_songs\}/g, dailyData?.starSongs || '')
-          .replace(/\{pro_songs\}/g, dailyData?.proSongs || '')
-          .replace(/\{amateur_songs\}/g, dailyData?.amateurSongs || '')
-          .replace(/\{novice_songs\}/g, dailyData?.noviceSongs || '')
-          .replace(/\{beginner_songs\}/g, dailyData?.beginnerSongs || '')
+        if (customTemplate.bodyTemplate.includes('{songs}')) {
+          usedSongsPlaceholder = true;
+        }
+        embedDesc = interpolateDailyMissionBodyTemplate(customTemplate.bodyTemplate, dailyData)
+          .replace(/\{songs\}/g, formattedSongsBlock || 'None')
           .replace(/\{content\}/g, description)
           .replace(/\{title\}/g, post.title)
-          .replace(/\{author\}/g, post.author.name)
-          .replace(/\{poster\}/g, post.author.name)
+          .replace(/\{author\}/g, safeAuthorName)
+          .replace(/\{poster\}/g, safeAuthorName)
           .replace(/\{date\}/g, postDateFormatted)
           .replace(/\{category\}/g, post.category);
       }
       if (customTemplate.footerTemplate && customTemplate.footerTemplate.trim()) {
         embedFooterText = customTemplate.footerTemplate
-          .replace(/\{author\}/g, post.author.name)
-          .replace(/\{poster\}/g, post.author.name)
+          .replace(/\{author\}/g, safeAuthorName)
+          .replace(/\{poster\}/g, safeAuthorName)
           .replace(/\{date\}/g, postDateFormatted)
           .replace(/\{category\}/g, post.category)
           .replace(/\{title\}/g, post.title);
       }
     }
 
-    // Webhook only posts in embed, with strictly NO image or thumbnail on the embed
-    const discordPayload: Record<string, any> = {
-      username: 'RoBeats News',
-      embeds: [
-        {
-          title: embedTitle.slice(0, 256),
-          description: embedDesc.slice(0, 4096),
-          color,
-          fields: isDailyMission ? undefined : fields,
-          footer: {
-            text: embedFooterText.slice(0, 2048),
-          },
-          timestamp: new Date().toISOString(),
-        },
-      ],
-    };
+    const finalFields = usedSongsPlaceholder
+      ? fields.filter((f) => !f.name.startsWith('🎵') && !f.name.startsWith('🎯') && !f.name.startsWith('🎼'))
+      : fields;
 
-    const response = await fetch(webhookUrl.trim(), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(discordPayload),
-    });
+    // Split description cleanly across embeds/messages so >20 Daily Mission songs never exceed Discord limits
+    const chunks = splitTextIntoDiscordChunks(embedDesc, 3900);
+    const nowIso = new Date().toISOString();
 
-    if (!response.ok) {
-      console.error(`[Discord Webhook] Failed to deliver to ${post.category}:`, response.status, response.statusText);
-    } else {
-      console.log(`[Discord Webhook] Successfully delivered post "${post.title}" to ${post.category} channel`);
+    for (let i = 0; i < chunks.length; i++) {
+      const isFirst = i === 0;
+      const isLast = i === chunks.length - 1;
+      const embedObj: Record<string, any> = {
+        description: chunks[i],
+        color,
+      };
+      if (isFirst) {
+        embedObj.title = embedTitle.slice(0, 256);
+        if (!isDailyMission && finalFields.length > 0) {
+          embedObj.fields = finalFields;
+        }
+      }
+      if (isLast) {
+        embedObj.footer = { text: embedFooterText.slice(0, 2048) };
+        embedObj.timestamp = nowIso;
+      }
+
+      const discordPayload: Record<string, any> = {
+        username: 'RoBeats News',
+        embeds: [embedObj],
+      };
+
+      const response = await fetch(webhookUrl.trim(), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(discordPayload),
+      });
+
+      if (!response.ok) {
+        const errText = await response.text().catch(() => '');
+        const msg = `Discord webhook rejected request (${response.status} ${response.statusText})${errText ? `: ${errText.slice(0, 200)}` : ''}`;
+        console.error(`[Discord Webhook] Failed to deliver to ${post.category}:`, msg);
+        if (options?.throwOnError) {
+          throw new Error(msg);
+        }
+        return;
+      }
     }
+
+    console.log(`[Discord Webhook] Successfully delivered post "${post.title}" to ${post.category} channel`);
   } catch (err: any) {
     console.error('[Discord Webhook Error]:', err.message);
+    if (options?.throwOnError) {
+      throw err;
+    }
   }
 }
 
@@ -935,13 +1169,25 @@ function writeComments(comments: any[]) {
   safeWriteJson(COMMENTS_FILE, comments);
 }
 
+function sanitizeElementIconUrl(url: any): string {
+  if (typeof url !== 'string') return '';
+  const trimmed = url.trim();
+  if (!trimmed || trimmed.toLowerCase().startsWith('data:image/svg+xml')) {
+    return '';
+  }
+  return trimmed;
+}
+
 function readElements(): any[] {
   ensureDataFile();
   try {
     const data = fs.readFileSync(ELEMENTS_FILE, 'utf-8');
     const elements = JSON.parse(data);
     if (Array.isArray(elements) && elements.length > 0) {
-      return elements;
+      return elements.map((el: any) => ({
+        ...el,
+        imageUrl: sanitizeElementIconUrl(el?.imageUrl),
+      }));
     }
     return DEFAULT_ELEMENTS;
   } catch (err) {
@@ -951,7 +1197,11 @@ function readElements(): any[] {
 
 function writeElements(elements: any[]) {
   if (!Array.isArray(elements) || elements.length === 0) return;
-  safeWriteJson(ELEMENTS_FILE, elements);
+  const cleaned = elements.map((el: any) => ({
+    ...el,
+    imageUrl: sanitizeElementIconUrl(el?.imageUrl),
+  }));
+  safeWriteJson(ELEMENTS_FILE, cleaned);
 }
 
 function readSongs(): any[] {
@@ -1111,15 +1361,85 @@ app.post('/api/auth/login', (req, res) => {
   }
 });
 
-// Helper to extract authenticated Google user from Firebase JWT
-function getAuthUser(req: any): UserRecord | null {
+function extractFirebaseBearerToken(req: any): string {
   const fbHeader = typeof req.headers['x-firebase-token'] === 'string' ? req.headers['x-firebase-token'].trim() : '';
   const authHeader = typeof req.headers.authorization === 'string'
     ? req.headers.authorization.replace(/^Bearer\s+/i, '').trim()
     : '';
   const xAuthHeader = typeof req.headers['x-auth-token'] === 'string' ? req.headers['x-auth-token'].trim() : '';
 
-  const candidateJwt = [fbHeader, authHeader, xAuthHeader].find((t) => t && t.split('.').length === 3);
+  return [fbHeader, authHeader, xAuthHeader].find((t) => t && t.split('.').length === 3) || '';
+}
+
+let cachedFirebaseRestConfig: { projectId: string; databaseId: string } | null = null;
+
+function getFirebaseRestConfig(): { projectId: string; databaseId: string } | null {
+  if (cachedFirebaseRestConfig) return cachedFirebaseRestConfig;
+  try {
+    const configPath = path.resolve(process.cwd(), 'firebase-applet-config.json');
+    if (!fs.existsSync(configPath)) return null;
+    const raw = JSON.parse(fs.readFileSync(configPath, 'utf-8'));
+    if (!raw?.projectId) return null;
+    cachedFirebaseRestConfig = {
+      projectId: String(raw.projectId),
+      databaseId: String(raw.firestoreDatabaseId || '(default)'),
+    };
+    return cachedFirebaseRestConfig;
+  } catch {
+    return null;
+  }
+}
+
+function decodeFirestoreRestValue(val: any): any {
+  if (!val || typeof val !== 'object') return undefined;
+  if ('stringValue' in val) return val.stringValue;
+  if ('integerValue' in val) return Number(val.integerValue);
+  if ('doubleValue' in val) return Number(val.doubleValue);
+  if ('booleanValue' in val) return Boolean(val.booleanValue);
+  if ('timestampValue' in val) return val.timestampValue;
+  if ('nullValue' in val) return null;
+  if ('arrayValue' in val) {
+    const values = Array.isArray(val.arrayValue?.values) ? val.arrayValue.values : [];
+    return values.map(decodeFirestoreRestValue);
+  }
+  if ('mapValue' in val) {
+    const out: Record<string, any> = {};
+    const fields = val.mapValue?.fields || {};
+    for (const [k, v] of Object.entries(fields)) {
+      out[k] = decodeFirestoreRestValue(v);
+    }
+    return out;
+  }
+  return undefined;
+}
+
+async function fetchFirestoreRestDoc(docPath: string, bearerToken: string): Promise<Record<string, any> | null> {
+  if (!bearerToken) return null;
+  const cfg = getFirebaseRestConfig();
+  if (!cfg) return null;
+  const safePath = docPath.replace(/^\/+/, '');
+  const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(cfg.projectId)}/databases/${encodeURIComponent(cfg.databaseId)}/documents/${safePath}`;
+  try {
+    const res = await fetch(url, {
+      headers: { Authorization: `Bearer ${bearerToken}` },
+    });
+    if (!res.ok) return null;
+    const json: any = await res.json();
+    const fields = json?.fields;
+    if (!fields || typeof fields !== 'object') return null;
+    const out: Record<string, any> = {};
+    for (const [k, v] of Object.entries(fields)) {
+      out[k] = decodeFirestoreRestValue(v);
+    }
+    return out;
+  } catch {
+    return null;
+  }
+}
+
+// Helper to extract authenticated Google user from Firebase JWT
+function getAuthUser(req: any): UserRecord | null {
+  const candidateJwt = extractFirebaseBearerToken(req);
   if (!candidateJwt) return null;
 
   const claims = decodeFirebaseJwtPayload(candidateJwt);
@@ -1422,13 +1742,20 @@ app.delete('/api/auth/account/:id', (req, res) => {
 // ----------------------------------------------------
 
 // Admin helper middleware check
-function requireAdmin(req: any, res: any, next: any) {
+async function requireAdmin(req: any, res: any, next: any) {
   const user = getAuthUser(req);
   if (!user) {
     return res.status(401).json({ error: 'Authentication required' });
   }
   if (user.role !== 'admin' && !user.permissions?.canAccessAdminPanel) {
-    return res.status(403).json({ error: 'Access denied: Administrator privileges required' });
+    const bearer = extractFirebaseBearerToken(req);
+    const adminDoc = await fetchFirestoreRestDoc(`admins/${encodeURIComponent(user.id)}`, bearer);
+    if (adminDoc?.role === 'admin') {
+      user.role = 'admin';
+      user.permissions = getDefaultPermissions('admin');
+    } else {
+      return res.status(403).json({ error: 'Access denied: Administrator privileges required' });
+    }
   }
   req.adminUser = user;
   next();
@@ -1616,6 +1943,9 @@ app.post('/api/admin/webhooks/test', requireAdmin, async (req: any, res) => {
     if (!url || !url.startsWith('http')) {
       return res.status(400).json({ error: `No valid Discord Webhook URL configured for ${category || 'this category'}` });
     }
+    if (!isValidDiscordWebhookUrl(url)) {
+      return res.status(400).json({ error: 'Invalid Discord Webhook URL. Please use a valid https://discord.com/api/webhooks/... URL.' });
+    }
 
     let color = 0x06B6D4;
     if (category === 'Weekly mission') color = 0xF97316; // Orange
@@ -1636,22 +1966,7 @@ app.post('/api/admin/webhooks/test', requireAdmin, async (req: any, res) => {
             ? `Header: " ${sampleDailyPost.title}"`
             : `🔔 Test Discord Webhook [${category || 'General'}]`,
           description: isDailyMission && dailyData
-            ? [
-                `## <:star:1295611495383695451> - Star missions`,
-                dailyData.starSongs,
-                ``,
-                `## <:pro:1295611421866070016> - Pro missions`,
-                dailyData.proSongs,
-                ``,
-                `## <:amateur:1295611203325792287> - Amateur missions`,
-                dailyData.amateurSongs,
-                ``,
-                `## <:novice:1284381928044367944> - Novice missions`,
-                dailyData.noviceSongs,
-                ``,
-                `## <:beginner:1284381903578861578> \n - Beginner missions`,
-                dailyData.beginnerSongs,
-              ].join('\n')
+            ? dailyData.defaultEmbedDescription
             : `This is a test notification confirming your Discord Webhook configuration for **${category || 'RoBeats News'}** is connected and working!`,
           color,
           fields: isDailyMission ? undefined : [
@@ -1702,7 +2017,7 @@ app.get('/api/admin/webhooks/daily-mission-template', (req, res) => {
     res.json({
       rawTemplate: DAILY_MISSION_DEFAULT_RAW_TEMPLATE,
       defaultTitleTemplate: 'Header: " {title}"',
-      defaultBodyTemplate: '## <:star:1295611495383695451> - Star missions\n{star_songs}\n\n## <:pro:1295611421866070016> - Pro missions\n{pro_songs}\n\n## <:amateur:1295611203325792287> - Amateur missions\n{amateur_songs}\n\n## <:novice:1284381928044367944> - Novice missions\n{novice_songs}\n\n## <:beginner:1284381903578861578> \n - Beginner missions\n{beginner_songs}',
+      defaultBodyTemplate: '## <:star:1295611495383695451> - Star missions\n{star_songs}\n{nomiss_star}\n\n## <:pro:1295611421866070016> - Pro missions\n{pro_songs}\n{nomiss_pro}\n\n## <:amateur:1295611203325792287> - Amateur missions\n{amateur_songs}\n{nomiss_amateur}\n\n## <:novice:1284381928044367944> - Novice missions\n{novice_songs}\n\n## <:beginner:1284381903578861578> \n - Beginner missions\n{beginner_songs}',
       defaultFooterTemplate: 'Poster: "{author}" | Post date: "{date}"',
       sampleFormatted: data ? data.formattedDiscordText : '',
     });
@@ -2034,13 +2349,20 @@ app.delete('/api/news/:id/comments/:commentId', (req, res) => {
 });
 
 // Staff & Admin helper middleware check for posting content
-function requireStaffOrAdmin(req: any, res: any, next: any) {
+async function requireStaffOrAdmin(req: any, res: any, next: any) {
   const user = getAuthUser(req);
   if (!user) {
     return res.status(401).json({ error: 'Authentication required. Please log in as Staff or Admin.' });
   }
   if (user.role !== 'admin' && user.role !== 'staff' && !user.permissions?.canPublishNews) {
-    return res.status(403).json({ error: 'Access denied: Only Staff and Admin accounts can create and publish posts.' });
+    const bearer = extractFirebaseBearerToken(req);
+    const adminDoc = await fetchFirestoreRestDoc(`admins/${encodeURIComponent(user.id)}`, bearer);
+    if (adminDoc?.role === 'admin' || adminDoc?.role === 'staff') {
+      user.role = adminDoc.role;
+      user.permissions = getDefaultPermissions(adminDoc.role);
+    } else {
+      return res.status(403).json({ error: 'Access denied: Only Staff and Admin accounts can create and publish posts.' });
+    }
   }
   (req as any).authUser = user;
   next();
@@ -2157,44 +2479,131 @@ app.put('/api/news/:id', requireStaffOrAdmin, (req, res) => {
   }
 });
 
-// 4.1 Manual Publish Post via Discord Webhook (Staff & Admin only, during edit)
+// 4.1 Manual Publish Post via Discord Webhook (Staff & Admin only, during edit or article view)
 app.post('/api/news/:id/publish-webhook', requireStaffOrAdmin, async (req: any, res) => {
   try {
-    let articles = readArticles();
+    const bearer = extractFirebaseBearerToken(req);
+    const body = req.body && typeof req.body === 'object' ? req.body : {};
+    const authUser: UserRecord | undefined = req.authUser;
+    const articles = readArticles();
     const index = articles.findIndex(a => a.id === req.params.id);
+
+    let post: NewsArticle;
+
     if (index === -1) {
-      return res.status(404).json({ error: 'Post not found' });
-    }
+      // Posts created via Cloud Firestore are not in local data/news.json — resolve from request body and/or Firestore REST
+      let firestorePost: Record<string, any> | null = null;
+      if (bearer && (!body.category || !body.author || !Array.isArray(body.songs))) {
+        firestorePost = await fetchFirestoreRestDoc(`posts/${encodeURIComponent(req.params.id)}`, bearer);
+      }
 
-    let post = articles[index];
+      const mergedCategory = body.category || firestorePost?.category;
+      const mergedTitle = body.title || firestorePost?.title;
+      const mergedSongs = Array.isArray(body.songs)
+        ? body.songs
+        : (Array.isArray(firestorePost?.songs) ? firestorePost.songs : []);
 
-    // If edited post payload was sent with the manual webhook publish, persist it first so Discord gets latest edits
-    if (req.body && (req.body.title || req.body.songs || req.body.content)) {
-      post = {
-        ...post,
-        title: req.body.title !== undefined ? req.body.title : post.title,
-        content: req.body.content !== undefined ? req.body.content : post.content,
-        coverImage: req.body.coverImage !== undefined ? req.body.coverImage : post.coverImage,
-        songs: req.body.songs !== undefined ? req.body.songs : post.songs,
-        updatedAt: new Date().toISOString(),
+      if (!mergedCategory && !mergedTitle && mergedSongs.length === 0) {
+        return res.status(404).json({ error: 'Post not found' });
+      }
+
+      const fallbackAuthor = {
+        name: authUser?.displayName || authUser?.username || 'Staff',
+        role: authUser?.role === 'admin' ? 'Admin' : 'Staff',
+        avatar: authUser?.avatar || '',
       };
-      articles[index] = post;
-      writeArticles(articles);
+
+      post = {
+        ...(firestorePost as any),
+        ...body,
+        id: req.params.id,
+        title: mergedTitle || 'RoBeats News',
+        category: mergedCategory || 'Daily mission',
+        content: body.content !== undefined ? body.content : (firestorePost?.content || ''),
+        subtitle: body.subtitle !== undefined ? body.subtitle : (firestorePost?.subtitle || ''),
+        songs: mergedSongs,
+        author: body.author || firestorePost?.author || fallbackAuthor,
+        publishedAt: body.publishedAt || firestorePost?.publishedAt || new Date().toISOString(),
+        readTime: body.readTime || firestorePost?.readTime || '1 min read',
+        status: 'published',
+        tags: Array.isArray(body.tags) ? body.tags : (Array.isArray(firestorePost?.tags) ? firestorePost.tags : []),
+        views: typeof firestorePost?.views === 'number' ? firestorePost.views : 1,
+      };
+    } else {
+      post = articles[index];
+      if (body.title !== undefined || body.songs !== undefined || body.content !== undefined || body.category !== undefined) {
+        // If edited post payload was sent with the manual webhook publish, persist it locally too so Discord gets latest edits
+        post = {
+          ...post,
+          title: body.title !== undefined ? body.title : post.title,
+          category: body.category !== undefined ? body.category : post.category,
+          content: body.content !== undefined ? body.content : post.content,
+          coverImage: body.coverImage !== undefined ? body.coverImage : post.coverImage,
+          songs: body.songs !== undefined ? body.songs : post.songs,
+          author: body.author || post.author,
+          publishedAt: body.publishedAt || post.publishedAt,
+          updatedAt: new Date().toISOString(),
+        };
+        articles[index] = post;
+        writeArticles(articles);
+      }
     }
 
-    const webhooks = readWebhooks();
-    const catEntry = webhooks[post.category as keyof DiscordWebhooksConfig];
-    let url = '';
-    if (typeof catEntry === 'string') url = catEntry;
-    else if (catEntry && typeof catEntry === 'object') url = catEntry.url || '';
+    // Resolve Discord webhook URL & custom template: 1) req.body -> 2) local data/webhooks.json -> 3) Firestore REST webhooks/discord
+    let url = typeof body.webhookUrl === 'string' ? body.webhookUrl.trim() : '';
+    let webhookTemplate: WebhookTemplateConfig | undefined =
+      body.webhookTemplate && typeof body.webhookTemplate === 'object' ? body.webhookTemplate : undefined;
 
-    if (!url || !url.trim().startsWith('http')) {
+    if (!url || !webhookTemplate) {
+      const webhooks = readWebhooks();
+      const catEntry = webhooks[post.category as keyof DiscordWebhooksConfig];
+      if (!url) {
+        if (typeof catEntry === 'string') url = catEntry.trim();
+        else if (catEntry && typeof catEntry === 'object') url = String(catEntry.url || '').trim();
+      }
+      if (!webhookTemplate && catEntry && typeof catEntry === 'object' && catEntry.template) {
+        webhookTemplate = catEntry.template;
+      }
+    }
+
+    if ((!url || !webhookTemplate) && bearer) {
+      const hooksDoc = await fetchFirestoreRestDoc('webhooks/discord', bearer);
+      if (hooksDoc) {
+        if (!url) {
+          const map: Record<string, string | undefined> = {
+            'Daily mission': hooksDoc.dailyMission,
+            'Weekly mission': hooksDoc.weeklyMission,
+            'New song': hooksDoc.newSong,
+            'Updates': hooksDoc.updates,
+          };
+          url = String(map[post.category] || '').trim();
+        }
+        if (!webhookTemplate && hooksDoc.templates && typeof hooksDoc.templates === 'object') {
+          const tpl = hooksDoc.templates[post.category];
+          if (tpl && typeof tpl === 'object') {
+            webhookTemplate = tpl;
+          }
+        }
+      }
+    }
+
+    if (!url || !url.startsWith('http')) {
       return res.status(400).json({ 
         error: `No Discord Webhook URL is configured for category "${post.category}". Please configure the webhook URL in Admin Panel first.` 
       });
     }
 
-    await sendDiscordWebhookForPost(post);
+    if (!isValidDiscordWebhookUrl(url)) {
+      return res.status(400).json({
+        error: 'Invalid Discord Webhook URL. Please configure a valid https://discord.com/api/webhooks/... URL in Admin Panel.',
+      });
+    }
+
+    await sendDiscordWebhookForPost(post, {
+      webhookUrlOverride: url,
+      templateOverride: webhookTemplate,
+      throwOnError: true,
+    });
     res.json({ 
       success: true, 
       message: `Successfully broadcast "${post.title}" to Discord [${post.category}] webhook!` 

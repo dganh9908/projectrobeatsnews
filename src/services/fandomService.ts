@@ -8,7 +8,7 @@ import {
   User,
   DiscordWebhooksConfig,
 } from '../types';
-import { buildDefaultElements, normalizeElementName } from '../constants/elements';
+import { buildDefaultElements, normalizeElementName, getDiscordElementEmoji } from '../constants/elements';
 import { DEFAULT_GOOGLE_SHEET_URL, SHEET_SONGS } from '../constants/sheetSongs';
 import {
   clearLiveSheetCache,
@@ -313,7 +313,21 @@ export async function fetchDiscordWebhooks(): Promise<Record<string, any>> {
  */
 export async function updateDiscordWebhooks(config: Record<string, any>): Promise<Record<string, any>> {
   if (auth.currentUser) {
-    return (await saveDiscordWebhooksInFirestore(config as DiscordWebhooksConfig)) as Record<string, any>;
+    const saved = (await saveDiscordWebhooksInFirestore(config as DiscordWebhooksConfig)) as Record<string, any>;
+    // Best-effort sync to Express server webhooks.json so local server stays aligned with Firestore
+    getAuthHeadersAsync()
+      .then((authHeaders) =>
+        fetch('/api/admin/webhooks', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...authHeaders,
+          },
+          body: JSON.stringify(saved),
+        })
+      )
+      .catch(() => {});
+    return saved;
   }
 
   const authHeaders = await getAuthHeadersAsync();
@@ -405,9 +419,10 @@ export async function publishNewsToDiscordWebhook(
   const authHeaders = await getAuthHeadersAsync();
   let postData = updatedPayload ? { ...updatedPayload } : {};
   let webhookUrl = '';
+  let webhookTemplate: any = undefined;
 
   if (auth.currentUser) {
-    if (!postData.category) {
+    if (!postData.category || !postData.author || !postData.publishedAt) {
       const existing = await fetchPostByIdFromFirestore(postId).catch(() => null);
       if (existing) {
         postData = { ...existing, ...postData };
@@ -419,6 +434,7 @@ export async function publishNewsToDiscordWebhook(
       if (cat && hooks[cat]) {
         const entry = hooks[cat];
         webhookUrl = typeof entry === 'string' ? entry : entry?.url || '';
+        webhookTemplate = typeof entry === 'object' ? entry?.template : undefined;
       }
     } catch {
       // Ignore if non-admin Staff triggers webhook without direct read access
@@ -434,6 +450,7 @@ export async function publishNewsToDiscordWebhook(
     body: JSON.stringify({
       ...postData,
       ...(webhookUrl ? { webhookUrl } : {}),
+      ...(webhookTemplate ? { webhookTemplate } : {}),
     }),
   });
 
@@ -449,7 +466,15 @@ export async function publishNewsToDiscordWebhook(
  * Client-side fallback generator for Daily Mission Discord WebHook format
  */
 export function generateDailyMissionDiscordText(post: any): string {
-  const buckets: Record<'Star' | 'Pro' | 'Amateur' | 'Novice' | 'Beginner', Array<any>> = {
+  type MissionRankKey = 'Star' | 'Pro' | 'Amateur' | 'Novice' | 'Beginner';
+  const buckets: Record<MissionRankKey, Array<any>> = {
+    Star: [],
+    Pro: [],
+    Amateur: [],
+    Novice: [],
+    Beginner: [],
+  };
+  const noMissBuckets: Record<MissionRankKey, Array<any>> = {
     Star: [],
     Pro: [],
     Amateur: [],
@@ -485,6 +510,8 @@ export function generateDailyMissionDiscordText(post: any): string {
     }
 
     const cleanLevel = diffVal !== '-' ? diffVal : '1';
+    const resolvedRank: MissionRankKey =
+      rank && rank in buckets ? (rank as MissionRankKey) : 'Beginner';
     const songItem = {
       level: cleanLevel,
       title: song.title || 'Unknown Song',
@@ -494,33 +521,38 @@ export function generateDailyMissionDiscordText(post: any): string {
       difficultyText,
     };
 
-    if (rank && buckets[rank as keyof typeof buckets]) {
-      buckets[rank as keyof typeof buckets].push(songItem);
+    if (isNoMisses) {
+      noMissBuckets[resolvedRank].push(songItem);
     } else {
-      buckets.Beginner.push(songItem);
+      buckets[resolvedRank].push(songItem);
     }
   }
 
-  const formatList = (items: Array<any>, _rankType: 'Star' | 'Pro' | 'Amateur' | 'Novice' | 'Beginner') => {
-    if (items.length === 0) return '- "No missions" - None';
-    return items
+  const formatRegularLines = (items: Array<any>) =>
+    items
       .map((s) => {
-        const elementStr = normalizeElementName(s.element);
-        const elementPrefix = elementStr ? `${elementStr} / ` : '';
-        const artistStr = s.artist || 'Unknown Artist';
-        if (s.isNoMisses) {
-          return `- :star: [${s.level}] ${elementPrefix}${s.title} - ${artistStr} [${s.difficultyText}] (No Misses)`;
-        }
-        return `- [${s.level}] ${elementPrefix}${s.title} - ${artistStr} [${s.difficultyText}]`;
+        const elementEmoji = getDiscordElementEmoji(s.element);
+        const elementPrefix = elementEmoji ? `${elementEmoji} ` : '';
+        return `- \`${s.level}\` ${elementPrefix}${s.title} (${s.difficultyText})`;
       })
       .join('\n');
-  };
 
-  const starSongs = formatList(buckets.Star, 'Star');
-  const proSongs = formatList(buckets.Pro, 'Pro');
-  const amateurSongs = formatList(buckets.Amateur, 'Amateur');
-  const noviceSongs = formatList(buckets.Novice, 'Novice');
-  const beginnerSongs = formatList(buckets.Beginner, 'Beginner');
+  const formatNoMissLines = (items: Array<any>) =>
+    items
+      .map((s) => {
+        const elementEmoji = getDiscordElementEmoji(s.element);
+        const elementPrefix = elementEmoji ? `${elementEmoji} ` : '';
+        return `- \`${s.level}\` ${elementPrefix}${s.title} (${s.difficultyText}) <:star:1310519474058956861>`;
+      })
+      .join('\n');
+
+  const formatSection = (rank: MissionRankKey) => {
+    const parts = [
+      formatRegularLines(buckets[rank]),
+      formatNoMissLines(noMissBuckets[rank]),
+    ].filter(Boolean);
+    return parts.length > 0 ? parts.join('\n') : '- "No missions" - None';
+  };
 
   const posterName = post.author?.name || 'Poster';
   const postDate = post.publishedAt
@@ -530,19 +562,19 @@ export function generateDailyMissionDiscordText(post: any): string {
   return [
     `Header: " ${post.title || 'Today daily missions'}"`,
     `## <:star:1295611495383695451> - Star missions`,
-    starSongs,
+    formatSection('Star'),
     ``,
     `## <:pro:1295611421866070016> - Pro missions`,
-    proSongs,
+    formatSection('Pro'),
     ``,
     `## <:amateur:1295611203325792287> - Amateur missions`,
-    amateurSongs,
+    formatSection('Amateur'),
     ``,
     `## <:novice:1284381928044367944> - Novice missions`,
-    noviceSongs,
+    formatSection('Novice'),
     ``,
     `## <:beginner:1284381903578861578> \n - Beginner missions`,
-    beginnerSongs,
+    formatSection('Beginner'),
     ``,
     `Poster: "${posterName}" | Post date: "${postDate}"`,
   ].join('\n');
