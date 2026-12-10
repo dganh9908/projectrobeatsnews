@@ -90,7 +90,6 @@ export const LeadHeroStory: React.FC<LeadHeroStoryProps> = ({
 
               <button
                 onClick={() => onEdit(article)}
-                title="Edit this news article"
                 className="text-zinc-400 hover:text-zinc-100 font-medium px-2.5 py-1.5 rounded-lg hover:bg-zinc-800 transition-colors flex items-center gap-1 cursor-pointer"
               >
                 <Edit3 className="w-3.5 h-3.5" />

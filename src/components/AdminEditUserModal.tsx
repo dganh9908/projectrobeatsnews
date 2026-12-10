@@ -154,32 +154,32 @@ export const AdminEditUserModal: React.FC<AdminEditUserModalProps> = ({
   const isMeelo = user.username.toLowerCase() === 'meelo';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fadeIn">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#020105]/85 backdrop-blur-sm animate-fadeIn">
       <div 
-        className="w-full max-w-xl bg-zinc-950 border border-zinc-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+        className="w-full max-w-xl bg-[#0B0612] border border-[#967b02] border-t-4 border-t-[#600296] shadow-[8px_8px_0_0_#020105] overflow-hidden flex flex-col max-h-[90vh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-800 bg-zinc-900/40">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#967b02] bg-[#06030A]">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-cyan-950/60 border border-cyan-800/40 text-cyan-400">
+            <div className="p-2 bg-[#600296] border border-[#967b02] text-white">
               <Shield className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-zinc-100 flex items-center gap-2">
+              <h2 className="text-base font-bold text-white flex items-center gap-2">
                 Manage User: @{user.username}
                 {isMeelo && (
-                  <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-orange-950 text-orange-400 border border-orange-800/40">
+                  <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 bg-amber-500/20 text-amber-200 border border-[#967b02]">
                     Lead Admin
                   </span>
                 )}
               </h2>
-              <p className="text-xs text-zinc-400">Update role, permissions, avatar, and display name</p>
+              <p className="text-xs text-zinc-300">Update role, permissions, avatar, and display name</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 transition"
+            className="p-1.5 text-zinc-300 hover:text-white hover:bg-[#600296] border border-transparent hover:border-[#967b02] transition cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -188,26 +188,26 @@ export const AdminEditUserModal: React.FC<AdminEditUserModalProps> = ({
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-6">
           {error && (
-            <div className="p-3 bg-red-950/60 border border-red-500/30 rounded-xl flex items-center gap-2.5 text-xs text-red-200">
-              <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+            <div className="p-3 bg-red-950/60 border border-[#967b02] flex items-center gap-2.5 text-xs text-red-200">
+              <AlertCircle className="w-4 h-4 text-red-300 shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
           {/* User Preview & Avatar Section */}
-          <div className="bg-zinc-900/60 p-4 rounded-xl border border-zinc-800/80 flex items-center gap-4">
+          <div className="bg-[#06030A] p-4 border border-[#967b02] flex items-center gap-4">
             <div className="relative group shrink-0">
               {avatar ? (
                 <img
                   src={avatar}
                   alt={displayName || user.username}
-                  className="w-16 h-16 rounded-xl object-cover border-2 border-cyan-500/50 shadow-md"
+                  className="w-16 h-16 object-cover border-2 border-[#967b02] shadow-md"
                   onError={(e) => {
                     (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80';
                   }}
                 />
               ) : (
-                <div className="w-16 h-16 rounded-xl bg-cyan-950 text-cyan-400 font-bold text-xl flex items-center justify-center border-2 border-cyan-800/40 uppercase">
+                <div className="w-16 h-16 bg-[#600296] text-white font-bold text-xl flex items-center justify-center border-2 border-[#967b02] uppercase">
                   {user.username[0]}
                 </div>
               )}
@@ -215,17 +215,17 @@ export const AdminEditUserModal: React.FC<AdminEditUserModalProps> = ({
 
             <div className="flex-1 min-w-0">
               <div className="text-xs text-zinc-400 font-mono">User ID: {user.id}</div>
-              <div className="text-sm font-semibold text-zinc-100 truncate">
+              <div className="text-sm font-semibold text-white truncate">
                 {displayName || user.username}
               </div>
-              <div className="text-xs text-zinc-400 truncate font-mono">{user.email || 'No email registered'}</div>
+              <div className="text-xs text-zinc-300 truncate font-mono">{user.email || 'No email registered'}</div>
             </div>
           </div>
 
           {/* 1. Nickname / Display Name */}
           <div>
-            <label className="block text-xs font-semibold text-zinc-300 mb-1.5 flex items-center gap-1.5">
-              <UserIcon className="w-3.5 h-3.5 text-cyan-400" />
+            <label className="block text-xs font-semibold text-zinc-200 mb-1.5 flex items-center gap-1.5">
+              <UserIcon className="w-3.5 h-3.5 text-pink-400" />
               Change Nickname / Display Name
             </label>
             <input
@@ -233,14 +233,14 @@ export const AdminEditUserModal: React.FC<AdminEditUserModalProps> = ({
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
               placeholder="e.g. DJ Spark, Rhythm Master"
-              className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-cyan-500 transition"
+              className="w-full bg-[#06030A] border border-[#967b02] px-3.5 py-2.5 text-xs text-white placeholder-zinc-400 focus:outline-none focus:border-pink-400 transition"
             />
           </div>
 
           {/* 2. Avatar URL & Presets */}
           <div>
-            <label className="block text-xs font-semibold text-zinc-300 mb-1.5 flex items-center gap-1.5">
-              <Image className="w-3.5 h-3.5 text-purple-400" />
+            <label className="block text-xs font-semibold text-zinc-200 mb-1.5 flex items-center gap-1.5">
+              <Image className="w-3.5 h-3.5 text-pink-400" />
               Change Avatar URL
             </label>
             <input
@@ -248,19 +248,19 @@ export const AdminEditUserModal: React.FC<AdminEditUserModalProps> = ({
               value={avatar}
               onChange={(e) => setAvatar(e.target.value)}
               placeholder="https://example.com/avatar.jpg"
-              className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-purple-500 transition"
+              className="w-full bg-[#06030A] border border-[#967b02] px-3.5 py-2.5 text-xs text-white placeholder-zinc-400 focus:outline-none focus:border-pink-400 transition"
             />
             {/* Quick presets */}
-            <div className="flex items-center gap-2 mt-2">
-              <span className="text-[11px] text-zinc-500 flex items-center gap-1">
-                <Sparkles className="w-3 h-3 text-amber-400" /> Presets:
+            <div className="flex items-center flex-wrap gap-2 mt-2">
+              <span className="text-[11px] text-zinc-400 flex items-center gap-1">
+                <Sparkles className="w-3 h-3 text-amber-300" /> Presets:
               </span>
               {PRESET_AVATARS.map((p) => (
                 <button
                   type="button"
                   key={p.label}
                   onClick={() => setAvatar(p.url)}
-                  className="px-2 py-0.5 rounded text-[10px] bg-zinc-800/80 hover:bg-zinc-700 text-zinc-300 transition"
+                  className="px-2 py-0.5 text-[10px] bg-[#06030A] hover:bg-[#600296] border border-[#967b02] text-zinc-200 hover:text-white transition cursor-pointer"
                 >
                   {p.label}
                 </button>
@@ -269,7 +269,7 @@ export const AdminEditUserModal: React.FC<AdminEditUserModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setAvatar('')}
-                  className="px-2 py-0.5 rounded text-[10px] bg-red-950/60 text-red-300 hover:bg-red-900/60 transition ml-auto"
+                  className="px-2 py-0.5 text-[10px] bg-red-950/60 border border-[#967b02] text-red-200 hover:bg-red-900/60 transition ml-auto cursor-pointer"
                 >
                   Clear
                 </button>
@@ -279,8 +279,8 @@ export const AdminEditUserModal: React.FC<AdminEditUserModalProps> = ({
 
           {/* 3. Role Selection */}
           <div>
-            <label className="block text-xs font-semibold text-zinc-300 mb-2 flex items-center gap-1.5">
-              <Shield className="w-3.5 h-3.5 text-orange-400" />
+            <label className="block text-xs font-semibold text-zinc-200 mb-2 flex items-center gap-1.5">
+              <Shield className="w-3.5 h-3.5 text-pink-400" />
               Change Role
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -288,18 +288,18 @@ export const AdminEditUserModal: React.FC<AdminEditUserModalProps> = ({
               <button
                 type="button"
                 onClick={() => handleRoleChange('admin')}
-                className={`p-3 rounded-xl border text-left transition flex flex-col justify-between ${
+                className={`p-3 border text-left transition flex flex-col justify-between cursor-pointer ${
                   role === 'admin'
-                    ? 'bg-orange-950/40 border-orange-500 text-orange-200 shadow-md shadow-orange-950/30 ring-1 ring-orange-500/50'
-                    : 'bg-zinc-900/40 border-zinc-800/80 text-zinc-400 hover:border-zinc-700'
+                    ? 'bg-[#600296] border-[#967b02] text-white shadow-[3px_3px_0_0_#020105]'
+                    : 'bg-[#06030A] border-[#967b02]/60 text-zinc-300 hover:border-[#967b02] hover:bg-[#140920]'
                 }`}
               >
                 <div>
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold uppercase tracking-wider text-orange-400">Admin</span>
-                    {role === 'admin' && <Check className="w-4 h-4 text-orange-400" />}
+                    <span className="text-xs font-bold uppercase tracking-wider text-amber-300">Admin</span>
+                    {role === 'admin' && <Check className="w-4 h-4 text-amber-300" />}
                   </div>
-                  <p className="text-[11px] mt-1 text-zinc-300 font-sans">
+                  <p className="text-[11px] mt-1 text-zinc-200 font-sans">
                     <strong>Fully permissions</strong>: users, passwords, news, webhooks, ranks, & settings.
                   </p>
                 </div>
@@ -309,18 +309,18 @@ export const AdminEditUserModal: React.FC<AdminEditUserModalProps> = ({
               <button
                 type="button"
                 onClick={() => handleRoleChange('staff')}
-                className={`p-3 rounded-xl border text-left transition flex flex-col justify-between ${
+                className={`p-3 border text-left transition flex flex-col justify-between cursor-pointer ${
                   role === 'staff'
-                    ? 'bg-cyan-950/40 border-cyan-500 text-cyan-200 shadow-md shadow-cyan-950/30 ring-1 ring-cyan-500/50'
-                    : 'bg-zinc-900/40 border-zinc-800/80 text-zinc-400 hover:border-zinc-700'
+                    ? 'bg-[#600296] border-[#967b02] text-white shadow-[3px_3px_0_0_#020105]'
+                    : 'bg-[#06030A] border-[#967b02]/60 text-zinc-300 hover:border-[#967b02] hover:bg-[#140920]'
                 }`}
               >
                 <div>
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold uppercase tracking-wider text-cyan-400">Staff</span>
-                    {role === 'staff' && <Check className="w-4 h-4 text-cyan-400" />}
+                    <span className="text-xs font-bold uppercase tracking-wider text-pink-300">Staff</span>
+                    {role === 'staff' && <Check className="w-4 h-4 text-pink-300" />}
                   </div>
-                  <p className="text-[11px] mt-1 text-zinc-300 font-sans">
+                  <p className="text-[11px] mt-1 text-zinc-200 font-sans">
                     <strong>Can post posts</strong>: publish articles, updates, and missions across all news categories.
                   </p>
                 </div>
@@ -330,18 +330,18 @@ export const AdminEditUserModal: React.FC<AdminEditUserModalProps> = ({
               <button
                 type="button"
                 onClick={() => handleRoleChange('player')}
-                className={`p-3 rounded-xl border text-left transition flex flex-col justify-between ${
+                className={`p-3 border text-left transition flex flex-col justify-between cursor-pointer ${
                   role === 'player'
-                    ? 'bg-zinc-800/60 border-zinc-500 text-zinc-200 shadow-md ring-1 ring-zinc-500/50'
-                    : 'bg-zinc-900/40 border-zinc-800/80 text-zinc-400 hover:border-zinc-700'
+                    ? 'bg-[#600296] border-[#967b02] text-white shadow-[3px_3px_0_0_#020105]'
+                    : 'bg-[#06030A] border-[#967b02]/60 text-zinc-300 hover:border-[#967b02] hover:bg-[#140920]'
                 }`}
               >
                 <div>
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold uppercase tracking-wider text-zinc-300">Player</span>
-                    {role === 'player' && <Check className="w-4 h-4 text-zinc-300" />}
+                    <span className="text-xs font-bold uppercase tracking-wider text-zinc-100">Player</span>
+                    {role === 'player' && <Check className="w-4 h-4 text-white" />}
                   </div>
-                  <p className="text-[11px] mt-1 text-zinc-400 font-sans">
+                  <p className="text-[11px] mt-1 text-zinc-300 font-sans">
                     Standard player access: browse news, comment on posts, and view songs list.
                   </p>
                 </div>
@@ -350,104 +350,104 @@ export const AdminEditUserModal: React.FC<AdminEditUserModalProps> = ({
           </div>
 
           {/* Detailed Permissions Toggler */}
-          <div className="border border-zinc-800/80 rounded-xl overflow-hidden bg-zinc-900/30">
+          <div className="border border-[#967b02] overflow-hidden bg-[#06030A]">
             <button
               type="button"
               onClick={() => setShowPermissions(!showPermissions)}
-              className="w-full px-4 py-2.5 flex items-center justify-between text-xs font-semibold text-zinc-300 hover:bg-zinc-800/40 transition"
+              className="w-full px-4 py-2.5 flex items-center justify-between text-xs font-semibold text-zinc-200 hover:bg-[#140920] transition cursor-pointer"
             >
               <span className="flex items-center gap-1.5">
-                <Shield className="w-3.5 h-3.5 text-cyan-400" />
+                <Shield className="w-3.5 h-3.5 text-pink-400" />
                 Detailed Role Permissions ({Object.values(permissions).filter(Boolean).length} enabled)
               </span>
-              <span className="text-[11px] text-cyan-400 font-mono">
+              <span className="text-[11px] text-pink-300 font-mono">
                 {showPermissions ? 'Hide' : 'Configure'}
               </span>
             </button>
 
             {showPermissions && (
-              <div className="p-4 border-t border-zinc-800/80 space-y-2.5 bg-zinc-950/40">
-                <div className="text-[11px] text-zinc-400 mb-2">
+              <div className="p-4 border-t border-[#967b02] space-y-2.5 bg-[#06030A]">
+                <div className="text-[11px] text-zinc-300 mb-2">
                   Toggle fine-grained system capabilities for this user account:
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <label className="flex items-center gap-2.5 p-2 rounded-lg bg-zinc-900/60 hover:bg-zinc-800/40 cursor-pointer transition border border-zinc-800/50">
+                  <label className="flex items-center gap-2.5 p-2 bg-[#0B0612] hover:bg-[#140920] cursor-pointer transition border border-[#967b02]/60">
                     <input
                       type="checkbox"
                       checked={Boolean(permissions.canPublishNews)}
                       onChange={() => handleTogglePermission('canPublishNews')}
-                      className="rounded bg-zinc-800 border-zinc-700 text-cyan-500 focus:ring-0"
+                      className="bg-[#06030A] border-[#967b02] accent-[#600296] focus:ring-0"
                     />
                     <div className="text-[11px]">
-                      <span className="font-semibold text-zinc-200">Can Publish News</span>
-                      <p className="text-[10px] text-zinc-400">Post daily missions & articles</p>
+                      <span className="font-semibold text-white">Can Publish News</span>
+                      <p className="text-[10px] text-zinc-300">Post daily missions & articles</p>
                     </div>
                   </label>
 
-                  <label className="flex items-center gap-2.5 p-2 rounded-lg bg-zinc-900/60 hover:bg-zinc-800/40 cursor-pointer transition border border-zinc-800/50">
+                  <label className="flex items-center gap-2.5 p-2 bg-[#0B0612] hover:bg-[#140920] cursor-pointer transition border border-[#967b02]/60">
                     <input
                       type="checkbox"
                       checked={Boolean(permissions.canManageUsers)}
                       onChange={() => handleTogglePermission('canManageUsers')}
-                      className="rounded bg-zinc-800 border-zinc-700 text-cyan-500 focus:ring-0"
+                      className="bg-[#06030A] border-[#967b02] accent-[#600296] focus:ring-0"
                     />
                     <div className="text-[11px]">
-                      <span className="font-semibold text-zinc-200">Can Manage Users</span>
-                      <p className="text-[10px] text-zinc-400">View and edit registered accounts</p>
+                      <span className="font-semibold text-white">Can Manage Users</span>
+                      <p className="text-[10px] text-zinc-300">View and edit registered accounts</p>
                     </div>
                   </label>
 
-                  <label className="flex items-center gap-2.5 p-2 rounded-lg bg-zinc-900/60 hover:bg-zinc-800/40 cursor-pointer transition border border-zinc-800/50">
+                  <label className="flex items-center gap-2.5 p-2 bg-[#0B0612] hover:bg-[#140920] cursor-pointer transition border border-[#967b02]/60">
                     <input
                       type="checkbox"
                       checked={Boolean(permissions.canManageRoles)}
                       onChange={() => handleTogglePermission('canManageRoles')}
-                      className="rounded bg-zinc-800 border-zinc-700 text-cyan-500 focus:ring-0"
+                      className="bg-[#06030A] border-[#967b02] accent-[#600296] focus:ring-0"
                     />
                     <div className="text-[11px]">
-                      <span className="font-semibold text-zinc-200">Can Manage Roles</span>
-                      <p className="text-[10px] text-zinc-400">Promote to Admin or Staff</p>
+                      <span className="font-semibold text-white">Can Manage Roles</span>
+                      <p className="text-[10px] text-zinc-300">Promote to Admin or Staff</p>
                     </div>
                   </label>
 
 
-                  <label className="flex items-center gap-2.5 p-2 rounded-lg bg-zinc-900/60 hover:bg-zinc-800/40 cursor-pointer transition border border-zinc-800/50">
+                  <label className="flex items-center gap-2.5 p-2 bg-[#0B0612] hover:bg-[#140920] cursor-pointer transition border border-[#967b02]/60">
                     <input
                       type="checkbox"
                       checked={Boolean(permissions.canEditProfiles)}
                       onChange={() => handleTogglePermission('canEditProfiles')}
-                      className="rounded bg-zinc-800 border-zinc-700 text-cyan-500 focus:ring-0"
+                      className="bg-[#06030A] border-[#967b02] accent-[#600296] focus:ring-0"
                     />
                     <div className="text-[11px]">
-                      <span className="font-semibold text-zinc-200">Can Edit Profiles</span>
-                      <p className="text-[10px] text-zinc-400">Change nicknames & avatars</p>
+                      <span className="font-semibold text-white">Can Edit Profiles</span>
+                      <p className="text-[10px] text-zinc-300">Change nicknames & avatars</p>
                     </div>
                   </label>
 
-                  <label className="flex items-center gap-2.5 p-2 rounded-lg bg-zinc-900/60 hover:bg-zinc-800/40 cursor-pointer transition border border-zinc-800/50">
+                  <label className="flex items-center gap-2.5 p-2 bg-[#0B0612] hover:bg-[#140920] cursor-pointer transition border border-[#967b02]/60">
                     <input
                       type="checkbox"
                       checked={Boolean(permissions.canDeleteContent)}
                       onChange={() => handleTogglePermission('canDeleteContent')}
-                      className="rounded bg-zinc-800 border-zinc-700 text-cyan-500 focus:ring-0"
+                      className="bg-[#06030A] border-[#967b02] accent-[#600296] focus:ring-0"
                     />
                     <div className="text-[11px]">
-                      <span className="font-semibold text-zinc-200">Can Delete Content</span>
-                      <p className="text-[10px] text-zinc-400">Remove posts & user comments</p>
+                      <span className="font-semibold text-white">Can Delete Content</span>
+                      <p className="text-[10px] text-zinc-300">Remove posts & user comments</p>
                     </div>
                   </label>
 
-                  <label className="flex items-center gap-2.5 p-2 rounded-lg bg-zinc-900/60 hover:bg-zinc-800/40 cursor-pointer transition border border-zinc-800/50 sm:col-span-2">
+                  <label className="flex items-center gap-2.5 p-2 bg-[#0B0612] hover:bg-[#140920] cursor-pointer transition border border-[#967b02]/60 sm:col-span-2">
                     <input
                       type="checkbox"
                       checked={Boolean(permissions.canAccessAdminPanel)}
                       onChange={() => handleTogglePermission('canAccessAdminPanel')}
-                      className="rounded bg-zinc-800 border-zinc-700 text-cyan-500 focus:ring-0"
+                      className="bg-[#06030A] border-[#967b02] accent-[#600296] focus:ring-0"
                     />
                     <div className="text-[11px]">
-                      <span className="font-semibold text-zinc-200">Can Access Admin Panel</span>
-                      <p className="text-[10px] text-zinc-400">Open Admin Panel dialog with Discord Webhooks and Ranks settings</p>
+                      <span className="font-semibold text-white">Can Access Admin Panel</span>
+                      <p className="text-[10px] text-zinc-300">Open Admin Panel dialog with Discord Webhooks and Ranks settings</p>
                     </div>
                   </label>
                 </div>
@@ -457,23 +457,23 @@ export const AdminEditUserModal: React.FC<AdminEditUserModalProps> = ({
 
 
           {/* Footer Controls */}
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-zinc-800/80">
+          <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#967b02]">
             <button
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="px-4 py-2 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-semibold rounded-xl transition"
+              className="px-4 py-2 bg-[#06030A] hover:bg-[#140920] border border-[#967b02] text-zinc-200 text-xs font-semibold transition cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-5 py-2 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white text-xs font-semibold rounded-xl shadow-lg shadow-cyan-950/40 flex items-center gap-2 transition disabled:opacity-50"
+              className="px-5 py-2 sharp-btn-volt text-xs font-bold flex items-center gap-2 transition disabled:opacity-50 cursor-pointer"
             >
               {isSubmitting ? (
                 <>
-                  <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white animate-spin" />
                   Saving Changes...
                 </>
               ) : (

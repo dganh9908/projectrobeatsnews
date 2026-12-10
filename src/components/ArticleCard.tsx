@@ -111,7 +111,6 @@ export const ArticleCard: React.FC<{
                   e.stopPropagation();
                   onPublishDiscord(e);
                 }}
-                title="Post to Discord category channel"
                 className="p-1 rounded hover:bg-indigo-950 text-zinc-400 hover:text-indigo-400 transition"
               >
                 <Send className="w-3.5 h-3.5" />

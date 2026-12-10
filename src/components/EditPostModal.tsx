@@ -440,13 +440,13 @@ export const EditPostModal: React.FC<EditPostModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80">
       <div 
-        className="w-full max-w-2xl bg-[#0D111A] border border-cyan-500/40 rounded-2xl shadow-2xl shadow-black overflow-hidden flex flex-col max-h-[90vh]"
+        className="w-full max-w-2xl bg-[#0B0612] border border-[#967b02] border-t-4 border-t-[#600296] shadow-2xl shadow-black overflow-hidden flex flex-col max-h-[90vh]"
         onClick={e => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="px-6 py-4 border-b border-zinc-800 flex items-center justify-between bg-[#111622]">
+        <div className="px-6 py-4 border-b border-[#967b02] flex items-center justify-between bg-[#06030A]">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-cyan-500/20 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
+            <div className="w-9 h-9 rounded-xl bg-cyan-500/20 border border-[#967b02] flex items-center justify-center text-cyan-400">
               <Edit3 className="w-5 h-5" />
             </div>
             <div>
@@ -493,7 +493,7 @@ export const EditPostModal: React.FC<EditPostModalProps> = ({
                 Category cannot be changed when editing an existing post
               </span>
             </div>
-            <div className="p-3 rounded-xl border bg-zinc-900/60 border-zinc-800 flex items-center justify-between">
+            <div className="p-3 rounded-xl border bg-zinc-900/60 border-[#967b02] flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <span className={`px-3 py-1 rounded-lg text-xs font-bold border flex items-center gap-1.5 ${
                   category === 'Daily mission'
@@ -506,12 +506,12 @@ export const EditPostModal: React.FC<EditPostModalProps> = ({
                     ? 'bg-blue-500/15 text-blue-200 border-blue-400'
                     : category === 'Updates'
                     ? 'bg-emerald-500/15 text-emerald-200 border-emerald-400'
-                    : 'bg-zinc-800 text-zinc-300 border-zinc-700'
+                    : 'bg-zinc-800 text-zinc-300 border-[#967b02]'
                 }`}>
                   <span>{category}</span>
                 </span>
               </div>
-              <span className="text-[10px] font-mono text-zinc-500 uppercase px-2 py-0.5 rounded bg-zinc-800/80 border border-zinc-700">
+              <span className="text-[10px] font-mono text-zinc-500 uppercase px-2 py-0.5 rounded bg-zinc-800/80 border border-[#967b02]">
                 Locked
               </span>
             </div>
@@ -527,7 +527,7 @@ export const EditPostModal: React.FC<EditPostModalProps> = ({
               value={title}
               onChange={e => setTitle(e.target.value)}
               placeholder="Daily missions or custom event title"
-              className="w-full px-3 py-2 bg-zinc-900 border border-zinc-800 rounded-xl text-white text-xs focus:outline-none focus:border-cyan-500"
+              className="w-full px-3 py-2 bg-zinc-900 border border-[#967b02] rounded-xl text-white text-xs focus:outline-none focus:border-pink-400"
             />
           </div>
 
@@ -544,7 +544,6 @@ export const EditPostModal: React.FC<EditPostModalProps> = ({
                     setContent(prev => prev + (prev.endsWith('\n') || !prev ? '' : '\n') + '[Link Description](https://example.com)');
                   }}
                   className="text-[11px] text-cyan-400 hover:text-cyan-300 flex items-center gap-1 font-medium cursor-pointer"
-                  title="Insert a markdown hyperlink into the patch notes"
                 >
                   <ExternalLink className="w-3 h-3" />
                   <span>Insert Hyperlink</span>
@@ -556,7 +555,7 @@ export const EditPostModal: React.FC<EditPostModalProps> = ({
               value={content}
               onChange={e => setContent(e.target.value)}
               placeholder="Enter post description, announcement details, or patch notes..."
-              className="w-full px-3 py-2 text-xs bg-zinc-900 border border-zinc-800 rounded-xl text-white placeholder:text-zinc-600 focus:outline-none focus:border-cyan-500 leading-relaxed"
+              className="w-full px-3 py-2 text-xs bg-zinc-900 border border-[#967b02] rounded-xl text-white placeholder:text-zinc-600 focus:outline-none focus:border-pink-400 leading-relaxed"
             />
           </div>
 
@@ -571,14 +570,14 @@ export const EditPostModal: React.FC<EditPostModalProps> = ({
                 value={coverImage}
                 onChange={e => setCoverImage(e.target.value)}
                 placeholder="https://... cover image URL"
-                className="w-full px-3 py-2 text-xs bg-zinc-900 border border-zinc-800 rounded-xl text-white placeholder:text-zinc-600 focus:outline-none focus:border-cyan-500"
+                className="w-full px-3 py-2 text-xs bg-zinc-900 border border-[#967b02] rounded-xl text-white placeholder:text-zinc-600 focus:outline-none focus:border-pink-400"
               />
             </div>
           )}
 
           {/* Attached Songs with Chosen Difficulty - Hidden for Updates */}
           {category !== 'Updates' && (
-            <div className="pt-2 border-t border-zinc-800/80">
+            <div className="pt-2 border-t border-[#967b02]/60">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <div>
                   <div className="flex items-center gap-2">
@@ -607,7 +606,7 @@ export const EditPostModal: React.FC<EditPostModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowSongPicker(!showSongPicker)}
-                  className="px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 text-xs font-semibold cursor-pointer flex items-center gap-1.5"
+                  className="px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-[#967b02] text-xs font-semibold cursor-pointer flex items-center gap-1.5"
                 >
                   <Plus className="w-3.5 h-3.5 text-cyan-400" />
                   <span>{showSongPicker ? 'Hide Picker' : 'Browse Songs'}</span>
@@ -617,7 +616,7 @@ export const EditPostModal: React.FC<EditPostModalProps> = ({
 
             {/* Song Picker Drawer */}
             {showSongPicker && (
-              <div className="p-3 bg-zinc-950/80 border border-zinc-800 rounded-xl mb-4 space-y-3">
+              <div className="p-3 bg-zinc-950/80 border border-[#967b02] rounded-xl mb-4 space-y-3">
                 <div className="relative">
                   <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" />
                   <input
@@ -625,7 +624,7 @@ export const EditPostModal: React.FC<EditPostModalProps> = ({
                     value={songSearchQuery}
                     onChange={e => setSongSearchQuery(e.target.value)}
                     placeholder="Search Song List by name, artist, or element..."
-                    className="w-full pl-8 pr-3 py-1.5 text-xs bg-zinc-900 border border-zinc-800 rounded-lg text-white placeholder:text-zinc-500 focus:outline-none focus:border-cyan-500"
+                    className="w-full pl-8 pr-3 py-1.5 text-xs bg-zinc-900 border border-[#967b02] rounded-lg text-white placeholder:text-zinc-500 focus:outline-none focus:border-pink-400"
                   />
                 </div>
 
@@ -644,7 +643,7 @@ export const EditPostModal: React.FC<EditPostModalProps> = ({
                         className={`flex items-center justify-between p-2 rounded-lg border text-zinc-300 transition-colors ${
                           isMax 
                             ? 'hover:bg-zinc-900/40 border-transparent cursor-not-allowed opacity-75' 
-                            : 'cursor-pointer hover:bg-zinc-900/80 border-transparent hover:border-cyan-500/30'
+                            : 'cursor-pointer hover:bg-zinc-900/80 border-transparent hover:border-[#967b02]'
                         }`}
                       >
                           <div className="flex items-center gap-2.5 overflow-hidden">
@@ -678,16 +677,9 @@ export const EditPostModal: React.FC<EditPostModalProps> = ({
                             disabled={isMax}
                             className={`px-2.5 py-1 rounded-md font-bold text-xs flex items-center gap-1 transition-colors ${
                               isMax
-                                ? 'bg-zinc-850 text-zinc-500 cursor-not-allowed border border-zinc-800'
-                                : 'bg-cyan-500/20 hover:bg-cyan-500 text-cyan-300 hover:text-zinc-950 cursor-pointer'
+                                ? 'bg-zinc-850 text-zinc-500 cursor-not-allowed border border-[#967b02]'
+                                : 'bg-[#600296]/50 hover:bg-[#600296] text-pink-100 hover:text-white border border-[#967b02] cursor-pointer'
                             }`}
-                            title={
-                              category === 'Weekly mission' && selectedSongs.length >= 2
-                                ? 'Weekly Missions can add only 2 songs'
-                                : category === 'Weekly Leaderboard' && selectedSongs.length >= 8
-                                ? 'Weekly Leaderboard can add only 8 songs'
-                                : 'Add to post rotation'
-                            }
                           >
                             <Plus className="w-3 h-3" />
                             <span>{isMax ? 'Max' : 'Add'}</span>
@@ -702,7 +694,7 @@ export const EditPostModal: React.FC<EditPostModalProps> = ({
 
             {/* Selected Songs List with Drag & Drop Ordering & Chosen Difficulty Selector */}
             {selectedSongs.length === 0 ? (
-              <div className="p-6 text-center border border-dashed border-zinc-800 rounded-xl text-zinc-500 text-xs">
+              <div className="p-6 text-center border border-dashed border-[#967b02] rounded-xl text-zinc-500 text-xs">
                 No songs selected yet
               </div>
             ) : (
@@ -725,8 +717,7 @@ export const EditPostModal: React.FC<EditPostModalProps> = ({
                       onDragStart={(e) => handleSongDragStart(e, idx)}
                       onDragOver={handleSongDragOver}
                       onDrop={(e) => handleSongDrop(e, idx)}
-                      className="p-3 bg-[#121620] border border-zinc-800 rounded-xl space-y-2 cursor-move hover:border-cyan-500/40 transition-colors"
-                      title="Drag to rearrange order"
+                      className="p-3 bg-[#06030A] border border-[#967b02] rounded-xl space-y-2 cursor-move hover:border-[#967b02] transition-colors"
                     >
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2 min-w-0">
@@ -739,16 +730,14 @@ export const EditPostModal: React.FC<EditPostModalProps> = ({
                             song={song}
                             className="w-10 h-10 rounded-lg shadow shrink-0"
                             onClick={() => setSelectedSongDetail(song)}
-                            title="Click to view song details & difficulty frames"
                           >
-                            <span className="absolute -top-1.5 -left-1.5 w-4 h-4 rounded-full bg-cyan-500 text-zinc-950 font-bold text-[9px] flex items-center justify-center z-20">
+                            <span className="absolute -top-1.5 -left-1.5 w-4 h-4 rounded-full bg-[#600296] text-white border border-[#967b02] font-bold text-[9px] flex items-center justify-center z-20">
                               {idx + 1}
                             </span>
                           </FramedSongCover>
                           <div 
                             onClick={() => setSelectedSongDetail(song)}
                             className="min-w-0 cursor-pointer"
-                            title="Click to view song details & difficulty frames"
                           >
                             <h5 className="text-xs font-bold text-white truncate hover:text-cyan-400 transition-colors">{song.title}</h5>
                             <p className="text-[11px] text-zinc-400 truncate">{song.artist}</p>
@@ -759,7 +748,6 @@ export const EditPostModal: React.FC<EditPostModalProps> = ({
                           type="button"
                           onClick={() => handleRemoveSong(songKey)}
                           className="p-1 rounded text-zinc-500 hover:text-rose-400 cursor-pointer shrink-0"
-                          title="Remove song"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -767,20 +755,20 @@ export const EditPostModal: React.FC<EditPostModalProps> = ({
 
                       {/* Mapper edit input box - Hidden for Daily mission and Weekly mission */}
                       {category !== 'Daily mission' && category !== 'Weekly mission' && (
-                        <div className="flex items-center gap-1.5 text-[10px] bg-zinc-950/60 p-1.5 rounded-lg border border-zinc-800/60">
+                        <div className="flex items-center gap-1.5 text-[10px] bg-zinc-950/60 p-1.5 rounded-lg border border-[#967b02]/60">
                           <span className="text-zinc-400 font-semibold shrink-0">Mapper:</span>
                           <input
                             type="text"
                             value={song.mapper || ''}
                             onChange={e => handleUpdateSongMapper(songKey, e.target.value)}
                             placeholder="Unknown or Mapper Name"
-                            className="w-full px-2 py-0.5 text-[10px] bg-zinc-900 border border-zinc-800 rounded text-zinc-200 placeholder:text-zinc-600 focus:outline-none focus:border-cyan-500"
+                            className="w-full px-2 py-0.5 text-[10px] bg-zinc-900 border border-[#967b02] rounded text-zinc-200 placeholder:text-zinc-600 focus:outline-none focus:border-pink-400"
                           />
                         </div>
                       )}
 
                       {/* Chosen Difficulty Level Selector */}
-                      <div className="pt-2 border-t border-zinc-800/80 flex items-center justify-between">
+                      <div className="pt-2 border-t border-[#967b02]/60 flex items-center justify-between">
                         <div className="flex items-center gap-1.5">
                           <span className="text-[10px] text-zinc-400 font-semibold">Featured Level:</span>
                           {(['E', 'N', 'H'] as const).map(diff => {
@@ -806,7 +794,7 @@ export const EditPostModal: React.FC<EditPostModalProps> = ({
                                 onClick={() => handleSetSongDifficulty(songKey, diff)}
                                 className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold transition-colors ${
                                   !hasThisDiff
-                                    ? 'bg-zinc-900/60 text-zinc-600 border border-zinc-850 cursor-not-allowed opacity-50'
+                                    ? 'bg-zinc-900/60 text-zinc-600 border border-[#967b02]/50 cursor-not-allowed opacity-50'
                                     : isChosen
                                     ? diff === 'E'
                                       ? 'bg-emerald-500 text-zinc-950 cursor-pointer'
@@ -815,7 +803,6 @@ export const EditPostModal: React.FC<EditPostModalProps> = ({
                                       : 'bg-red-500 text-white cursor-pointer'
                                     : 'bg-zinc-800/80 text-zinc-400 hover:text-zinc-200 cursor-pointer'
                                 }`}
-                                title={!hasThisDiff ? `Song does not have ${diff === 'E' ? 'Easy' : diff === 'N' ? 'Normal' : 'Hard'} difficulty (-)` : undefined}
                               >
                                 {diff} {diffVal || '-'}
                               </button>
@@ -833,7 +820,7 @@ export const EditPostModal: React.FC<EditPostModalProps> = ({
 
                       {/* RoBeats Rank Selector per song (Daily & Weekly missions) */}
                       {(category === 'Daily mission' || category === 'Weekly mission') && (
-                        <div className="pt-2 border-t border-zinc-800/80 flex items-center justify-between flex-wrap gap-1.5">
+                        <div className="pt-2 border-t border-[#967b02]/60 flex items-center justify-between flex-wrap gap-1.5">
                           <span className="text-[10px] text-zinc-400 font-semibold flex items-center gap-1">
                             <Star className="w-3 h-3 text-amber-400" />
                             <span>Rank:</span>
@@ -858,9 +845,8 @@ export const EditPostModal: React.FC<EditPostModalProps> = ({
                                   className={`px-1.5 py-0.5 rounded text-[10px] font-bold cursor-pointer transition-all flex items-center gap-1 ${
                                     isRankSelected
                                       ? 'bg-zinc-800 text-white ring-1 ring-cyan-400'
-                                      : 'bg-zinc-900/80 text-zinc-400 hover:text-zinc-200 border border-zinc-800'
+                                      : 'bg-zinc-900/80 text-zinc-400 hover:text-zinc-200 border border-[#967b02]'
                                   }`}
-                                  title={category === 'Weekly mission' ? `Rank is locked to ${rName} for Weekly mission` : `Set rank to ${rName}`}
                                 >
                                   {rankConfig?.iconUrl ? (
                                     <img src={rankConfig.iconUrl} alt={rName} className="w-2.5 h-2.5 object-contain" />
@@ -882,7 +868,7 @@ export const EditPostModal: React.FC<EditPostModalProps> = ({
 
                       {/* Song Tag Modifier: 'No misses' - ONLY for Daily mission category */}
                       {category === 'Daily mission' && (
-                        <div className="pt-2 border-t border-zinc-800/80 flex items-center justify-between">
+                        <div className="pt-2 border-t border-[#967b02]/60 flex items-center justify-between">
                           <span className="text-[10px] text-zinc-400 font-semibold flex items-center gap-1">
                             <Zap className="w-3 h-3 text-rose-400" />
                             <span>Challenge:</span>
@@ -894,9 +880,8 @@ export const EditPostModal: React.FC<EditPostModalProps> = ({
                             className={`px-2 py-0.5 rounded text-[10px] font-bold cursor-pointer transition-all flex items-center gap-1.5 border ${
                               song.noMisses || song.isNoMisses
                                 ? 'bg-rose-500/25 border-rose-500/70 text-rose-200 ring-1 ring-rose-500/40 shadow-xs'
-                                : 'bg-zinc-900 border-zinc-800 text-zinc-500 hover:text-zinc-300 hover:border-zinc-700'
+                                : 'bg-zinc-900 border-[#967b02] text-zinc-500 hover:text-zinc-300 hover:border-[#967b02]'
                             }`}
-                            title="Mark this song as 'No misses' (shows tag badge on cover art)"
                           >
                             <span className={`w-1.5 h-1.5 rounded-full ${song.noMisses || song.isNoMisses ? 'bg-rose-400 animate-pulse' : 'bg-zinc-600'}`} />
                             <span>No misses</span>
@@ -907,7 +892,7 @@ export const EditPostModal: React.FC<EditPostModalProps> = ({
 
                       {/* Song Tag Modifier: 'Score required' - ONLY for Weekly mission category */}
                       {category === 'Weekly mission' && (
-                        <div className="pt-2 border-t border-zinc-800/80 flex items-center justify-between gap-2">
+                        <div className="pt-2 border-t border-[#967b02]/60 flex items-center justify-between gap-2">
                           <span className="text-[10px] text-zinc-400 font-semibold flex items-center gap-1 shrink-0">
                             <Trophy className="w-3 h-3 text-amber-400" />
                             <span>Challenge:</span>
@@ -920,7 +905,7 @@ export const EditPostModal: React.FC<EditPostModalProps> = ({
                               value={song.requiredScore || ''}
                               onChange={(e) => handleSetSongRequiredScore(songKey, e.target.value)}
                               placeholder="e.g. 500,000"
-                              className="w-28 sm:w-36 bg-zinc-900 border border-zinc-700/80 rounded px-2 py-0.5 text-xs text-amber-300 font-mono placeholder-zinc-600 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500/30"
+                              className="w-28 sm:w-36 bg-zinc-900 border border-[#967b02]/70 rounded px-2 py-0.5 text-xs text-amber-300 font-mono placeholder-zinc-600 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500/30"
                             />
                           </div>
                         </div>
@@ -959,7 +944,7 @@ export const EditPostModal: React.FC<EditPostModalProps> = ({
           )}
 
           {/* Modal Actions */}
-          <div className="pt-4 border-t border-zinc-800 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <div className="pt-4 border-t border-[#967b02] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
             <span className="text-xs text-zinc-400">
               Editing as <strong className="text-zinc-200">@{user?.username}</strong> ({user?.role})
             </span>
@@ -971,8 +956,7 @@ export const EditPostModal: React.FC<EditPostModalProps> = ({
                   type="button"
                   onClick={handleManualWebhookPublish}
                   disabled={isPublishingWebhook || isSubmitting}
-                  className="px-3.5 py-2 rounded-xl bg-indigo-600/30 hover:bg-indigo-600/50 text-indigo-200 border border-indigo-500/50 hover:border-indigo-400 font-bold text-xs cursor-pointer disabled:opacity-50 flex items-center gap-1.5 transition-all shadow-sm"
-                  title="Broadcast this post via Discord Webhook manually"
+                  className="px-3.5 py-2 rounded-xl bg-[#600296]/60 hover:bg-[#600296] text-pink-100 border border-[#967b02] font-bold text-xs cursor-pointer disabled:opacity-50 flex items-center gap-1.5 transition-all shadow-sm"
                 >
                   <Send className={`w-3.5 h-3.5 text-indigo-400 ${isPublishingWebhook ? 'animate-pulse' : ''}`} />
                   <span>{isPublishingWebhook ? 'Publishing...' : 'Webhook Publish'}</span>
@@ -990,7 +974,7 @@ export const EditPostModal: React.FC<EditPostModalProps> = ({
               <button
                 type="submit"
                 disabled={isSubmitting || isPublishingWebhook || (category !== 'Updates' && selectedSongs.length === 0)}
-                className="px-5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-zinc-950 font-bold text-xs shadow-md cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
+                className="px-5 py-2 rounded-xl bg-[#600296] hover:bg-[#7A05BD] text-white border border-[#967b02] font-bold text-xs shadow-md cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
               >
                 <Save className="w-3.5 h-3.5" />
                 <span>{isSubmitting ? 'Saving...' : 'Save Post Changes'}</span>

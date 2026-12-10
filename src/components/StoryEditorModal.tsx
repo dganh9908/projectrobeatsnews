@@ -54,7 +54,7 @@ export const StoryEditorModal: React.FC<StoryEditorModalProps> = ({
   const [summary, setSummary] = useState(article?.summary || '');
   const [category, setCategory] = useState<Exclude<NewsCategory, 'All'>>(article?.category || 'Daily mission');
   const [authorName, setAuthorName] = useState(article?.author?.name || 'RhythmMaster');
-  const [authorRole, setAuthorRole] = useState(article?.author?.role || 'RoBeats Staff');
+  const [authorRole, setAuthorRole] = useState(article?.author?.role || 'RoBeats!News Staff');
   const [coverImage, setCoverImage] = useState(article?.coverImage || '');
   const [coverImageCaption, setCoverImageCaption] = useState(article?.coverImageCaption || '');
   const [isBreaking, setIsBreaking] = useState(article?.isBreaking || false);
@@ -88,7 +88,7 @@ export const StoryEditorModal: React.FC<StoryEditorModalProps> = ({
       setSummary(article.summary || '');
       setCategory(article.category || 'Daily mission');
       setAuthorName(article.author?.name || 'RhythmMaster');
-      setAuthorRole(article.author?.role || 'RoBeats Staff');
+      setAuthorRole(article.author?.role || 'RoBeats!News Staff');
       setCoverImage(article.coverImage || '');
       setCoverImageCaption(article.coverImageCaption || '');
       setIsBreaking(article.isBreaking || false);
@@ -239,7 +239,6 @@ export const StoryEditorModal: React.FC<StoryEditorModalProps> = ({
                 type="button"
                 onClick={() => onOpenNewsroomChatWithContext({ title, category, content })}
                 className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-cyan-300 bg-cyan-950/40 hover:bg-cyan-900/50 rounded-lg transition-colors cursor-pointer border border-cyan-500/30"
-                title="Send current draft to RoBeats AI Assistant"
               >
                 <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
                 <span>AI Assist</span>

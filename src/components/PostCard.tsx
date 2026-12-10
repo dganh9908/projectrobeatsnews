@@ -258,79 +258,50 @@ export const PostCard: React.FC<PostCardProps> = ({
     });
   };
 
-  // Dynamic card styling based on category when viewed in "All" feed
+  // Dynamic sharp top-rule accent & kicker color based on category
   const isAllView = activeCategory === 'All';
-  // Dynamic card styling based on category
-  const cardCategoryStyle = 
-    post.category === 'Daily mission'
-      ? 'bg-[#140e26] border-purple-500/50 shadow-lg shadow-purple-950/30'
-      : post.category === 'Weekly mission'
-      ? 'bg-[#241307] border-orange-500/50 shadow-lg shadow-orange-950/30'
-      : post.category === 'Weekly Leaderboard'
-      ? 'bg-[#201605] border-amber-500/50 shadow-lg shadow-amber-950/30'
-      : post.category === 'New song'
-      ? 'bg-[#09142b] border-blue-500/50 shadow-lg shadow-blue-950/30'
-      : post.category === 'Updates'
-      ? 'bg-[#0a1a14] border-emerald-500/50 shadow-lg shadow-emerald-950/30'
-      : 'bg-[#111622] border-zinc-800 shadow-md shadow-black/40';
 
   return (
-    <article className={`w-full border rounded-xl p-3 sm:p-4 transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-xl ${cardCategoryStyle} animate-post-entrance`}>
-      {/* Category Tag Header when in 'All' Category */}
+    <article className="w-full sharp-card-interactive border-t-4 border-t-[#600296] p-4 sm:p-5 animate-post-entrance">
+      {/* Unboxed Editorial Category Kicker Bar when in 'All' feed */}
       {isAllView && (
-        <div className="mb-2.5 pb-2 border-b border-zinc-800/80 flex items-center justify-between flex-wrap gap-2">
-          <div className="flex items-center gap-2 flex-wrap">
+        <div className="mb-3 pb-2.5 border-b border-[#967b02]/55 flex items-center justify-between flex-wrap gap-2 text-xs">
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <span className="text-[11px] font-bold uppercase tracking-widest font-mono text-pink-300">
+              {post.category}
+            </span>
             {post.category === 'Daily mission' && (
               <>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-purple-950/80 text-purple-200 border border-purple-500/60 flex items-center gap-1.5 shadow-sm">
-                  <span>Daily mission</span>
-                </span>
+                <span aria-hidden="true" className="text-[#967b02]">/</span>
                 <CountdownBadge type="daily" compact />
               </>
             )}
             {post.category === 'Weekly mission' && (
               <>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-orange-950/80 text-orange-200 border border-orange-500/60 flex items-center gap-1.5 shadow-sm">
-                  <span>Weekly mission</span>
-                </span>
+                <span aria-hidden="true" className="text-[#967b02]">/</span>
                 <CountdownBadge type="weekly" compact />
               </>
             )}
             {post.category === 'Weekly Leaderboard' && (
               <>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-950/80 text-amber-200 border border-amber-500/60 flex items-center gap-1.5 shadow-sm">
-                  <span>Weekly Leaderboard</span>
-                </span>
+                <span aria-hidden="true" className="text-[#967b02]">/</span>
                 <CountdownBadge type="leaderboard" compact />
               </>
             )}
-            {post.category === 'New song' && (
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blue-950/80 text-blue-200 border border-blue-500/60 flex items-center gap-1.5 shadow-sm">
-                <span>New song</span>
-              </span>
-            )}
-            {post.category === 'Updates' && (
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-950/80 text-emerald-200 border border-emerald-500/60 flex items-center gap-1.5 shadow-sm">
-                <span>Updates</span>
-              </span>
-            )}
-            {/* Date moved next to Tag */}
-            <span className="flex items-center gap-1 text-zinc-400 text-[10px] font-mono-numbers bg-zinc-900/80 px-2 py-0.5 rounded-full border border-zinc-800">
-              <Calendar className="w-2.5 h-2.5 text-zinc-400" />
-              <span>{formattedDate}</span>
+            <span aria-hidden="true" className="text-[#967b02]">/</span>
+            <span className="text-zinc-300 text-[11px] font-mono-numbers">
+              {formattedDate}
             </span>
           </div>
         </div>
       )}
 
-      {/* Post Top Metadata Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-zinc-800/80 text-xs">
-        {/* Author & Badge Info */}
+      {/* Post Top Author & Actions Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#967b02]/55 text-xs">
         <button
           type="button"
           onClick={() => onUserClick?.(post.author)}
-          className="flex items-center gap-2 text-left group/author hover:opacity-95 transition-opacity cursor-pointer p-0.5 rounded-lg hover:bg-zinc-800/40"
-          title={`View @${post.author?.name || 'author'}'s profile`}
+          className="flex items-center gap-2.5 text-left group/author transition-opacity cursor-pointer"
         >
           <div className="relative">
             <UserAvatar
@@ -339,32 +310,33 @@ export const PostCard: React.FC<PostCardProps> = ({
               size="sm"
             />
             {post.author?.role?.toLowerCase() === 'admin' && (
-              <span className="absolute -bottom-0.5 -right-0.5 p-0.5 bg-amber-500 text-zinc-950 rounded-full z-20" title="Administrator">
-                <Crown className="w-2 h-2" />
+              <span className="absolute -bottom-1 -right-1 p-0.5 bg-[#967b02] text-white z-20">
+                <Crown className="w-2.5 h-2.5" />
               </span>
             )}
             {post.author?.role?.toLowerCase() === 'staff' && (
-              <span className="absolute -bottom-0.5 -right-0.5 p-0.5 bg-emerald-500 text-zinc-950 rounded-full z-20" title="RoBeats Staff">
-                <Shield className="w-2 h-2" />
+              <span className="absolute -bottom-1 -right-1 p-0.5 bg-[#600296] border border-[#967b02] text-white z-20">
+                <Shield className="w-2.5 h-2.5" />
               </span>
             )}
           </div>
 
           <div>
             <div className="flex items-center gap-1.5 font-semibold text-zinc-100 text-xs leading-none">
-              <span className="group-hover/author:text-cyan-300 transition-colors underline decoration-transparent group-hover/author:decoration-cyan-400 underline-offset-2">
-                {post.author?.name || 'RoBeats Staff'}
+              <span className="group-hover/author:text-pink-300 transition-colors">
+                {post.author?.name || 'RoBeats!News Staff'}
               </span>
-              <span className={`text-[8px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded-full border ${
+              <span aria-hidden="true" className="text-[#967b02]">·</span>
+              <span className={`text-[11px] font-semibold ${
                 post.author?.role?.toLowerCase() === 'admin'
-                  ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
-                  : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                  ? 'text-amber-300'
+                  : 'text-pink-300'
               }`}>
-                {post.author?.role || 'Staff'}
+                {post.author?.role?.toLowerCase() === 'admin' ? 'Admin' : 'RoBeats!News Staff'}
               </span>
             </div>
-            <div className="flex items-center gap-1.5 text-zinc-400 text-[10px] font-mono-numbers mt-1 leading-none">
-              <Calendar className="w-2.5 h-2.5 text-cyan-400/80" />
+            <div className="flex items-center gap-1.5 text-zinc-400 text-[11px] font-mono-numbers mt-1 leading-none">
+              <Calendar className="w-3 h-3 text-pink-300/80" />
               <span>{formattedDate}</span>
             </div>
           </div>
@@ -373,45 +345,43 @@ export const PostCard: React.FC<PostCardProps> = ({
         {/* Action Controls: Edit Post & Delete Post (Staff & Admin) */}
         {(canEdit || canDelete) && (
           <div className="flex items-center gap-1.5">
-            {/* Edit Post Button (Admin and Staff) */}
             {canEdit && onEdit && (
               <button
                 type="button"
                 onClick={() => onEdit(post)}
-                className="px-2.5 py-1 rounded-lg text-zinc-300 hover:text-cyan-300 bg-zinc-900/90 hover:bg-cyan-500/15 border border-zinc-800 hover:border-cyan-500/30 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
-                title="Edit this post (Admin & Staff)"
+                className="px-2.5 py-1 text-zinc-100 hover:text-white bg-[#150426] hover:bg-[#600296] border border-[#967b02] text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
               >
-                <Edit3 className="w-3.5 h-3.5 text-cyan-400" />
+                <Edit3 className="w-3.5 h-3.5 text-pink-300" />
                 <span>Edit</span>
               </button>
             )}
 
-            {/* Delete Post Button */}
             {canDelete && onDelete && (
               confirmDelete ? (
-                <div className="flex items-center gap-1.5 bg-rose-500/10 border border-rose-500/30 px-2 py-1 rounded-lg text-xs">
-                  <span className="text-rose-300 text-[10px] font-semibold">Delete forever?</span>
+                <div className="flex items-center gap-1.5 bg-rose-950/80 border border-[#967b02] px-2.5 py-1 text-xs">
+                  <span className="text-rose-200 text-[11px] font-semibold">Delete?</span>
                   <button
+                    type="button"
                     onClick={handleExecuteDelete}
                     disabled={isDeleting}
-                    className="px-2 py-0.5 rounded bg-rose-600 hover:bg-rose-500 text-white font-bold text-[10px] cursor-pointer disabled:opacity-50"
+                    className="px-2 py-0.5 bg-rose-600 hover:bg-rose-500 text-white font-bold text-[10px] cursor-pointer disabled:opacity-50"
                   >
-                    {isDeleting ? 'Deleting...' : 'Delete'}
+                    {isDeleting ? 'Deleting...' : 'Confirm'}
                   </button>
                   <button
+                    type="button"
                     onClick={() => setConfirmDelete(false)}
                     disabled={isDeleting}
-                    className="p-0.5 rounded text-zinc-400 hover:text-white hover:bg-zinc-800 cursor-pointer"
-                    title="Cancel deletion"
+                    className="p-0.5 text-zinc-300 hover:text-white cursor-pointer"
                   >
-                    <X className="w-3 h-3" />
+                    <X className="w-3.5 h-3.5" />
                   </button>
                 </div>
               ) : (
                 <button
+                  type="button"
                   onClick={() => setConfirmDelete(true)}
-                  className="p-1 rounded-md text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 cursor-pointer"
-                  title="Delete post forever"
+                  className="p-1.5 border border-[#967b02]/60 hover:border-[#967b02] text-zinc-300 hover:text-rose-300 hover:bg-rose-950/60 cursor-pointer transition-colors"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
@@ -423,28 +393,19 @@ export const PostCard: React.FC<PostCardProps> = ({
 
       {/* Post Title */}
       {post.title && (
-        <div className="pt-2 pb-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-base sm:text-lg font-bold text-white tracking-tight">
+        <div className="pt-3.5 pb-1">
+          <div className="flex flex-wrap items-baseline gap-2.5">
+            <h2 className="text-lg sm:text-xl font-black text-white tracking-tight leading-snug text-balance">
               {post.title}
             </h2>
-            {post.category === 'Daily mission' && (
-              <CountdownBadge type="daily" compact />
-            )}
-            {post.category === 'Weekly mission' && (
-              <CountdownBadge type="weekly" compact />
-            )}
-            {post.category === 'Weekly Leaderboard' && (
-              <CountdownBadge type="leaderboard" compact />
-            )}
             {post.category === 'New song' && (
-              <span className="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
-                New Song Release
+              <span className="text-[11px] font-mono font-semibold text-pink-300">
+                / New Song Release
               </span>
             )}
             {post.category === 'Updates' && (
-              <span className="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-sky-500/20 text-sky-300 border border-sky-500/40">
-                Patch Notes
+              <span className="text-[11px] font-mono font-semibold text-pink-300">
+                / Patch Notes
               </span>
             )}
           </div>
@@ -453,13 +414,13 @@ export const PostCard: React.FC<PostCardProps> = ({
 
       {/* Post Content / Patch Notes / Announcements with Hyperlink Support */}
       {post.content && (
-        <div className="pt-1 pb-2">
+        <div className="pt-1.5 pb-2">
           {post.category === 'Updates' ? (
-            <div className="p-3.5 rounded-xl bg-zinc-900/70 border border-sky-500/20 text-xs text-zinc-300 leading-relaxed">
+            <div className="p-4 bg-[#06030A] border border-[#967b02] text-sm text-zinc-100 leading-relaxed">
               {renderFormattedContent(post.content)}
             </div>
           ) : (
-            <div className="text-xs text-zinc-300 leading-relaxed">
+            <div className="text-sm text-zinc-200 leading-relaxed">
               {renderFormattedContent(post.content)}
             </div>
           )}
@@ -468,10 +429,11 @@ export const PostCard: React.FC<PostCardProps> = ({
 
       {/* Optional Cover Banner for Updates */}
       {post.category === 'Updates' && post.coverImage && (
-        <div className="my-2 rounded-xl overflow-hidden max-h-60 border border-zinc-800">
+        <div className="my-3 overflow-hidden max-h-64 border border-[#967b02]">
           <img
             src={post.coverImage}
             alt={post.title}
+            referrerPolicy="no-referrer"
             className="w-full h-full object-cover"
             onError={e => { (e.target as HTMLElement).style.display = 'none'; }}
           />
@@ -480,60 +442,49 @@ export const PostCard: React.FC<PostCardProps> = ({
 
       {/* Songs Showcase: Shows ONLY song with chosen difficulty */}
       {hasSongs && (
-        <div className="mt-2.5">
+        <div className="mt-3.5">
           {/* Header of Songs Showcase with Arrow Navigation */}
-          <div className="flex items-center justify-between mb-2">
-            <div className="flex items-center gap-1.5">
-              <div className="w-5 h-5 rounded-md bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
-                <Music className="w-3 h-3" />
-              </div>
-              <span className="text-[11px] font-bold text-zinc-200 uppercase tracking-wider">
+          <div className="flex items-center justify-between mb-2.5">
+            <div className="flex items-center gap-2">
+              <Music className="w-3.5 h-3.5 text-pink-300" />
+              <span className="text-xs font-bold text-pink-100 uppercase tracking-wider font-mono">
                 Songs ({songs.length})
               </span>
             </div>
 
-            {/* Mobile swipe indicator */}
-            {songs.length > 1 && (
-              <span className="sm:hidden text-[10px] text-zinc-500 font-medium tracking-tight">
-                Swipe songs →
-              </span>
-            )}
-
-            {/* Left and Right Arrow Navigation Buttons (Desktop only; Mobile swipes) */}
+            {/* Sharp Left and Right Arrow Navigation Buttons */}
             <div className="hidden sm:flex items-center gap-1">
               <button
                 type="button"
                 onClick={() => handleScroll('left')}
                 disabled={!canScrollLeft}
-                className={`w-6 h-6 rounded-lg border cursor-pointer flex items-center justify-center ${
+                className={`w-7 h-7 border border-[#967b02] cursor-pointer flex items-center justify-center transition-colors ${
                   canScrollLeft
-                    ? 'bg-zinc-800 hover:bg-cyan-500/20 text-zinc-200 hover:text-cyan-300 border-zinc-700'
-                    : 'bg-zinc-900 text-zinc-600 border-zinc-800 cursor-not-allowed opacity-50'
+                    ? 'bg-[#150426] hover:bg-[#600296] text-pink-100 hover:text-white'
+                    : 'bg-[#120320] text-zinc-600 border-[#967b02]/40 cursor-not-allowed opacity-50'
                 }`}
-                title="Scroll left"
                 aria-label="Scroll left"
               >
-                <ChevronLeft className="w-3 h-3" />
+                <ChevronLeft className="w-3.5 h-3.5" />
               </button>
 
               <button
                 type="button"
                 onClick={() => handleScroll('right')}
                 disabled={!canScrollRight}
-                className={`w-6 h-6 rounded-lg border cursor-pointer flex items-center justify-center ${
+                className={`w-7 h-7 border border-[#967b02] cursor-pointer flex items-center justify-center transition-colors ${
                   canScrollRight
-                    ? 'bg-zinc-800 hover:bg-cyan-500/20 text-zinc-200 hover:text-cyan-300 border-zinc-700'
-                    : 'bg-zinc-900 text-zinc-600 border-zinc-800 cursor-not-allowed opacity-50'
+                    ? 'bg-[#150426] hover:bg-[#600296] text-pink-100 hover:text-white'
+                    : 'bg-[#120320] text-zinc-600 border-[#967b02]/40 cursor-not-allowed opacity-50'
                 }`}
-                title="Scroll right"
                 aria-label="Scroll right"
               >
-                <ChevronRight className="w-3 h-3" />
+                <ChevronRight className="w-3.5 h-3.5" />
               </button>
             </div>
           </div>
 
-          {/* Horizontal Scrollable Carousel Container (Touch-swipeable on mobile) */}
+          {/* Horizontal Scrollable Carousel Container */}
           <div className="relative">
             <div
               ref={scrollContainerRef}
@@ -544,13 +495,11 @@ export const PostCard: React.FC<PostCardProps> = ({
                 const elData = getElementData(song.element || '', elements);
                 const missionRankName = song.missionRank || post.missionRank;
                 const rankObj = missionRankName ? ranks.find(r => r.name.toLowerCase() === missionRankName.toLowerCase()) : null;
-                
-                // Determine available difficulties
+
                 const hasE = hasDifficulty(song.difficulty?.easy);
                 const hasN = hasDifficulty(song.difficulty?.normal);
                 const hasH = hasDifficulty(song.difficulty?.hard);
 
-                // Determine chosen difficulty: 'E', 'N', or 'H'
                 const rawChosen = (song.chosenDifficulty || 'N').toUpperCase();
                 let diffLetter = rawChosen.startsWith('E') ? 'E' : rawChosen.startsWith('H') ? 'H' : 'N';
                 if (diffLetter === 'E' && !hasE) {
@@ -559,20 +508,12 @@ export const PostCard: React.FC<PostCardProps> = ({
                   diffLetter = hasN ? 'N' : hasE ? 'E' : 'N';
                 }
 
-                const diffNumber = 
-                  diffLetter === 'E' 
+                const diffNumber =
+                  diffLetter === 'E'
                     ? (song.difficulty?.easy || '-')
                     : diffLetter === 'H'
                     ? (song.difficulty?.hard || '-')
                     : (song.difficulty?.normal || '-');
-
-                // Artwork corresponding to chosen difficulty
-                const displayCover = 
-                  diffLetter === 'E'
-                    ? (song.coverArtEasy || song.coverArt)
-                    : diffLetter === 'H'
-                    ? (song.coverArtHard || song.coverArt)
-                    : (song.coverArtNormal || song.coverArt);
 
                 const diffFullText = diffLetter === 'E' ? 'Easy' : diffLetter === 'H' ? 'Hard' : 'Normal';
 
@@ -580,31 +521,29 @@ export const PostCard: React.FC<PostCardProps> = ({
                   <div
                     key={song.uniqueKey || `${post.id || 'p'}_${song.id || 's'}_${index}`}
                     onClick={() => onSongClick && onSongClick(song)}
-                    className="snap-start shrink-0 w-[150px] sm:w-[160px] bg-[#0E121A] border border-zinc-800 hover:border-cyan-500/50 hover:bg-[#111724] rounded-lg p-2 flex flex-col justify-between group/song cursor-pointer transition-all duration-200 ease-out hover:scale-[1.02] hover:shadow-lg hover:shadow-cyan-950/20"
-                    title={`"${song.title}" by "${song.artist}" - ${diffFullText} ${diffNumber}`}
+                    className="snap-start shrink-0 w-[156px] sm:w-[168px] bg-[#06030A] border border-[#967b02] hover:bg-[#270842] p-2 flex flex-col justify-between group/song cursor-pointer transition-all duration-150"
                   >
                     <div>
-                      {/* Cover Art with Difficulty Frame */}
+                      {/* Sharp Square Cover Art with Difficulty Frame */}
                       <FramedSongCover
                         coverArt={song.coverArt || song.coverArtNormal || song.coverArtEasy || song.coverArtHard || ''}
                         difficulty={diffLetter}
                         song={song}
                         hasEasyDifficulty={hasE}
-                        className="w-full aspect-square rounded-md overflow-hidden bg-zinc-950 border border-zinc-800 mb-1.5"
-                        imageClassName="w-full h-full object-cover group-hover/song:scale-105 transition-transform duration-300 ease-out"
+                        className="w-full aspect-square overflow-hidden bg-[#120320] border border-[#967b02] mb-2"
+                        imageClassName="w-full h-full object-cover group-hover/song:scale-105 transition-transform duration-200 ease-out"
                         showDifficultyBadge={false}
                       >
-                        {/* Top-Left Rank Icon on Cover Art (Daily & Weekly missions) */}
+                        {/* Top-Left Rank Icon on Cover Art */}
                         {(post.category === 'Daily mission' || post.category === 'Weekly mission') && missionRankName && (
-                          <div 
-                            className="absolute top-1 left-1 p-1 rounded bg-zinc-950/85 border border-zinc-700/80 flex items-center justify-center leading-none shadow-md z-20"
-                            title={`${missionRankName} Missions`}
+                          <div
+                            className="absolute top-1 left-1 p-1 bg-[#06030A]/95 border border-[#967b02] flex items-center justify-center leading-none z-20"
                           >
                             {rankObj?.iconUrl ? (
-                              <img 
-                                src={rankObj.iconUrl} 
-                                alt={missionRankName} 
-                                className="w-3.5 h-3.5 object-contain shrink-0" 
+                              <img
+                                src={rankObj.iconUrl}
+                                alt={missionRankName}
+                                className="w-3.5 h-3.5 object-contain shrink-0"
                                 onError={e => { (e.target as HTMLElement).style.display = 'none'; }}
                               />
                             ) : (
@@ -613,17 +552,16 @@ export const PostCard: React.FC<PostCardProps> = ({
                           </div>
                         )}
 
-                        {/* Linked Element Badge with Image and Color (ONLY icon image without text, +25% bigger) */}
+                        {/* Linked Element Badge */}
                         {elData && (
-                          <div 
-                            className={`absolute top-1 right-1 p-1.5 rounded-md flex items-center justify-center border leading-none shadow-md z-20 ${elData.bg} ${elData.border}`}
-                            title={elData.name}
+                          <div
+                            className={`absolute top-1 right-1 p-1.5 flex items-center justify-center border border-[#967b02] leading-none z-20 ${elData.bg}`}
                           >
                             {elData.imageUrl ? (
-                              <img 
-                                src={elData.imageUrl} 
-                                alt={elData.name} 
-                                className="w-[18px] h-[18px] object-contain shrink-0" 
+                              <img
+                                src={elData.imageUrl}
+                                alt={elData.name}
+                                className="w-[18px] h-[18px] object-contain shrink-0"
                                 onError={e => { (e.target as HTMLElement).style.display = 'none'; }}
                               />
                             ) : (
@@ -632,99 +570,87 @@ export const PostCard: React.FC<PostCardProps> = ({
                           </div>
                         )}
 
-                        {/* 'No misses' Tag on Cover Art ONLY if this chosen song is marked No misses */}
+                        {/* 'No misses' Tag */}
                         {Boolean(song.noMisses || song.isNoMisses) && (
-                          <div 
-                            className="absolute bottom-1 left-1 right-1 px-1.5 py-0.5 rounded bg-rose-600/90 text-white font-black text-[9px] uppercase tracking-wider text-center shadow-md border border-rose-400/60 backdrop-blur-xs flex items-center justify-center gap-1 z-20"
-                            title="Challenge: No misses"
+                          <div
+                            className="absolute bottom-1 left-1 right-1 px-1.5 py-0.5 bg-[#600296] text-white font-black text-[9px] uppercase tracking-wider text-center border border-[#967b02] flex items-center justify-center z-20"
                           >
-                            <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse shrink-0" />
                             <span className="truncate">No misses</span>
                           </div>
                         )}
 
-                        {/* 'Score required' Tag on Cover Art for Weekly mission */}
+                        {/* 'Score required' Tag */}
                         {Boolean(song.requiredScore) && (
-                          <div 
-                            className="absolute bottom-1 left-1 right-1 px-1.5 py-0.5 rounded bg-amber-600/95 text-white font-black text-[9px] uppercase tracking-wider text-center shadow-md border border-amber-400/70 backdrop-blur-xs flex items-center justify-center gap-1 z-20"
-                            title={`Score Required: ${song.requiredScore}`}
+                          <div
+                            className="absolute bottom-1 left-1 right-1 px-1.5 py-0.5 bg-[#967b02] text-white font-black text-[9px] uppercase tracking-wider text-center border border-amber-300 flex items-center justify-center z-20"
                           >
-                            <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse shrink-0" />
                             <span className="truncate">Score: {song.requiredScore}</span>
                           </div>
                         )}
                       </FramedSongCover>
 
                       {/* Song Name & Artist */}
-                      <div className="space-y-0.5 mb-1.5">
-                        <h4 className="text-xs font-bold text-white group-hover/song:text-cyan-300 truncate leading-tight" title={`"${song.title}" by "${song.artist}" - ${diffFullText} ${diffNumber}`}>
+                      <div className="space-y-0.5 mb-2">
+                        <h4 className="text-xs font-bold text-white group-hover/song:text-pink-300 truncate leading-tight transition-colors">
                           "{song.title}"
                         </h4>
-                        <p className="text-[10px] text-zinc-400 truncate leading-tight" title={song.artist}>
+                        <p className="text-[11px] text-zinc-400 truncate leading-tight">
                           by "{song.artist}"
                         </p>
                       </div>
                     </div>
 
-                    {/* ONLY SHOW CHOSEN DIFFICULTY & ROBEATS RANK */}
-                    <div className="pt-1.5 border-t border-zinc-800 flex items-center justify-between gap-1">
-                      <span className="text-[10px] font-mono text-zinc-400 font-medium">
-                        Difficulty
+                    {/* Sharp Bottom Spec Bar */}
+                    <div className="pt-2 border-t border-[#967b02]/55 flex items-center justify-between gap-1">
+                      <span className="text-[10px] font-mono text-zinc-400 uppercase">
+                        Diff
                       </span>
-                      <div className="flex items-center gap-1.5 flex-wrap justify-end">
-                        {/* RoBeats Rank badge next to difficulty */}
+                      <div className="flex items-center gap-1 flex-wrap justify-end">
                         {song.missionRank && (
-                          <div 
-                            className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-zinc-900 border border-zinc-700 text-[10px] font-bold shadow-xs"
-                            title={`${song.missionRank} Rank`}
+                          <div
+                            className="flex items-center gap-1 px-1.5 py-0.5 bg-[#0B0612] border border-[#967b02] text-[10px] font-bold"
                           >
                             {rankObj?.iconUrl ? (
-                              <img 
-                                src={rankObj.iconUrl} 
-                                alt={song.missionRank} 
-                                className="w-3.5 h-3.5 object-contain shrink-0" 
+                              <img
+                                src={rankObj.iconUrl}
+                                alt={song.missionRank}
+                                className="w-3 h-3 object-contain shrink-0"
                                 onError={e => { (e.target as HTMLElement).style.display = 'none'; }}
                               />
                             ) : (
-                              <span 
-                                className="w-2 h-2 rounded-full shrink-0" 
-                                style={{ backgroundColor: rankObj?.color || '#F59E0B' }} 
+                              <span
+                                className="w-1.5 h-1.5 shrink-0"
+                                style={{ backgroundColor: rankObj?.color || '#F59E0B' }}
                               />
                             )}
-                            <span style={{ color: rankObj?.color || '#e4e4e7' }}>
+                            <span style={{ color: rankObj?.color || '#f3eafa' }}>
                               {song.missionRank}
                             </span>
                           </div>
                         )}
 
-                        {/* 'No misses' badge next to difficulty */}
                         {(song.noMisses || song.isNoMisses) && (
-                          <div 
-                            className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-rose-950/90 border border-rose-500/50 text-[10px] font-bold text-rose-300 shadow-xs"
-                            title="No misses challenge"
+                          <span
+                            className="px-1.5 py-0.5 bg-[#600296] border border-[#967b02] text-[10px] font-bold text-pink-100"
                           >
-                            <span className="w-1 h-1 rounded-full bg-rose-400 animate-pulse" />
-                            <span>No misses</span>
-                          </div>
+                            No misses
+                          </span>
                         )}
 
-                        {/* 'Score required' badge next to difficulty */}
                         {Boolean(song.requiredScore) && (
-                          <div 
-                            className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-950/90 border border-amber-500/50 text-[10px] font-bold text-amber-300 shadow-xs"
-                            title={`Score required: ${song.requiredScore}`}
+                          <span
+                            className="px-1.5 py-0.5 bg-[#967b02]/35 border border-[#967b02] text-[10px] font-bold text-amber-200"
                           >
-                            <span className="w-1 h-1 rounded-full bg-amber-400 animate-pulse shrink-0" />
-                            <span>Score: {song.requiredScore}</span>
-                          </div>
+                            {song.requiredScore}
+                          </span>
                         )}
 
-                        <span className={`px-2 py-0.5 rounded font-mono font-bold text-[11px] ${
+                        <span className={`px-1.5 py-0.5 font-mono-numbers font-bold text-[11px] border border-[#967b02] ${
                           diffLetter === 'E'
-                            ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                            ? 'bg-emerald-950/80 text-emerald-300'
                             : diffLetter === 'H'
-                            ? 'bg-red-500/20 text-red-300 border border-red-500/30'
-                            : 'bg-blue-500/20 text-blue-300 border border-blue-500/30'
+                            ? 'bg-rose-950/80 text-rose-300'
+                            : 'bg-[#600296]/70 text-pink-100'
                         }`}>
                           {diffFullText} {diffNumber}
                         </span>
@@ -738,9 +664,8 @@ export const PostCard: React.FC<PostCardProps> = ({
         </div>
       )}
 
-      {/* POST REACTIONS BAR */}
-      <div className="mt-3 pt-2.5 border-t border-zinc-800/80 flex flex-wrap items-center justify-between gap-2 text-xs">
-        {/* Reaction Buttons Row: Default thumbsup + any active custom reactions */}
+      {/* SHARP POST REACTIONS BAR */}
+      <div className="mt-4 pt-3 border-t border-[#967b02]/55 flex flex-wrap items-center justify-between gap-2 text-xs">
         <div className="flex flex-wrap items-center gap-1.5">
           {(() => {
             const extraEmojis = Object.keys(reactions).filter(
@@ -757,17 +682,16 @@ export const PostCard: React.FC<PostCardProps> = ({
                   key={emoji}
                   type="button"
                   onClick={() => handleToggleReaction(emoji)}
-                  className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                  className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold border border-[#967b02] transition-colors cursor-pointer ${
                     hasReacted
-                      ? 'bg-cyan-500/20 text-cyan-200 border border-cyan-500/50 shadow-xs shadow-cyan-500/20 scale-105'
+                      ? 'bg-[#600296] text-white'
                       : count > 0
-                      ? 'bg-zinc-900/90 text-zinc-300 border border-zinc-800 hover:border-zinc-700 hover:bg-zinc-800'
-                      : 'bg-zinc-900/40 text-zinc-500 border border-zinc-850 hover:text-zinc-300 hover:border-zinc-700'
+                      ? 'bg-[#150426] text-zinc-100 hover:bg-[#600296]/60'
+                      : 'bg-[#06030A] text-zinc-300 hover:text-white hover:bg-[#600296]/50'
                   }`}
-                  title={`React with ${emoji}`}
                 >
                   <span className="text-sm leading-none">{emoji}</span>
-                  {count > 0 && <span className="font-mono text-[11px] font-bold">{count}</span>}
+                  {count > 0 && <span className="font-mono-numbers text-[11px] font-bold">{count}</span>}
                 </button>
               );
             });
@@ -779,10 +703,9 @@ export const PostCard: React.FC<PostCardProps> = ({
           <button
             type="button"
             onClick={() => setShowReactionPicker(prev => !prev)}
-            className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-zinc-900/80 hover:bg-zinc-800 border border-zinc-800 text-zinc-400 hover:text-cyan-300 text-xs font-medium cursor-pointer transition-colors"
-            title="Add custom emoji reaction"
+            className="flex items-center gap-1.5 px-2.5 py-1 bg-[#150426] hover:bg-[#600296] border border-[#967b02] text-pink-200 hover:text-white text-xs font-semibold cursor-pointer transition-colors"
           >
-            <Smile className="w-3.5 h-3.5 text-cyan-400" />
+            <Smile className="w-3.5 h-3.5" />
             <span>React</span>
           </button>
 
@@ -797,3 +720,4 @@ export const PostCard: React.FC<PostCardProps> = ({
     </article>
   );
 };
+

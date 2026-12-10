@@ -218,38 +218,36 @@ export const EmojiPickerPopover: React.FC<EmojiPickerPopoverProps> = ({
   return (
     <div
       ref={containerRef}
-      className="absolute bottom-full right-0 mb-2 w-72 sm:w-80 bg-[#121722] border border-zinc-700/90 rounded-2xl shadow-2xl shadow-black/80 z-40 overflow-hidden animate-scale-in"
+      className="absolute bottom-full right-0 mb-2 w-72 sm:w-80 bg-[#0B0612] border border-[#967b02] shadow-[6px_6px_0_0_#020105] z-40 overflow-hidden animate-modal-pop"
       onClick={e => e.stopPropagation()}
     >
       {/* Header & Search */}
-      <div className="p-2.5 border-b border-zinc-800/80 bg-zinc-950/60 space-y-2">
+      <div className="p-2.5 border-b border-[#967b02] bg-[#06030A] space-y-2">
         <div className="flex items-center justify-between px-0.5">
-          <span className="text-[11px] font-bold text-zinc-300 uppercase tracking-wider">
+          <span className="text-[11px] font-bold text-pink-200 uppercase tracking-wider font-mono">
             Emoji Reactions
           </span>
           <button
             type="button"
             onClick={onClose}
-            className="p-0.5 rounded text-zinc-500 hover:text-white hover:bg-zinc-800 cursor-pointer"
-            title="Close"
+            className="p-0.5 text-zinc-400 hover:text-white hover:bg-[#600296] cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
           </button>
         </div>
 
         <div className="relative">
-          <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-zinc-500" />
+          <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-pink-300/70" />
           <input
             type="text"
             value={search}
             onChange={e => setSearch(e.target.value)}
             placeholder="Search or paste any emoji..."
-            className="w-full pl-8 pr-2.5 py-1.5 text-xs bg-zinc-900 border border-zinc-800 rounded-lg text-white placeholder:text-zinc-500 focus:outline-none focus:border-cyan-500"
+            className="w-full pl-8 pr-2.5 py-1.5 text-xs bg-[#0B0612] border border-[#967b02] text-white placeholder:text-zinc-400 focus:outline-none focus:border-pink-400"
             autoFocus
           />
         </div>
 
-        {/* Category Tabs (hidden while searching) */}
         {!search.trim() && (
           <div className="flex items-center justify-between gap-1 pt-0.5">
             {EMOJI_CATEGORIES.map(cat => (
@@ -257,12 +255,11 @@ export const EmojiPickerPopover: React.FC<EmojiPickerPopoverProps> = ({
                 key={cat.id}
                 type="button"
                 onClick={() => setActiveTab(cat.id)}
-                className={`flex-1 py-1 rounded-lg text-sm flex items-center justify-center transition-colors cursor-pointer ${
+                className={`flex-1 py-1 text-sm flex items-center justify-center transition-colors cursor-pointer border-b-2 ${
                   activeTab === cat.id
-                    ? 'bg-cyan-500/20 border border-cyan-500/40'
-                    : 'hover:bg-zinc-800/80 border border-transparent opacity-70 hover:opacity-100'
+                    ? 'bg-[#600296] border-[#967b02]'
+                    : 'hover:bg-[#600296]/40 border-transparent opacity-75 hover:opacity-100'
                 }`}
-                title={cat.label}
               >
                 {cat.icon}
               </button>
@@ -280,9 +277,9 @@ export const EmojiPickerPopover: React.FC<EmojiPickerPopoverProps> = ({
               onSelectEmoji(customTypedEmoji);
               onClose();
             }}
-            className="w-full px-2.5 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-200 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+            className="w-full px-2.5 py-1.5 bg-[#600296] hover:bg-[#7A05BD] border border-[#967b02] text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
           >
-            <Plus className="w-3.5 h-3.5 text-cyan-400" />
+            <Plus className="w-3.5 h-3.5" />
             <span>Add reaction</span>
             <span className="text-base leading-none">{customTypedEmoji}</span>
           </button>
@@ -292,7 +289,7 @@ export const EmojiPickerPopover: React.FC<EmojiPickerPopoverProps> = ({
       {/* Emoji Grid */}
       <div className="p-2.5 max-h-52 overflow-y-auto">
         {filteredEmojis.length === 0 ? (
-          <div className="py-6 text-center text-[11px] text-zinc-500">
+          <div className="py-6 text-center text-[11px] text-zinc-400">
             No matching preset emoji. Paste any emoji in the search box above to add it!
           </div>
         ) : (
@@ -305,7 +302,7 @@ export const EmojiPickerPopover: React.FC<EmojiPickerPopoverProps> = ({
                   onSelectEmoji(emoji);
                   onClose();
                 }}
-                className="w-8 h-8 rounded-lg hover:bg-zinc-800 flex items-center justify-center text-lg hover:scale-125 transition-transform cursor-pointer"
+                className="w-8 h-8 hover:bg-[#600296]/70 flex items-center justify-center text-lg hover:scale-115 transition-transform cursor-pointer"
               >
                 {emoji}
               </button>

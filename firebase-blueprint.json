@@ -207,6 +207,28 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["uid", "username", "displayName", "currentStreak", "bestStreak", "updatedAt"]
+    },
+    "DiscussionMessage": {
+      "title": "DiscussionMessage",
+      "description": "Community discussion message posted by an authenticated user",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "topic": { "type": "string", "enum": ["general", "missions", "songs", "feedback"] },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "authorUsername": { "type": "string", "maxLength": 64 },
+        "authorAvatar": { "type": "string", "maxLength": 2048 },
+        "authorRole": { "type": "string", "enum": ["admin", "staff", "player"] },
+        "content": { "type": "string", "minLength": 1, "maxLength": 1500 },
+        "replyToId": { "type": "string", "maxLength": 128 },
+        "replyToAuthor": { "type": "string", "maxLength": 80 },
+        "replyToPreview": { "type": "string", "maxLength": 160 },
+        "reactions": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "topic", "authorUid", "authorName", "authorRole", "content", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
@@ -257,6 +279,10 @@
     "/streak_leaderboard/{userId}": {
       "schema": { "$ref": "#/entities/StreakLeaderboardEntry" },
       "description": "Public PII-free daily streak leaderboard entries"
+    },
+    "/discussions/{messageId}": {
+      "schema": { "$ref": "#/entities/DiscussionMessage" },
+      "description": "Community discussion chat messages (public read, authenticated write)"
     }
   }
 }

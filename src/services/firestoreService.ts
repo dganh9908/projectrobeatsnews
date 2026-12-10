@@ -8,6 +8,8 @@ import {
   deleteDoc,
   query,
   where,
+  orderBy,
+  limit,
   onSnapshot,
   serverTimestamp,
   writeBatch,
@@ -30,6 +32,8 @@ import {
   DiscordWebhooksConfig,
   WebUpdateEntry,
   StreakLeaderboardEntry,
+  DiscussionTopic,
+  DiscussionMessage,
 } from '../types';
 import { normalizeElementName } from '../constants/elements';
 import {
@@ -1773,4 +1777,213 @@ export function subscribeToStreakLeaderboard(
       }
     }
   );
+}
+
+// ====================================================
+// COMMUNITY DISCUSSION (REAL-TIME FIRESTORE CHAT)
+// ====================================================
+
+function mapDocToDiscussionMessage(docId: string, data: Record<string, any>): DiscussionMessage {
+  const validTopics: DiscussionTopic[] = ['general', 'missions', 'songs', 'feedback'];
+  const rawTopic = String(data.topic || 'general') as DiscussionTopic;
+  const topic: DiscussionTopic = validTopics.includes(rawTopic) ? rawTopic : 'general';
+  const rawRole = String(data.authorRole || 'player').toLowerCase();
+  const authorRole: 'admin' | 'staff' | 'player' =
+    rawRole === 'admin' ? 'admin' : rawRole === 'staff' ? 'staff' : 'player';
+
+  return {
+    id: String(data.id || docId),
+    topic,
+    authorUid: String(data.authorUid || ''),
+    authorName: String(data.authorName || 'Player'),
+    authorUsername: data.authorUsername ? String(data.authorUsername) : undefined,
+    authorAvatar: data.authorAvatar ? String(data.authorAvatar) : undefined,
+    authorRole,
+    content: String(data.content || ''),
+    replyToId: data.replyToId ? String(data.replyToId) : undefined,
+    replyToAuthor: data.replyToAuthor ? String(data.replyToAuthor) : undefined,
+    replyToPreview: data.replyToPreview ? String(data.replyToPreview) : undefined,
+    reactions: data.reactions && typeof data.reactions === 'object' ? data.reactions : {},
+    createdAt: normalizeTimestamp(data.createdAt),
+    updatedAt: normalizeTimestamp(data.updatedAt || data.createdAt),
+  };
+}
+
+export function subscribeToDiscussionMessages(
+  onData: (messages: DiscussionMessage[]) => void,
+  onError?: (error: Error) => void,
+  maxMessages = 100
+): Unsubscribe {
+  const path = 'discussions';
+  const safeLimit = Math.min(150, Math.max(20, maxMessages));
+  const q = query(collection(db, path), orderBy('createdAt', 'desc'), limit(safeLimit));
+
+  return onSnapshot(
+    q,
+    (snapshot) => {
+      const items = snapshot.docs
+        .map((d) => mapDocToDiscussionMessage(d.id, d.data()))
+        .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
+      onData(items);
+    },
+    (error) => {
+      try {
+        handleFirestoreError(error, OperationType.LIST, path);
+      } catch (wrapped: any) {
+        if (onError) onError(wrapped);
+      }
+    }
+  );
+}
+
+export async function createDiscussionMessageInFirestore(input: {
+  topic: DiscussionTopic;
+  content: string;
+  authorName: string;
+  authorUsername?: string;
+  authorAvatar?: string;
+  authorRole: UserRole;
+  replyTo?: { id: string; authorName: string; preview: string } | null;
+}): Promise<DiscussionMessage> {
+  const currentUser = auth.currentUser;
+  if (!currentUser) {
+    throw new Error('Please sign in with Google to participate in Discussion.');
+  }
+
+  const trimmedContent = String(input.content || '').trim().slice(0, 1500);
+  if (!trimmedContent) {
+    throw new Error('Message content cannot be empty.');
+  }
+
+  const messageId = sanitizeFirestoreId(`msg_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`);
+  const path = `discussions/${messageId}`;
+  const validTopics: DiscussionTopic[] = ['general', 'missions', 'songs', 'feedback'];
+  const safeTopic: DiscussionTopic = validTopics.includes(input.topic) ? input.topic : 'general';
+  const safeRole: 'admin' | 'staff' | 'player' =
+    input.authorRole === 'admin' ? 'admin' : input.authorRole === 'staff' ? 'staff' : 'player';
+  const safeAuthorName =
+    String(input.authorName || currentUser.displayName || currentUser.email?.split('@')[0] || 'Player')
+      .trim()
+      .slice(0, 80) || 'Player';
+  const safeAuthorUsername = String(input.authorUsername || '').trim().slice(0, 64);
+  const safeAvatar = String(input.authorAvatar || currentUser.photoURL || '').trim().slice(0, 2048);
+
+  const payload = stripUndefinedDeep({
+    id: messageId,
+    topic: safeTopic,
+    authorUid: currentUser.uid,
+    authorName: safeAuthorName,
+    ...(safeAuthorUsername ? { authorUsername: safeAuthorUsername } : {}),
+    ...(safeAvatar ? { authorAvatar: safeAvatar } : {}),
+    authorRole: safeRole,
+    content: trimmedContent,
+    ...(input.replyTo
+      ? {
+          replyToId: String(input.replyTo.id).slice(0, 128),
+          replyToAuthor: String(input.replyTo.authorName || 'Player').slice(0, 80),
+          replyToPreview: String(input.replyTo.preview || '').replace(/\s+/g, ' ').trim().slice(0, 160),
+        }
+      : {}),
+    reactions: {},
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  });
+
+  try {
+    await setDoc(doc(db, 'discussions', messageId), payload);
+    const nowIso = new Date().toISOString();
+    return {
+      id: messageId,
+      topic: safeTopic,
+      authorUid: currentUser.uid,
+      authorName: safeAuthorName,
+      authorUsername: safeAuthorUsername || undefined,
+      authorAvatar: safeAvatar || undefined,
+      authorRole: safeRole,
+      content: trimmedContent,
+      replyToId: input.replyTo?.id,
+      replyToAuthor: input.replyTo?.authorName,
+      replyToPreview: input.replyTo?.preview,
+      reactions: {},
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    };
+  } catch (err) {
+    handleFirestoreError(err, OperationType.CREATE, path);
+  }
+}
+
+export async function updateDiscussionMessageInFirestore(
+  messageId: string,
+  newContent: string
+): Promise<void> {
+  const currentUser = auth.currentUser;
+  if (!currentUser) {
+    throw new Error('Please sign in with Google to edit your message.');
+  }
+  const safeId = sanitizeFirestoreId(messageId);
+  const path = `discussions/${safeId}`;
+  const trimmed = String(newContent || '').trim().slice(0, 1500);
+  if (!trimmed) {
+    throw new Error('Message content cannot be empty.');
+  }
+
+  try {
+    await updateDoc(doc(db, 'discussions', safeId), {
+      content: trimmed,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (err) {
+    handleFirestoreError(err, OperationType.UPDATE, path);
+  }
+}
+
+export async function toggleDiscussionReactionInFirestore(
+  messageId: string,
+  emoji: string,
+  delta: 1 | -1
+): Promise<Record<string, number>> {
+  const currentUser = auth.currentUser;
+  if (!currentUser) {
+    throw new Error('Please sign in with Google to react to messages.');
+  }
+  const safeId = sanitizeFirestoreId(messageId);
+  const path = `discussions/${safeId}`;
+  const msgRef = doc(db, 'discussions', safeId);
+
+  try {
+    const snap = await getDoc(msgRef);
+    if (!snap.exists()) throw new Error('Discussion message not found');
+    const data = snap.data();
+    const currentReactions: Record<string, number> = {
+      ...(data.reactions && typeof data.reactions === 'object' ? data.reactions : {}),
+    };
+    const nextVal = Math.max(0, (Number(currentReactions[emoji]) || 0) + delta);
+    if (nextVal === 0) {
+      delete currentReactions[emoji];
+    } else {
+      currentReactions[emoji] = nextVal;
+    }
+    await updateDoc(msgRef, {
+      reactions: currentReactions,
+      updatedAt: serverTimestamp(),
+    });
+    return currentReactions;
+  } catch (err) {
+    handleFirestoreError(err, OperationType.UPDATE, path);
+  }
+}
+
+export async function deleteDiscussionMessageInFirestore(messageId: string): Promise<void> {
+  const currentUser = auth.currentUser;
+  if (!currentUser) {
+    throw new Error('Please sign in with Google to delete messages.');
+  }
+  const safeId = sanitizeFirestoreId(messageId);
+  const path = `discussions/${safeId}`;
+  try {
+    await deleteDoc(doc(db, 'discussions', safeId));
+  } catch (err) {
+    handleFirestoreError(err, OperationType.DELETE, path);
+  }
 }

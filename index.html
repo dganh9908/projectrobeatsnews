@@ -2,18 +2,28 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      window.addEventListener('error', function (event) {
+        if (event && typeof event.filename === 'string' && event.filename.startsWith('chrome-extension://')) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+        }
+      }, true);
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="google-site-verification" content="7JoQrDdliFZWFfB5TdZ65MoyfK-pQz7RceuLFKkRXVY" />
     <title>RoBeats! News</title>
     <meta name="description" content="RoBeats! News - Where you can find latest robeats news." />
-    <meta name="theme-color" content="#22D3EE" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#600296" />
+    <link rel="icon" type="image/webp" href="/assets/aistudio/5e2ae5a35b9afad91b12a1699b6a19ff_7403289f.webp" />
+    <link rel="apple-touch-icon" href="/assets/aistudio/5e2ae5a35b9afad91b12a1699b6a19ff_7403289f.webp" />
 
     <!-- OpenGraph / Discord / Social Share Metadata -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="RoBeats! News" />
     <meta property="og:title" content="RoBeats! News" />
     <meta property="og:description" content="RoBeats! News - Where you can find latest robeats news." />
+    <meta property="og:image" content="/assets/aistudio/5e2ae5a35b9afad91b12a1699b6a19ff_7403289f.webp" />
 
     <!-- Twitter / X Social Card -->
     <meta name="twitter:card" content="summary" />
@@ -39,9 +49,9 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=JetBrains+Mono:wght@400;500&family=Righteous&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   </head>
-  <body class="bg-[#0B0E14] text-zinc-100 antialiased min-h-screen selection:bg-cyan-500/30 selection:text-cyan-200">
+  <body class="bg-[#1B1424] text-zinc-100 antialiased min-h-screen selection:bg-[#600296] selection:text-pink-100">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -255,6 +255,29 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidDiscussionMessage(data) {
+      return data.keys().hasAll(['id', 'topic', 'authorUid', 'authorName', 'authorRole', 'content', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'id', 'topic', 'authorUid', 'authorName', 'authorUsername', 'authorAvatar',
+          'authorRole', 'content', 'replyToId', 'replyToAuthor', 'replyToPreview',
+          'reactions', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.topic in ['general', 'missions', 'songs', 'feedback']
+        && isValidId(data.authorUid)
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 80
+        && data.authorRole in ['admin', 'staff', 'player']
+        && data.content is string && data.content.size() >= 1 && data.content.size() <= 1500
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && (!('authorUsername' in data) || (data.authorUsername is string && data.authorUsername.size() <= 64))
+        && (!('authorAvatar' in data) || (data.authorAvatar is string && data.authorAvatar.size() <= 2048))
+        && (!('replyToId' in data) || (data.replyToId is string && data.replyToId.size() <= 128))
+        && (!('replyToAuthor' in data) || (data.replyToAuthor is string && data.replyToAuthor.size() <= 80))
+        && (!('replyToPreview' in data) || (data.replyToPreview is string && data.replyToPreview.size() <= 160))
+        && (!('reactions' in data) || data.reactions is map);
+    }
+
     // ----------------------------------------------------
     // Collection Match Rules
     // ----------------------------------------------------
@@ -579,6 +602,44 @@ service cloud.firestore {
         ]);
 
       allow delete: if isValidId(userId) && (isOwner(userId) || isAdmin());
+    }
+
+    match /discussions/{messageId} {
+      allow get: if isValidId(messageId);
+      allow list: if true;
+
+      allow create: if isVerified()
+        && isValidId(messageId)
+        && isValidDiscussionMessage(incoming())
+        && incoming().id == messageId
+        && incoming().authorUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          incoming().authorRole == 'player' ||
+          (incoming().authorRole == 'staff' && isStaff()) ||
+          (incoming().authorRole == 'admin' && isAdmin())
+        );
+
+      allow update: if isVerified()
+        && isValidId(messageId)
+        && isValidDiscussionMessage(incoming())
+        && incoming().id == existing().id
+        && incoming().topic == existing().topic
+        && incoming().authorUid == existing().authorUid
+        && incoming().authorRole == existing().authorRole
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (
+            existing().authorUid == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly(['content', 'updatedAt'])
+          ) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['reactions', 'updatedAt'])
+        );
+
+      allow delete: if isValidId(messageId)
+        && (isStaff() || (isVerified() && existing().authorUid == request.auth.uid));
     }
   }
 }

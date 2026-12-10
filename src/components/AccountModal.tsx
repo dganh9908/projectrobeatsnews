@@ -107,28 +107,28 @@ export const AccountModal: React.FC<AccountModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#020105]/85 backdrop-blur-md animate-in fade-in duration-200">
       <div
-        className="w-full max-w-xl bg-[#10141E] border border-zinc-800 rounded-2xl shadow-2xl shadow-black/80 overflow-hidden flex flex-col max-h-[90vh] animate-scale-in"
+        className="w-full max-w-xl bg-[#0B0612] border border-[#967b02] border-t-4 border-t-[#600296] shadow-[8px_8px_0_0_#020105] overflow-hidden flex flex-col max-h-[90vh] animate-scale-in"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Top Bar */}
-        <div className="px-6 py-4 border-b border-zinc-800/80 flex items-center justify-between bg-[#131926]">
+        <div className="px-6 py-4 border-b border-[#967b02] flex items-center justify-between bg-[#06030A]">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
+            <div className="w-9 h-9 bg-[#600296] border border-[#967b02] flex items-center justify-center text-white">
               <UserIcon className="w-5 h-5" />
             </div>
             <div>
               <h2 className="text-base font-bold text-white tracking-tight flex items-center gap-2 font-display">
                 {isAuthenticated ? 'RoBeats! News Profile' : 'Sign in with Google'}
                 {isAuthenticated && user?.role === 'admin' && (
-                  <span className="text-[10px] uppercase font-semibold px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
+                  <span className="text-[10px] uppercase font-semibold px-2 py-0.5 bg-[#600296] text-white border border-[#967b02]">
                     Admin
                   </span>
                 )}
               </h2>
               {isAuthenticated && (
-                <p className="text-xs text-zinc-400">
+                <p className="text-xs text-zinc-300">
                   Signed in as {user?.email || `@${user?.username}`}
                 </p>
               )}
@@ -137,7 +137,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
 
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800/80 transition-colors cursor-pointer"
+            className="p-1.5 text-zinc-300 hover:text-white hover:bg-[#600296] border border-transparent hover:border-[#967b02] transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -145,16 +145,16 @@ export const AccountModal: React.FC<AccountModalProps> = ({
 
         {/* Navigation Tabs when authenticated */}
         {isAuthenticated && (
-          <div className="border-b border-zinc-800/80 bg-[#0E121C] px-6 flex items-center gap-2 overflow-x-auto text-xs scrollbar-none">
+          <div className="border-b border-[#967b02] bg-[#06030A] px-6 flex items-center gap-2 overflow-x-auto text-xs scrollbar-none">
             <button
               onClick={() => {
                 setActiveTab('profile');
                 setSuccessMessage(null);
               }}
-              className={`py-3 px-3 font-medium border-b-2 transition-colors cursor-pointer flex items-center gap-1.5 ${
+              className={`py-3 px-3.5 font-semibold border-b-2 transition-colors cursor-pointer flex items-center gap-1.5 ${
                 activeTab === 'profile'
-                  ? 'border-cyan-400 text-cyan-300'
-                  : 'border-transparent text-zinc-400 hover:text-zinc-200'
+                  ? 'border-[#967b02] bg-[#600296] text-white'
+                  : 'border-transparent text-zinc-300 hover:text-white hover:bg-[#600296]/30'
               }`}
             >
               <UserIcon className="w-3.5 h-3.5" />
@@ -165,10 +165,10 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                 setActiveTab('edit');
                 setSuccessMessage(null);
               }}
-              className={`py-3 px-3 font-medium border-b-2 transition-colors cursor-pointer flex items-center gap-1.5 ${
+              className={`py-3 px-3.5 font-semibold border-b-2 transition-colors cursor-pointer flex items-center gap-1.5 ${
                 activeTab === 'edit'
-                  ? 'border-cyan-400 text-cyan-300'
-                  : 'border-transparent text-zinc-400 hover:text-zinc-200'
+                  ? 'border-[#967b02] bg-[#600296] text-white'
+                  : 'border-transparent text-zinc-300 hover:text-white hover:bg-[#600296]/30'
               }`}
             >
               <Edit3 className="w-3.5 h-3.5" />
@@ -180,15 +180,15 @@ export const AccountModal: React.FC<AccountModalProps> = ({
         {/* Modal Body */}
         <div className="p-6 overflow-y-auto flex-1 space-y-5">
           {successMessage && (
-            <div className="p-3 bg-emerald-500/15 border border-emerald-500/30 rounded-xl flex items-center gap-2.5 text-xs text-emerald-300 animate-in fade-in">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+            <div className="p-3 bg-emerald-500/15 border border-[#967b02] flex items-center gap-2.5 text-xs text-emerald-200 animate-in fade-in">
+              <CheckCircle2 className="w-4 h-4 text-emerald-300 shrink-0" />
               <span>{successMessage}</span>
             </div>
           )}
 
           {authError && (
-            <div className="p-3 bg-red-500/15 border border-red-500/30 rounded-xl flex items-center gap-2.5 text-xs text-red-300 animate-in fade-in">
-              <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+            <div className="p-3 bg-red-500/15 border border-[#967b02] flex items-center gap-2.5 text-xs text-red-200 animate-in fade-in">
+              <AlertCircle className="w-4 h-4 text-red-300 shrink-0" />
               <span>{authError}</span>
             </div>
           )}
@@ -196,7 +196,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
           {/* ----------------- GOOGLE SIGN-IN VIEW ----------------- */}
           {!isAuthenticated && (
             <div className="space-y-5 py-2 text-center">
-              <div className="mx-auto w-14 h-14 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-indigo-500/20 border border-cyan-500/30 flex items-center justify-center shadow-lg shadow-cyan-950/30">
+              <div className="mx-auto w-14 h-14 bg-[#600296] border border-[#967b02] flex items-center justify-center shadow-[4px_4px_0_0_#020105]">
                 <svg className="w-7 h-7" viewBox="0 0 24 24">
                   <path fill="#EA4335" d="M12 5c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.91z" />
                   <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
@@ -209,7 +209,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                 <h3 className="text-base font-bold text-white font-display">
                   Sign In with Your Google Account
                 </h3>
-                <p className="text-xs text-zinc-400 leading-relaxed">
+                <p className="text-xs text-zinc-300 leading-relaxed">
                   Log in to access all features (as well as new features to be added in the future). Please read the &quot;Privacy&quot; section before sign in.
                 </p>
               </div>
@@ -218,11 +218,11 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                 type="button"
                 disabled={isLoading}
                 onClick={handleGoogleLogin}
-                className="w-full py-3 px-4 bg-white hover:bg-zinc-100 text-zinc-900 font-bold rounded-xl text-xs transition-all shadow-lg flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-50"
+                className="w-full py-3 px-4 bg-white hover:bg-pink-50 text-[#06030A] border-2 border-[#967b02] font-bold text-xs transition-all shadow-[4px_4px_0_0_#020105] flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-50"
               >
                 {isLoading ? (
                   <>
-                    <RefreshCw className="w-4 h-4 animate-spin text-zinc-700" />
+                    <RefreshCw className="w-4 h-4 animate-spin text-[#600296]" />
                     <span>Connecting to Google...</span>
                   </>
                 ) : (
@@ -243,7 +243,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
           {/* ----------------- PROFILE OVERVIEW ----------------- */}
           {isAuthenticated && user && activeTab === 'profile' && (
             <div className="space-y-5">
-              <div className="p-5 rounded-2xl bg-gradient-to-br from-zinc-900/90 to-[#121824] border border-zinc-800 flex flex-col sm:flex-row items-center sm:items-start gap-4">
+              <div className="p-5 bg-gradient-to-br from-[#600296]/35 to-[#06030A] border border-[#967b02] flex flex-col sm:flex-row items-center sm:items-start gap-4">
                 <UserAvatar
                   src={user.avatar || DEFAULT_AVATAR}
                   alt={user.displayName}
@@ -256,17 +256,17 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                       <h3 className="text-lg font-bold text-white tracking-tight font-display">
                         {user.displayName || user.username}
                       </h3>
-                      <p className="text-xs text-cyan-400 font-mono">@{user.username}</p>
+                      <p className="text-xs text-pink-300 font-mono">@{user.username}</p>
                     </div>
 
                     <div className="flex items-center gap-1.5 self-center sm:self-start">
-                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 uppercase">
+                      <span className="text-[10px] font-semibold px-2 py-0.5 bg-[#600296] text-white border border-[#967b02] uppercase">
                         {user.role === 'robeatsdev' ? 'RoBeatsDev' : user.role}
                       </span>
                     </div>
                   </div>
 
-                  <p className="text-xs text-zinc-400 pt-1 leading-relaxed">
+                  <p className="text-xs text-zinc-300 pt-1 leading-relaxed">
                     User profile informations will be added soon! Working on this :)
                   </p>
                 </div>
@@ -280,16 +280,16 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                       onClose();
                       onOpenAdminPanel();
                     }}
-                    className="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-cyan-500/20 via-indigo-500/20 to-blue-500/20 hover:from-cyan-500/30 hover:to-blue-500/30 border border-cyan-500/40 text-cyan-200 text-xs font-bold flex items-center justify-center gap-2 transition-all shadow-md shadow-cyan-500/10 cursor-pointer"
+                    className="w-full py-2.5 px-3 sharp-btn-volt text-xs font-bold flex items-center justify-center gap-2 cursor-pointer"
                   >
-                    <Shield className="w-4 h-4 text-cyan-400" />
+                    <Shield className="w-4 h-4 text-pink-200" />
                     Open Admin Panel (User Roles & Settings)
                   </button>
                 )}
 
                 <button
                   onClick={() => setActiveTab('edit')}
-                  className="w-full py-2.5 px-3 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-xs font-semibold text-cyan-300 flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                  className="w-full py-2.5 px-3 bg-[#06030A] hover:bg-[#600296] border border-[#967b02] text-xs font-semibold text-pink-200 hover:text-white flex items-center justify-center gap-2 transition-colors cursor-pointer"
                 >
                   <Edit3 className="w-3.5 h-3.5" />
                   Edit Profile
@@ -297,8 +297,8 @@ export const AccountModal: React.FC<AccountModalProps> = ({
               </div>
 
               {/* Sign out bar */}
-              <div className="pt-3 border-t border-zinc-800/80 flex flex-wrap items-center justify-between gap-2">
-                <div className="text-[11px] text-zinc-400 leading-relaxed flex-1 min-w-[200px]">
+              <div className="pt-3 border-t border-[#967b02]/60 flex flex-wrap items-center justify-between gap-2">
+                <div className="text-[11px] text-zinc-300 leading-relaxed flex-1 min-w-[200px]">
                   Remember that Google sign in will available only for TESTING, all data will be deleted after robeats news website official release
                 </div>
                 <button
@@ -306,7 +306,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                     logout();
                     onClose();
                   }}
-                  className="py-1.5 px-3 rounded-lg text-xs text-red-400 hover:text-red-300 hover:bg-red-500/10 transition-colors flex items-center gap-1.5 cursor-pointer shrink-0"
+                  className="py-1.5 px-3 border border-[#967b02] bg-[#06030A] text-xs text-red-300 hover:text-white hover:bg-red-500/20 transition-colors flex items-center gap-1.5 cursor-pointer shrink-0"
                 >
                   <LogOut className="w-3.5 h-3.5" />
                   Sign Out
@@ -319,11 +319,11 @@ export const AccountModal: React.FC<AccountModalProps> = ({
           {isAuthenticated && user && activeTab === 'edit' && (
             <form onSubmit={handleUpdateProfile} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-zinc-300 mb-1">
+                <label className="block text-xs font-semibold text-zinc-200 mb-1">
                   Username (@handle)
                 </label>
-                <div className="flex items-center bg-zinc-900/90 border border-zinc-800 rounded-xl focus-within:border-cyan-500/70 transition-all overflow-hidden">
-                  <span className="pl-3 pr-1 text-xs font-mono text-zinc-500 select-none">@</span>
+                <div className="flex items-center bg-[#06030A] border border-[#967b02] focus-within:border-pink-400 transition-all overflow-hidden">
+                  <span className="pl-3 pr-1 text-xs font-mono text-pink-300 select-none">@</span>
                   <input
                     type="text"
                     required
@@ -335,11 +335,11 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                     className="w-full pr-3 py-2 text-xs bg-transparent text-white focus:outline-none font-mono"
                   />
                 </div>
-                <p className="text-[11px] text-zinc-500 mt-1">Letters, numbers, and underscores only (minimum 2 characters)</p>
+                <p className="text-[11px] text-zinc-400 mt-1">Letters, numbers, and underscores only (minimum 2 characters)</p>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-zinc-300 mb-1">
+                <label className="block text-xs font-semibold text-zinc-200 mb-1">
                   Display Name
                 </label>
                 <input
@@ -347,17 +347,17 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                   value={editDisplayName}
                   onChange={(e) => setEditDisplayName(e.target.value)}
                   placeholder="Your display name"
-                  className="w-full px-3 py-2 text-xs bg-zinc-900/90 border border-zinc-800 rounded-xl text-white focus:outline-none focus:border-cyan-500/70 transition-all"
+                  className="w-full px-3 py-2 text-xs bg-[#06030A] border border-[#967b02] text-white focus:outline-none focus:border-pink-400 transition-all"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-zinc-300 mb-1.5 flex items-center gap-1.5">
-                  <ImageIcon className="w-3.5 h-3.5 text-cyan-400" />
+                <label className="block text-xs font-semibold text-zinc-200 mb-1.5 flex items-center gap-1.5">
+                  <ImageIcon className="w-3.5 h-3.5 text-pink-400" />
                   Custom Image URL
                 </label>
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-xl bg-zinc-900 border border-zinc-800 overflow-hidden shrink-0 flex items-center justify-center">
+                  <div className="w-12 h-12 bg-[#06030A] border border-[#967b02] overflow-hidden shrink-0 flex items-center justify-center">
                     {editAvatar ? (
                       <img
                         src={editAvatar}
@@ -368,7 +368,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                         }}
                       />
                     ) : (
-                      <UserIcon className="w-5 h-5 text-zinc-600" />
+                      <UserIcon className="w-5 h-5 text-pink-300" />
                     )}
                   </div>
                   <input
@@ -376,7 +376,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                     value={editAvatar}
                     onChange={(e) => setEditAvatar(e.target.value)}
                     placeholder="https://example.com/your-image.jpg"
-                    className="flex-1 px-3 py-2 text-xs bg-zinc-900/90 border border-zinc-800 rounded-xl text-zinc-200 placeholder:text-zinc-600 focus:outline-none focus:border-cyan-500/70"
+                    className="flex-1 px-3 py-2 text-xs bg-[#06030A] border border-[#967b02] text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-pink-400"
                   />
                 </div>
               </div>
@@ -384,7 +384,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
               <div className="flex items-center gap-3 pt-3">
                 <button
                   type="submit"
-                  className="py-2.5 px-4 bg-cyan-500 hover:bg-cyan-400 text-zinc-950 font-bold rounded-xl text-xs transition-colors cursor-pointer flex items-center gap-2"
+                  className="py-2.5 px-4 sharp-btn-volt font-bold text-xs cursor-pointer flex items-center gap-2"
                 >
                   <Check className="w-3.5 h-3.5 stroke-[3]" />
                   Save Profile Changes
@@ -392,7 +392,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setActiveTab('profile')}
-                  className="py-2.5 px-4 rounded-xl text-xs text-zinc-400 hover:text-white transition-colors cursor-pointer"
+                  className="py-2.5 px-4 bg-[#06030A] border border-[#967b02] text-xs text-zinc-300 hover:text-white hover:bg-[#140920] transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>

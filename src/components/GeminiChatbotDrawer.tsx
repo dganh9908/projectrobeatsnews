@@ -237,7 +237,6 @@ export const GeminiChatbotDrawer: React.FC<GeminiChatbotDrawerProps> = ({
         <div className="flex items-center gap-1">
           <button
             onClick={handleClearHistory}
-            title="Reset conversation"
             className="p-1.5 text-zinc-400 hover:text-white rounded-lg hover:bg-zinc-800 transition-colors cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -267,7 +266,6 @@ export const GeminiChatbotDrawer: React.FC<GeminiChatbotDrawerProps> = ({
                 <button
                   key={role.id}
                   onClick={() => setSelectedRole(role.id)}
-                  title={role.desc}
                   className={`p-2 rounded-lg text-left transition-all border cursor-pointer ${
                     isSelected
                       ? 'bg-cyan-500/15 border-cyan-500/40 text-cyan-300 font-semibold'
@@ -300,7 +298,6 @@ export const GeminiChatbotDrawer: React.FC<GeminiChatbotDrawerProps> = ({
               <button
                 key={tm.id}
                 onClick={() => setTaskComplexity(tm.id)}
-                title={tm.desc}
                 className={`flex-1 py-1 px-1.5 text-[11px] font-medium rounded-md transition-all text-center cursor-pointer ${
                   taskComplexity === tm.id
                     ? 'bg-cyan-500 text-black font-bold shadow-xs'

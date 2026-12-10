@@ -561,13 +561,13 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80">
       <div 
-        className="w-full max-w-2xl bg-[#0D111A] border border-zinc-800 rounded-2xl shadow-2xl shadow-black overflow-hidden flex flex-col max-h-[90vh]"
+        className="w-full max-w-2xl bg-[#0B0612] border border-[#967b02] border-t-4 border-t-[#600296] shadow-2xl shadow-black overflow-hidden flex flex-col max-h-[90vh]"
         onClick={e => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="px-6 py-4 border-b border-zinc-800 flex items-center justify-between bg-[#111622]">
+        <div className="px-6 py-4 border-b border-[#967b02] flex items-center justify-between bg-[#06030A]">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-cyan-500/20 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
+            <div className="w-9 h-9 rounded-xl bg-cyan-500/20 border border-[#967b02] flex items-center justify-center text-cyan-400">
               <Sparkles className="w-5 h-5" />
             </div>
             <div>
@@ -727,7 +727,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                   ? 'Weekly missions (leave blank for default)'
                   : 'Daily missions (leave blank for default)'
               }
-              className="w-full px-3 py-2 text-xs bg-zinc-900 border border-zinc-800 rounded-xl text-white placeholder:text-zinc-600 focus:outline-none focus:border-cyan-500"
+              className="w-full px-3 py-2 text-xs bg-zinc-900 border border-[#967b02] rounded-xl text-white placeholder:text-zinc-600 focus:outline-none focus:border-pink-400"
             />
           </div>
 
@@ -744,7 +744,6 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                     setContent(prev => prev + (prev.endsWith('\n') || !prev ? '' : '\n') + '[Link Description](https://example.com)');
                   }}
                   className="text-[11px] text-cyan-400 hover:text-cyan-300 flex items-center gap-1 font-medium cursor-pointer"
-                  title="Insert a markdown hyperlink into the patch notes"
                 >
                   <ExternalLink className="w-3 h-3" />
                   <span>Insert Hyperlink</span>
@@ -760,7 +759,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                   ? '• New Song List added\n• Audio sync improvements\n• Bug fixes for mobile controls\n• Join Discord: [Official Discord](https://discord.gg/robeats)'
                   : 'Add something if you want or leave it blank'
               }
-              className="w-full px-3 py-2 text-xs bg-zinc-900 border border-zinc-800 rounded-xl text-white placeholder:text-zinc-600 focus:outline-none focus:border-cyan-500 leading-relaxed"
+              className="w-full px-3 py-2 text-xs bg-zinc-900 border border-[#967b02] rounded-xl text-white placeholder:text-zinc-600 focus:outline-none focus:border-pink-400 leading-relaxed"
             />
           </div>
 
@@ -775,14 +774,14 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                 value={coverImageUrl}
                 onChange={e => setCoverImageUrl(e.target.value)}
                 placeholder="https://... image banner URL"
-                className="w-full px-3 py-2 text-xs bg-zinc-900 border border-zinc-800 rounded-xl text-white placeholder:text-zinc-600 focus:outline-none focus:border-cyan-500"
+                className="w-full px-3 py-2 text-xs bg-zinc-900 border border-[#967b02] rounded-xl text-white placeholder:text-zinc-600 focus:outline-none focus:border-pink-400"
               />
             </div>
           )}
 
           {/* NEW SONG: Mini-Form for Song Releases */}
           {category === 'New song' ? (
-            <div className="pt-2 border-t border-zinc-800/80 space-y-3">
+            <div className="pt-2 border-t border-[#967b02]/60 space-y-3">
               <div className="flex items-center justify-between">
                 <div>
                   <label className="block text-xs font-bold text-zinc-200 uppercase tracking-wider">
@@ -812,11 +811,11 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                       onDragStart={e => handleDraftDragStart(e, idx)}
                       onDragOver={handleSongDragOver}
                       onDrop={e => handleDraftDrop(e, idx)}
-                      className="p-4 bg-[#111622] border border-zinc-800 rounded-xl space-y-3.5 relative hover:border-zinc-700 transition-colors"
+                      className="p-4 bg-[#06030A] border border-[#967b02] rounded-xl space-y-3.5 relative hover:border-[#967b02] transition-colors"
                     >
-                      <div className="flex items-center justify-between border-b border-zinc-800/60 pb-2">
+                      <div className="flex items-center justify-between border-b border-[#967b02]/60 pb-2">
                         <div className="flex items-center gap-2">
-                          <span className="cursor-grab active:cursor-grabbing text-zinc-500 hover:text-zinc-300 p-0.5" title="Drag to reorder">
+                          <span className="cursor-grab active:cursor-grabbing text-zinc-500 hover:text-zinc-300 p-0.5">
                             <GripVertical className="w-4 h-4" />
                           </span>
                           <span className="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center justify-center text-[10px] font-bold">
@@ -834,7 +833,6 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                               type="button"
                               onClick={() => handleMoveDraft(idx, 'up')}
                               className="p-1 rounded text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800 cursor-pointer"
-                              title="Move Up"
                             >
                               <ArrowUp className="w-3.5 h-3.5" />
                             </button>
@@ -844,7 +842,6 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                               type="button"
                               onClick={() => handleMoveDraft(idx, 'down')}
                               className="p-1 rounded text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800 cursor-pointer"
-                              title="Move Down"
                             >
                               <ArrowDown className="w-3.5 h-3.5" />
                             </button>
@@ -854,7 +851,6 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                               type="button"
                               onClick={() => handleRemoveNewSongDraft(draft.id)}
                               className="p-1 rounded-lg text-zinc-500 hover:text-rose-400 hover:bg-zinc-800 cursor-pointer transition-colors ml-1"
-                              title="Remove this song"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -874,7 +870,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                             value={draft.title}
                             onChange={e => handleUpdateNewSongDraft(draft.id, { title: e.target.value })}
                             placeholder="Song title"
-                            className="w-full px-3 py-2 text-xs bg-zinc-900 border border-zinc-800 rounded-xl text-white placeholder:text-zinc-600 focus:outline-none focus:border-emerald-500"
+                            className="w-full px-3 py-2 text-xs bg-zinc-900 border border-[#967b02] rounded-xl text-white placeholder:text-zinc-600 focus:outline-none focus:border-emerald-500"
                           />
                         </div>
 
@@ -888,7 +884,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                             value={draft.artist}
                             onChange={e => handleUpdateNewSongDraft(draft.id, { artist: e.target.value })}
                             placeholder="Artist name"
-                            className="w-full px-3 py-2 text-xs bg-zinc-900 border border-zinc-800 rounded-xl text-white placeholder:text-zinc-600 focus:outline-none focus:border-emerald-500"
+                            className="w-full px-3 py-2 text-xs bg-zinc-900 border border-[#967b02] rounded-xl text-white placeholder:text-zinc-600 focus:outline-none focus:border-emerald-500"
                           />
                         </div>
 
@@ -901,7 +897,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                             value={draft.mapper}
                             onChange={e => handleUpdateNewSongDraft(draft.id, { mapper: e.target.value })}
                             placeholder="Unknown or Mapper"
-                            className="w-full px-3 py-2 text-xs bg-zinc-900 border border-zinc-800 rounded-xl text-white placeholder:text-zinc-600 focus:outline-none focus:border-emerald-500"
+                            className="w-full px-3 py-2 text-xs bg-zinc-900 border border-[#967b02] rounded-xl text-white placeholder:text-zinc-600 focus:outline-none focus:border-emerald-500"
                           />
                         </div>
                       </div>
@@ -917,7 +913,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                             value={draft.bpm || ''}
                             onChange={e => handleUpdateNewSongDraft(draft.id, { bpm: e.target.value })}
                             placeholder="e.g. 175"
-                            className="w-full px-3 py-2 text-xs bg-zinc-900 border border-zinc-800 rounded-xl text-white placeholder:text-zinc-600 focus:outline-none focus:border-emerald-500 font-mono"
+                            className="w-full px-3 py-2 text-xs bg-zinc-900 border border-[#967b02] rounded-xl text-white placeholder:text-zinc-600 focus:outline-none focus:border-emerald-500 font-mono"
                           />
                         </div>
 
@@ -930,7 +926,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                             value={draft.duration || ''}
                             onChange={e => handleUpdateNewSongDraft(draft.id, { duration: e.target.value })}
                             placeholder="e.g. 2:14"
-                            className="w-full px-3 py-2 text-xs bg-zinc-900 border border-zinc-800 rounded-xl text-white placeholder:text-zinc-600 focus:outline-none focus:border-emerald-500 font-mono"
+                            className="w-full px-3 py-2 text-xs bg-zinc-900 border border-[#967b02] rounded-xl text-white placeholder:text-zinc-600 focus:outline-none focus:border-emerald-500 font-mono"
                           />
                         </div>
                       </div>
@@ -956,7 +952,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                                 handleUpdateNewSongDraft(draft.id, updates);
                               }}
                               placeholder="1 or -"
-                              className="w-full px-2 py-1 text-xs bg-zinc-950 border border-zinc-800 rounded-lg text-emerald-300 font-mono font-bold focus:outline-none focus:border-emerald-500"
+                              className="w-full px-2 py-1 text-xs bg-zinc-950 border border-[#967b02] rounded-lg text-emerald-300 font-mono font-bold focus:outline-none focus:border-emerald-500"
                             />
                           </div>
 
@@ -968,7 +964,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                               value={draft.normalLevel}
                               onChange={e => handleUpdateNewSongDraft(draft.id, { normalLevel: e.target.value })}
                               placeholder="5 or -"
-                              className="w-full px-2 py-1 text-xs bg-zinc-950 border border-zinc-800 rounded-lg text-blue-300 font-mono font-bold focus:outline-none focus:border-blue-500"
+                              className="w-full px-2 py-1 text-xs bg-zinc-950 border border-[#967b02] rounded-lg text-blue-300 font-mono font-bold focus:outline-none focus:border-blue-500"
                             />
                           </div>
 
@@ -980,7 +976,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                               value={draft.hardLevel}
                               onChange={e => handleUpdateNewSongDraft(draft.id, { hardLevel: e.target.value })}
                               placeholder="10 or -"
-                              className="w-full px-2 py-1 text-xs bg-zinc-950 border border-zinc-800 rounded-lg text-red-300 font-mono font-bold focus:outline-none focus:border-red-500"
+                              className="w-full px-2 py-1 text-xs bg-zinc-950 border border-[#967b02] rounded-lg text-red-300 font-mono font-bold focus:outline-none focus:border-red-500"
                             />
                           </div>
                         </div>
@@ -1004,7 +1000,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                                       : diff === 'H'
                                       ? 'bg-red-500 text-white'
                                       : 'bg-blue-500 text-white'
-                                    : 'bg-zinc-900 text-zinc-400 hover:text-white border border-zinc-800'
+                                    : 'bg-zinc-900 text-zinc-400 hover:text-white border border-[#967b02]'
                                 }`}
                               >
                                 {diff === 'E' ? 'Easy' : diff === 'H' ? 'Hard' : 'Normal'}
@@ -1015,7 +1011,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                       </div>
 
                       {/* Song Cover Art (1 Image Link) & Difficulty Frame Overlays */}
-                      <div className="p-3 bg-zinc-950/80 rounded-xl border border-zinc-800/80 space-y-2.5">
+                      <div className="p-3 bg-zinc-950/80 rounded-xl border border-[#967b02]/60 space-y-2.5">
                         <div className="flex items-center justify-between">
                           <label className="text-[11px] font-bold text-zinc-200 flex items-center gap-1.5">
                             <ImageIcon className="w-3 h-3 text-cyan-400" />
@@ -1037,7 +1033,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                               coverArtHard: e.target.value,
                             })}
                             placeholder="https://... cover art direct image link"
-                            className="w-full px-2.5 py-1.5 text-xs bg-zinc-900 border border-zinc-800 rounded-lg text-white placeholder:text-zinc-600 focus:outline-none focus:border-cyan-500"
+                            className="w-full px-2.5 py-1.5 text-xs bg-zinc-900 border border-[#967b02] rounded-lg text-white placeholder:text-zinc-600 focus:outline-none focus:border-pink-400"
                           />
                           <p className="text-[10px] text-zinc-500 mt-1">
                             You can add only Image URL
@@ -1053,14 +1049,14 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                           const draftCols = draftCount === 1 ? 'grid-cols-1 max-w-xs mx-auto' : draftCount === 2 ? 'grid-cols-2' : 'grid-cols-3';
 
                           return (
-                            <div className="pt-2 border-t border-zinc-800/70 space-y-1.5">
+                            <div className="pt-2 border-t border-[#967b02]/60 space-y-1.5">
                               <span className="text-[10px] uppercase font-bold text-zinc-400 tracking-wider block">
                                 Cover art preview
                               </span>
                               <div className={`grid ${draftCols} gap-2`}>
                                 {/* Easy - only shown if draft has Easy difficulty */}
                                 {draftHasEasy && (
-                                  <div className="p-1.5 bg-zinc-900/60 rounded-lg border border-zinc-800 flex flex-col items-center gap-1">
+                                  <div className="p-1.5 bg-zinc-900/60 rounded-lg border border-[#967b02] flex flex-col items-center gap-1">
                                     <FramedSongCover
                                       coverArt={draft.coverArt || draft.coverArtNormal || ''}
                                       difficulty="easy"
@@ -1072,7 +1068,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                                   </div>
                                 )}
                                 {draftHasNormal && (
-                                  <div className="p-1.5 bg-zinc-900/60 rounded-lg border border-zinc-800 flex flex-col items-center gap-1">
+                                  <div className="p-1.5 bg-zinc-900/60 rounded-lg border border-[#967b02] flex flex-col items-center gap-1">
                                     <FramedSongCover
                                       coverArt={draft.coverArt || draft.coverArtNormal || ''}
                                       difficulty="normal"
@@ -1083,7 +1079,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                                   </div>
                                 )}
                                 {draftHasHard && (
-                                  <div className="p-1.5 bg-zinc-900/60 rounded-lg border border-zinc-800 flex flex-col items-center gap-1">
+                                  <div className="p-1.5 bg-zinc-900/60 rounded-lg border border-[#967b02] flex flex-col items-center gap-1">
                                     <FramedSongCover
                                       coverArt={draft.coverArt || draft.coverArtNormal || ''}
                                       difficulty="hard"
@@ -1115,8 +1111,8 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                             onClick={() => handleUpdateNewSongDraft(draft.id, { element: '' })}
                             className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs cursor-pointer transition-all ${
                               !normalizeElementName(draft.element)
-                                ? 'bg-zinc-800 border-zinc-500 text-white font-bold'
-                                : 'bg-zinc-900/80 border-zinc-800 text-zinc-400 hover:text-zinc-200 hover:border-zinc-700'
+                                ? 'bg-zinc-800 border-[#967b02] text-white font-bold'
+                                : 'bg-zinc-900/80 border-[#967b02] text-zinc-400 hover:text-zinc-200 hover:border-[#967b02]'
                             }`}
                           >
                             <span>None</span>
@@ -1134,7 +1130,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                                 className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs cursor-pointer transition-all ${
                                   isSelected
                                     ? `${elData.bg} ${elData.border} ${elData.text} font-bold ring-1 ring-cyan-400/50`
-                                    : 'bg-zinc-900/80 border-zinc-800 text-zinc-400 hover:text-zinc-200 hover:border-zinc-700'
+                                    : 'bg-zinc-900/80 border-[#967b02] text-zinc-400 hover:text-zinc-200 hover:border-[#967b02]'
                                 }`}
                               >
                                 {elData.imageUrl ? (
@@ -1156,7 +1152,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
             </div>
           ) : category !== 'Updates' ? (
             /* MISSION POSTS: Featured Songs from Song List */
-            <div className="pt-2 border-t border-zinc-800/80">
+            <div className="pt-2 border-t border-[#967b02]/60">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <div>
                   <div className="flex items-center gap-2">
@@ -1186,7 +1182,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setShowSongPicker(!showSongPicker)}
-                    className="px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 text-xs font-semibold cursor-pointer flex items-center gap-1.5"
+                    className="px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-[#967b02] text-xs font-semibold cursor-pointer flex items-center gap-1.5"
                   >
                     <Plus className="w-3.5 h-3.5 text-cyan-400" />
                     <span>{showSongPicker ? 'Hide Picker' : 'Browse Songs'}</span>
@@ -1196,7 +1192,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
 
               {/* Embedded Song Picker Drawer */}
               {showSongPicker && (
-                <div className="p-3 bg-zinc-950/80 border border-zinc-800 rounded-xl mb-4 space-y-3">
+                <div className="p-3 bg-zinc-950/80 border border-[#967b02] rounded-xl mb-4 space-y-3">
                   <div className="relative">
                     <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" />
                     <input
@@ -1204,7 +1200,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                       value={songSearchQuery}
                       onChange={e => setSongSearchQuery(e.target.value)}
                       placeholder="Search Song List by name, artist, or element..."
-                      className="w-full pl-8 pr-3 py-1.5 text-xs bg-zinc-900 border border-zinc-800 rounded-lg text-white placeholder:text-zinc-500 focus:outline-none focus:border-cyan-500"
+                      className="w-full pl-8 pr-3 py-1.5 text-xs bg-zinc-900 border border-[#967b02] rounded-lg text-white placeholder:text-zinc-500 focus:outline-none focus:border-pink-400"
                     />
                   </div>
 
@@ -1218,7 +1214,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                       return (
                         <div
                           key={song.id}
-                          className="flex items-center justify-between p-2 rounded-lg hover:bg-zinc-900/80 border border-transparent hover:border-zinc-800 text-zinc-300"
+                          className="flex items-center justify-between p-2 rounded-lg hover:bg-zinc-900/80 border border-transparent hover:border-[#967b02] text-zinc-300"
                         >
                           <div className="flex items-center gap-2.5 overflow-hidden">
                             <FramedSongCover
@@ -1257,7 +1253,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                             </span>
 
                             {addedCount > 0 && (
-                              <span className="text-[9px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-bold border border-cyan-500/30">
+                              <span className="text-[9px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-bold border border-[#967b02]">
                                 x{addedCount}
                               </span>
                             )}
@@ -1268,16 +1264,9 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                               disabled={isMax}
                               className={`px-2.5 py-1 rounded-md text-[10px] font-bold flex items-center gap-1 transition-colors ${
                                 isMax
-                                  ? 'bg-zinc-850 text-zinc-500 cursor-not-allowed border border-zinc-800'
-                                  : 'bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/40 cursor-pointer'
+                                  ? 'bg-zinc-850 text-zinc-500 cursor-not-allowed border border-[#967b02]'
+                                  : 'bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-[#967b02] cursor-pointer'
                               }`}
-                              title={
-                                category === 'Weekly mission' && selectedSongs.length >= 2
-                                  ? 'Weekly Missions can add only 2 songs'
-                                  : category === 'Weekly Leaderboard' && selectedSongs.length >= 8
-                                  ? 'Weekly Leaderboard can add only 8 songs'
-                                  : 'Add to post rotation (can add multiple)'
-                              }
                             >
                               <Plus className="w-3 h-3" />
                               <span>{isMax ? 'Max' : 'Add'}</span>
@@ -1292,7 +1281,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
 
               {/* Selected Songs Preview List with Drag & Drop Ordering */}
               {selectedSongs.length === 0 ? (
-                <div className="p-6 text-center border border-dashed border-zinc-800 rounded-xl text-zinc-500 text-xs">
+                <div className="p-6 text-center border border-dashed border-[#967b02] rounded-xl text-zinc-500 text-xs">
                   No songs selected yet
                 </div>
               ) : (
@@ -1315,11 +1304,11 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                       onDragStart={e => handleSongDragStart(e, idx)}
                       onDragOver={handleSongDragOver}
                       onDrop={e => handleSongDrop(e, idx)}
-                      className="p-3 bg-[#121620] border border-zinc-800 rounded-xl space-y-2 hover:border-zinc-700 transition-colors"
+                      className="p-3 bg-[#06030A] border border-[#967b02] rounded-xl space-y-2 hover:border-[#967b02] transition-colors"
                     >
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2 min-w-0">
-                          <span className="cursor-grab active:cursor-grabbing text-zinc-500 hover:text-zinc-300 p-0.5 shrink-0" title="Drag to reorder">
+                          <span className="cursor-grab active:cursor-grabbing text-zinc-500 hover:text-zinc-300 p-0.5 shrink-0">
                             <GripVertical className="w-3.5 h-3.5" />
                           </span>
                           <FramedSongCover
@@ -1328,16 +1317,14 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                             song={song}
                             className="w-10 h-10 rounded-lg shadow shrink-0"
                             onClick={() => setSelectedSongDetail(song)}
-                            title="Click to view song details & difficulty frames"
                           >
-                            <span className="absolute -top-1.5 -left-1.5 w-4 h-4 rounded-full bg-cyan-500 text-zinc-950 font-bold text-[9px] flex items-center justify-center z-20">
+                            <span className="absolute -top-1.5 -left-1.5 w-4 h-4 rounded-full bg-[#600296] text-white border border-[#967b02] font-bold text-[9px] flex items-center justify-center z-20">
                               {idx + 1}
                             </span>
                           </FramedSongCover>
                           <div 
                             onClick={() => setSelectedSongDetail(song)}
                             className="min-w-0 cursor-pointer"
-                            title="Click to view song details & difficulty frames"
                           >
                             <h5 className="text-xs font-bold text-white truncate hover:text-cyan-400 transition-colors">{song.title}</h5>
                             <p className="text-[11px] text-zinc-400 truncate">{song.artist}</p>
@@ -1350,7 +1337,6 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                               type="button"
                               onClick={() => handleMoveSong(idx, 'up')}
                               className="p-1 rounded text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800 cursor-pointer"
-                              title="Move Up"
                             >
                               <ArrowUp className="w-3 h-3" />
                             </button>
@@ -1360,7 +1346,6 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                               type="button"
                               onClick={() => handleMoveSong(idx, 'down')}
                               className="p-1 rounded text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800 cursor-pointer"
-                              title="Move Down"
                             >
                               <ArrowDown className="w-3 h-3" />
                             </button>
@@ -1369,7 +1354,6 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                             type="button"
                             onClick={() => handleRemoveSong(songKey)}
                             className="p-1 rounded text-zinc-500 hover:text-rose-400 hover:bg-zinc-800 cursor-pointer ml-1"
-                            title="Remove song"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -1377,7 +1361,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                       </div>
 
                       {/* Chosen Difficulty Level Selector */}
-                      <div className="pt-2 border-t border-zinc-800/80 flex items-center justify-between">
+                      <div className="pt-2 border-t border-[#967b02]/60 flex items-center justify-between">
                         <div className="flex items-center gap-1.5">
                           <span className="text-[10px] text-zinc-400 font-semibold">Featured Level:</span>
                           {(['E', 'N', 'H'] as const).map(diff => {
@@ -1403,7 +1387,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                                 onClick={() => handleSetSongDifficulty(songKey, diff)}
                                 className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold transition-colors ${
                                   !hasThisDiff
-                                    ? 'bg-zinc-900/60 text-zinc-600 border border-zinc-850 cursor-not-allowed opacity-50'
+                                    ? 'bg-zinc-900/60 text-zinc-600 border border-[#967b02]/50 cursor-not-allowed opacity-50'
                                     : isChosen
                                     ? diff === 'E'
                                       ? 'bg-emerald-500 text-zinc-950 cursor-pointer'
@@ -1412,7 +1396,6 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                                       : 'bg-red-500 text-white cursor-pointer'
                                     : 'bg-zinc-800/80 text-zinc-400 hover:text-zinc-200 cursor-pointer'
                                 }`}
-                                title={!hasThisDiff ? `Song does not have ${diff === 'E' ? 'Easy' : diff === 'N' ? 'Normal' : 'Hard'} difficulty (-)` : undefined}
                               >
                                 {diff} {diffVal || '-'}
                               </button>
@@ -1430,7 +1413,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
 
                       {/* RoBeats Rank Selector per song (Daily & Weekly missions) */}
                       {(category === 'Daily mission' || category === 'Weekly mission') && (
-                        <div className="pt-2 border-t border-zinc-800/80 flex items-center justify-between flex-wrap gap-1.5">
+                        <div className="pt-2 border-t border-[#967b02]/60 flex items-center justify-between flex-wrap gap-1.5">
                           <span className="text-[10px] text-zinc-400 font-semibold flex items-center gap-1">
                             <Star className="w-3 h-3 text-amber-400" />
                             <span>Rank:</span>
@@ -1455,9 +1438,8 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                                   className={`px-1.5 py-0.5 rounded text-[10px] font-bold cursor-pointer transition-all flex items-center gap-1 ${
                                     isRankSelected
                                       ? 'bg-zinc-800 text-white ring-1 ring-cyan-400'
-                                      : 'bg-zinc-900/80 text-zinc-400 hover:text-zinc-200 border border-zinc-800'
+                                      : 'bg-zinc-900/80 text-zinc-400 hover:text-zinc-200 border border-[#967b02]'
                                   }`}
-                                  title={category === 'Weekly mission' ? `Rank is locked to ${rName} for Weekly mission` : `Set rank to ${rName}`}
                                 >
                                   {rankConfig?.iconUrl ? (
                                     <img src={rankConfig.iconUrl} alt={rName} className="w-2.5 h-2.5 object-contain" />
@@ -1479,7 +1461,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
 
                       {/* Song Tag Modifier: 'No misses' - ONLY for Daily mission category */}
                       {category === 'Daily mission' && (
-                        <div className="pt-2 border-t border-zinc-800/80 flex items-center justify-between">
+                        <div className="pt-2 border-t border-[#967b02]/60 flex items-center justify-between">
                           <span className="text-[10px] text-zinc-400 font-semibold flex items-center gap-1">
                             <Zap className="w-3 h-3 text-rose-400" />
                             <span>Challenge:</span>
@@ -1491,9 +1473,8 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                             className={`px-2 py-0.5 rounded text-[10px] font-bold cursor-pointer transition-all flex items-center gap-1.5 border ${
                               song.noMisses || song.isNoMisses
                                 ? 'bg-rose-500/25 border-rose-500/70 text-rose-200 ring-1 ring-rose-500/40 shadow-xs'
-                                : 'bg-zinc-900 border-zinc-800 text-zinc-500 hover:text-zinc-300 hover:border-zinc-700'
+                                : 'bg-zinc-900 border-[#967b02] text-zinc-500 hover:text-zinc-300 hover:border-[#967b02]'
                             }`}
-                            title="Mark this song as 'No misses' (shows tag badge on cover art)"
                           >
                             <span className={`w-1.5 h-1.5 rounded-full ${song.noMisses || song.isNoMisses ? 'bg-rose-400 animate-pulse' : 'bg-zinc-600'}`} />
                             <span>No misses</span>
@@ -1504,7 +1485,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
 
                       {/* Song Tag Modifier: 'Score required' - ONLY for Weekly mission category */}
                       {category === 'Weekly mission' && (
-                        <div className="pt-2 border-t border-zinc-800/80 flex items-center justify-between gap-2">
+                        <div className="pt-2 border-t border-[#967b02]/60 flex items-center justify-between gap-2">
                           <span className="text-[10px] text-zinc-400 font-semibold flex items-center gap-1 shrink-0">
                             <Trophy className="w-3 h-3 text-amber-400" />
                             <span>Challenge:</span>
@@ -1517,7 +1498,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                               value={song.requiredScore || ''}
                               onChange={(e) => handleSetSongRequiredScore(songKey, e.target.value)}
                               placeholder="e.g. 500,000"
-                              className="w-28 sm:w-36 bg-zinc-900 border border-zinc-700/80 rounded px-2 py-0.5 text-xs text-amber-300 font-mono placeholder-zinc-600 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500/30"
+                              className="w-28 sm:w-36 bg-zinc-900 border border-[#967b02]/70 rounded px-2 py-0.5 text-xs text-amber-300 font-mono placeholder-zinc-600 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500/30"
                             />
                           </div>
                         </div>
@@ -1531,7 +1512,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
           ) : null}
 
           {/* Modal Actions */}
-          <div className="pt-4 border-t border-zinc-800 flex items-center justify-between">
+          <div className="pt-4 border-t border-[#967b02] flex items-center justify-between">
             <span className="text-xs text-zinc-400">
               Posting as <strong className="text-zinc-200">@{user?.username}</strong> ({user?.role})
             </span>
@@ -1555,7 +1536,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                     ? (!customTitle.trim() && !content.trim()) 
                     : selectedSongs.length === 0)
                 }
-                className="px-6 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-zinc-950 font-bold text-xs shadow-md shadow-cyan-500/20 cursor-pointer disabled:opacity-50"
+                className="px-6 py-2 rounded-xl bg-[#600296] hover:bg-[#7A05BD] text-white border border-[#967b02] font-bold text-xs shadow-md shadow-cyan-500/20 cursor-pointer disabled:opacity-50"
               >
                 {isSubmitting ? 'Posting...' : 'Post'}
               </button>

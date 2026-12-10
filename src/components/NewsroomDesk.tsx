@@ -86,7 +86,6 @@ export const NewsroomDesk: React.FC<NewsroomDeskProps> = ({
           <button
             onClick={onResetSeed}
             className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-zinc-600 bg-white border border-zinc-300 hover:bg-zinc-50 rounded-md transition-colors cursor-pointer"
-            title="Reset to default seed articles"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>Reset Demo Articles</span>
@@ -275,7 +274,6 @@ export const NewsroomDesk: React.FC<NewsroomDeskProps> = ({
                     <td className="py-3 px-4 text-center whitespace-nowrap">
                       <button
                         onClick={() => onToggleBreaking(article)}
-                        title={article.isBreaking ? 'Remove from breaking ticker' : 'Set as breaking news'}
                         className={`p-1.5 rounded-md transition-colors cursor-pointer ${
                           article.isBreaking
                             ? 'bg-rose-100 text-rose-700 hover:bg-rose-200'
@@ -290,7 +288,6 @@ export const NewsroomDesk: React.FC<NewsroomDeskProps> = ({
                     <td className="py-3 px-4 text-center whitespace-nowrap">
                       <button
                         onClick={() => onToggleFeatured(article)}
-                        title={article.isFeatured ? 'Assigned as Lead Hero Story' : 'Make Lead Hero Story'}
                         className={`p-1.5 rounded-md transition-colors cursor-pointer ${
                           article.isFeatured
                             ? 'bg-amber-100 text-amber-800 hover:bg-amber-200'
@@ -306,7 +303,6 @@ export const NewsroomDesk: React.FC<NewsroomDeskProps> = ({
                       <div className="flex items-center justify-end gap-1">
                         <button
                           onClick={() => onPreviewArticle(article)}
-                          title="Preview full story"
                           className="p-1.5 text-zinc-500 hover:text-zinc-950 hover:bg-zinc-100 rounded transition-colors cursor-pointer"
                         >
                           <ArrowUpRight className="w-4 h-4" />
@@ -314,7 +310,6 @@ export const NewsroomDesk: React.FC<NewsroomDeskProps> = ({
 
                         <button
                           onClick={() => onEditArticle(article)}
-                          title="Edit daily news story"
                           className="p-1.5 text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100 rounded transition-colors cursor-pointer"
                         >
                           <Edit3 className="w-4 h-4" />
@@ -326,7 +321,6 @@ export const NewsroomDesk: React.FC<NewsroomDeskProps> = ({
                               onDeleteArticle(article.id);
                             }
                           }}
-                          title="Delete story"
                           className="p-1.5 text-zinc-400 hover:text-rose-600 hover:bg-rose-50 rounded transition-colors cursor-pointer"
                         >
                           <Trash2 className="w-4 h-4" />

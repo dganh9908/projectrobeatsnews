@@ -215,7 +215,7 @@ export const SongList: React.FC<{ onOpenAccount?: (tab?: 'login' | 'profile') =>
                 setModalPreviewDiff('normal');
                 setShowModal(true);
               }}
-              className="px-3.5 py-2 bg-cyan-500 hover:bg-cyan-400 text-black font-semibold text-xs rounded-xl flex items-center gap-1.5 transition cursor-pointer shadow-md"
+              className="px-3.5 py-2 bg-[#600296] hover:bg-[#7A05BD] text-white border border-[#967b02] font-semibold text-xs rounded-xl flex items-center gap-1.5 transition cursor-pointer shadow-md"
             >
               <Plus className="w-4 h-4" />
               Add New Song Chart
@@ -233,7 +233,7 @@ export const SongList: React.FC<{ onOpenAccount?: (tab?: 'login' | 'profile') =>
             placeholder="Search by title, artist, or mapper..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 bg-zinc-900 border border-zinc-800 rounded-xl text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-cyan-500"
+            className="w-full pl-9 pr-3 py-2 bg-zinc-900 border border-[#967b02] rounded-xl text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-pink-400"
           />
         </div>
 
@@ -243,8 +243,8 @@ export const SongList: React.FC<{ onOpenAccount?: (tab?: 'login' | 'profile') =>
             onClick={() => setSelectedElement('all')}
             className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition shrink-0 cursor-pointer ${
               selectedElement === 'all'
-                ? 'bg-zinc-800 text-zinc-100 border-zinc-600 shadow-sm'
-                : 'bg-zinc-900 text-zinc-400 hover:text-zinc-200 border-zinc-800/80'
+                ? 'bg-zinc-800 text-zinc-100 border-[#967b02] shadow-sm'
+                : 'bg-zinc-900 text-zinc-400 hover:text-zinc-200 border-[#967b02]/60'
             }`}
           >
             All Elements
@@ -255,8 +255,8 @@ export const SongList: React.FC<{ onOpenAccount?: (tab?: 'login' | 'profile') =>
               onClick={() => setSelectedElement(el.name)}
               className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition shrink-0 flex items-center gap-1.5 cursor-pointer ${
                 selectedElement.toLowerCase() === el.name.toLowerCase()
-                  ? 'bg-zinc-800 text-zinc-100 border-zinc-500 shadow-sm'
-                  : 'bg-zinc-900 text-zinc-400 hover:text-zinc-200 border-zinc-800/80'
+                  ? 'bg-zinc-800 text-zinc-100 border-[#967b02] shadow-sm'
+                  : 'bg-zinc-900 text-zinc-400 hover:text-zinc-200 border-[#967b02]/60'
               }`}
             >
               <span
@@ -273,7 +273,7 @@ export const SongList: React.FC<{ onOpenAccount?: (tab?: 'login' | 'profile') =>
       {loading ? (
         <div className="p-12 text-center text-xs text-zinc-500">Loading songs...</div>
       ) : filteredSongs.length === 0 ? (
-        <div className="p-12 text-center text-xs text-zinc-500 bg-zinc-900/40 rounded-xl border border-zinc-800/80">
+        <div className="p-12 text-center text-xs text-zinc-500 bg-zinc-900/40 rounded-xl border border-[#967b02]/60">
           No songs found matching your search.
         </div>
       ) : (
@@ -304,7 +304,7 @@ export const SongList: React.FC<{ onOpenAccount?: (tab?: 'login' | 'profile') =>
             return (
               <div
                 key={song.id}
-                className="p-4 bg-zinc-900/90 rounded-2xl border border-zinc-800/80 hover:border-cyan-500/40 transition space-y-3 relative group"
+                className="p-4 bg-zinc-900/90 rounded-2xl border border-[#967b02]/60 hover:border-[#967b02] transition space-y-3 relative group"
               >
                 <div className="flex items-start gap-3">
                   {/* Framed Cover Art Preview */}
@@ -317,14 +317,12 @@ export const SongList: React.FC<{ onOpenAccount?: (tab?: 'login' | 'profile') =>
                     className="w-16 h-16 rounded-xl shadow-md shrink-0 cursor-pointer"
                     showDifficultyBadge
                     onClick={() => setSelectedSongDetail(song)}
-                    title="Click to view details and difficulty frames"
                   />
 
                   <div className="flex-1 min-w-0">
                     <h3 
                       onClick={() => setSelectedSongDetail(song)}
                       className="text-sm font-bold text-zinc-100 truncate cursor-pointer hover:text-cyan-400 transition-colors"
-                      title={song.title}
                     >
                       {song.title}
                     </h3>
@@ -338,7 +336,7 @@ export const SongList: React.FC<{ onOpenAccount?: (tab?: 'login' | 'profile') =>
                 </div>
 
                 {/* Difficulty Frame View Switcher Pills */}
-                <div className="flex items-center justify-between gap-1 pt-1 border-t border-zinc-800/60">
+                <div className="flex items-center justify-between gap-1 pt-1 border-t border-[#967b02]/60">
                   <div className="flex items-center gap-1">
                     <span className="text-[10px] text-zinc-500 font-semibold mr-0.5">Frame:</span>
                     {hasEasy && (
@@ -350,7 +348,6 @@ export const SongList: React.FC<{ onOpenAccount?: (tab?: 'login' | 'profile') =>
                             ? 'bg-emerald-500 text-black font-bold shadow-sm'
                             : 'bg-emerald-950/60 text-emerald-300 hover:bg-emerald-900/60'
                         }`}
-                        title="View Easy"
                       >
                         EZ {diff.easy}
                       </button>
@@ -364,7 +361,6 @@ export const SongList: React.FC<{ onOpenAccount?: (tab?: 'login' | 'profile') =>
                             ? 'bg-blue-500 text-white font-bold shadow-sm'
                             : 'bg-blue-950/60 text-blue-300 hover:bg-blue-900/60'
                         }`}
-                        title="View Normal"
                       >
                         NM {diff.normal}
                       </button>
@@ -378,13 +374,12 @@ export const SongList: React.FC<{ onOpenAccount?: (tab?: 'login' | 'profile') =>
                             ? 'bg-rose-500 text-white font-bold shadow-sm'
                             : 'bg-rose-950/60 text-rose-300 hover:bg-rose-900/60'
                         }`}
-                        title="View Hard"
                       >
                         HD {diff.hard}
                       </button>
                     )}
                     {!hasEasy && (
-                      <span className="text-[9px] px-1.5 py-0.5 rounded bg-zinc-800/80 text-zinc-500 font-mono" title="No Easy difficulty for this song (-)">
+                      <span className="text-[9px] px-1.5 py-0.5 rounded bg-zinc-800/80 text-zinc-500 font-mono">
                         No EZ (-)
                       </span>
                     )}
@@ -427,7 +422,6 @@ export const SongList: React.FC<{ onOpenAccount?: (tab?: 'login' | 'profile') =>
                           setShowModal(true);
                         }}
                         className="p-1.5 rounded hover:bg-zinc-800 text-zinc-400 hover:text-zinc-200 cursor-pointer"
-                        title="Edit song metadata"
                       >
                         <Edit2 className="w-3.5 h-3.5" />
                       </button>
@@ -435,7 +429,6 @@ export const SongList: React.FC<{ onOpenAccount?: (tab?: 'login' | 'profile') =>
                         <button
                           onClick={() => handleDelete(song.id)}
                           className="p-1.5 rounded hover:bg-rose-950/50 text-zinc-400 hover:text-rose-400 cursor-pointer"
-                          title="Delete song"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -452,7 +445,7 @@ export const SongList: React.FC<{ onOpenAccount?: (tab?: 'login' | 'profile') =>
               <button
                 type="button"
                 onClick={() => setVisibleCount((prev) => prev + 60)}
-                className="px-5 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-cyan-300 border border-zinc-800 hover:border-cyan-500/40 text-xs font-semibold transition cursor-pointer"
+                className="px-5 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-cyan-300 border border-[#967b02] hover:border-[#967b02] text-xs font-semibold transition cursor-pointer"
               >
                 Load More Songs ({Math.min(60, filteredSongs.length - visibleCount)} more · {filteredSongs.length - visibleCount} remaining)
               </button>
@@ -463,8 +456,8 @@ export const SongList: React.FC<{ onOpenAccount?: (tab?: 'login' | 'profile') =>
 
       {/* Add / Edit Song Modal with Single Cover Art + 3 Difficulty Frame Previews */}
       {showModal && editingSong && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-          <div className="bg-[#0E131E] border border-zinc-800 rounded-2xl w-full max-w-lg p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 bg-[#020105]/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+          <div className="bg-[#0B0612] border border-[#967b02] border-t-4 border-t-[#600296] w-full max-w-lg p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
             <h3 className="text-base font-bold text-zinc-100 flex items-center gap-2">
               <Music className="w-4 h-4 text-cyan-400" />
               <span>{editingSong.id ? 'Edit Song Chart & Cover Art' : 'Add New Song Chart'}</span>
@@ -478,7 +471,7 @@ export const SongList: React.FC<{ onOpenAccount?: (tab?: 'login' | 'profile') =>
                   required
                   value={editingSong.title || ''}
                   onChange={(e) => setEditingSong({ ...editingSong, title: e.target.value })}
-                  className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-xl text-zinc-100 focus:outline-none focus:border-cyan-500"
+                  className="w-full px-3 py-2 bg-zinc-950 border border-[#967b02] rounded-xl text-zinc-100 focus:outline-none focus:border-pink-400"
                   placeholder="e.g. Monday Night Monsters"
                 />
               </div>
@@ -491,7 +484,7 @@ export const SongList: React.FC<{ onOpenAccount?: (tab?: 'login' | 'profile') =>
                     required
                     value={editingSong.artist || ''}
                     onChange={(e) => setEditingSong({ ...editingSong, artist: e.target.value })}
-                    className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-xl text-zinc-100 focus:outline-none focus:border-cyan-500"
+                    className="w-full px-3 py-2 bg-zinc-950 border border-[#967b02] rounded-xl text-zinc-100 focus:outline-none focus:border-pink-400"
                     placeholder="e.g. FinnMK"
                   />
                 </div>
@@ -501,7 +494,7 @@ export const SongList: React.FC<{ onOpenAccount?: (tab?: 'login' | 'profile') =>
                     type="text"
                     value={editingSong.mapper || ''}
                     onChange={(e) => setEditingSong({ ...editingSong, mapper: e.target.value })}
-                    className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-xl text-zinc-100 focus:outline-none focus:border-cyan-500"
+                    className="w-full px-3 py-2 bg-zinc-950 border border-[#967b02] rounded-xl text-zinc-100 focus:outline-none focus:border-pink-400"
                     placeholder="Unknown"
                   />
                 </div>
@@ -513,7 +506,7 @@ export const SongList: React.FC<{ onOpenAccount?: (tab?: 'login' | 'profile') =>
                   <select
                     value={normalizeElementName(editingSong.element)}
                     onChange={(e) => setEditingSong({ ...editingSong, element: e.target.value })}
-                    className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-xl text-zinc-100 focus:outline-none focus:border-cyan-500"
+                    className="w-full px-3 py-2 bg-zinc-950 border border-[#967b02] rounded-xl text-zinc-100 focus:outline-none focus:border-pink-400"
                   >
                     <option value="">No Element</option>
                     {elements.map((el) => (
@@ -529,7 +522,7 @@ export const SongList: React.FC<{ onOpenAccount?: (tab?: 'login' | 'profile') =>
                     type="text"
                     value={editingSong.bpm || ''}
                     onChange={(e) => setEditingSong({ ...editingSong, bpm: e.target.value })}
-                    className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-xl text-zinc-100 focus:outline-none focus:border-cyan-500"
+                    className="w-full px-3 py-2 bg-zinc-950 border border-[#967b02] rounded-xl text-zinc-100 focus:outline-none focus:border-pink-400"
                     placeholder="e.g. 175"
                   />
                 </div>
@@ -539,7 +532,7 @@ export const SongList: React.FC<{ onOpenAccount?: (tab?: 'login' | 'profile') =>
                     type="text"
                     value={editingSong.duration || ''}
                     onChange={(e) => setEditingSong({ ...editingSong, duration: e.target.value })}
-                    className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-xl text-zinc-100 focus:outline-none focus:border-cyan-500"
+                    className="w-full px-3 py-2 bg-zinc-950 border border-[#967b02] rounded-xl text-zinc-100 focus:outline-none focus:border-pink-400"
                     placeholder="e.g. 2:14"
                   />
                 </div>
@@ -563,7 +556,7 @@ export const SongList: React.FC<{ onOpenAccount?: (tab?: 'login' | 'profile') =>
                           difficulty: { ...(editingSong.difficulty as any), easy: e.target.value },
                         })
                       }
-                      className="w-full px-2 py-1.5 bg-zinc-950 border border-zinc-800 rounded-lg text-center text-zinc-100 font-mono placeholder-zinc-600 focus:outline-none focus:border-emerald-500"
+                      className="w-full px-2 py-1.5 bg-zinc-950 border border-[#967b02] rounded-lg text-center text-zinc-100 font-mono placeholder-zinc-600 focus:outline-none focus:border-emerald-500"
                       placeholder="1 or -"
                     />
                   </div>
@@ -578,7 +571,7 @@ export const SongList: React.FC<{ onOpenAccount?: (tab?: 'login' | 'profile') =>
                           difficulty: { ...(editingSong.difficulty as any), normal: e.target.value },
                         })
                       }
-                      className="w-full px-2 py-1.5 bg-zinc-950 border border-zinc-800 rounded-lg text-center text-zinc-100 font-mono placeholder-zinc-600 focus:outline-none focus:border-blue-500"
+                      className="w-full px-2 py-1.5 bg-zinc-950 border border-[#967b02] rounded-lg text-center text-zinc-100 font-mono placeholder-zinc-600 focus:outline-none focus:border-blue-500"
                       placeholder="8 or -"
                     />
                   </div>
@@ -593,7 +586,7 @@ export const SongList: React.FC<{ onOpenAccount?: (tab?: 'login' | 'profile') =>
                           difficulty: { ...(editingSong.difficulty as any), hard: e.target.value },
                         })
                       }
-                      className="w-full px-2 py-1.5 bg-zinc-950 border border-zinc-800 rounded-lg text-center text-zinc-100 font-mono placeholder-zinc-600 focus:outline-none focus:border-rose-500"
+                      className="w-full px-2 py-1.5 bg-zinc-950 border border-[#967b02] rounded-lg text-center text-zinc-100 font-mono placeholder-zinc-600 focus:outline-none focus:border-rose-500"
                       placeholder="16 or -"
                     />
                   </div>
@@ -604,7 +597,7 @@ export const SongList: React.FC<{ onOpenAccount?: (tab?: 'login' | 'profile') =>
               </div>
 
               {/* SINGLE COVER ART INPUT (PER SONG 1 COVER ART) */}
-              <div className="p-3.5 bg-zinc-950/80 rounded-xl border border-zinc-800 space-y-3">
+              <div className="p-3.5 bg-zinc-950/80 rounded-xl border border-[#967b02] space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-zinc-200 flex items-center gap-1.5">
                     <ImageIcon className="w-3.5 h-3.5 text-cyan-400" />
@@ -629,7 +622,7 @@ export const SongList: React.FC<{ onOpenAccount?: (tab?: 'login' | 'profile') =>
                       coverArtEasy: e.target.value,
                       coverArtHard: e.target.value,
                     })}
-                    className="w-full px-3 py-2 bg-zinc-900 border border-zinc-800 rounded-lg text-zinc-100 placeholder-zinc-600 text-xs focus:outline-none focus:border-cyan-500"
+                    className="w-full px-3 py-2 bg-zinc-900 border border-[#967b02] rounded-lg text-zinc-100 placeholder-zinc-600 text-xs focus:outline-none focus:border-pink-400"
                     placeholder="https://... direct image link for song cover"
                   />
                   <p className="text-[11px] text-zinc-500">
@@ -646,7 +639,7 @@ export const SongList: React.FC<{ onOpenAccount?: (tab?: 'login' | 'profile') =>
                   const editGridCols = editCount === 1 ? 'grid-cols-1 max-w-xs mx-auto' : editCount === 2 ? 'grid-cols-2' : 'grid-cols-3';
 
                   return (
-                    <div className="pt-2 border-t border-zinc-800/80 space-y-2">
+                    <div className="pt-2 border-t border-[#967b02]/60 space-y-2">
                       <div className="flex items-center justify-between">
                         <span className="text-[10px] uppercase font-bold text-zinc-400 tracking-wider flex items-center gap-1">
                           <Sparkles className="w-3 h-3 text-cyan-400" />
@@ -663,7 +656,7 @@ export const SongList: React.FC<{ onOpenAccount?: (tab?: 'login' | 'profile') =>
                           <div 
                             onClick={() => setModalPreviewDiff('easy')}
                             className={`p-2 rounded-xl border flex flex-col items-center gap-1.5 cursor-pointer transition ${
-                              modalPreviewDiff === 'easy' ? 'bg-emerald-950/40 border-emerald-500' : 'bg-zinc-900/50 border-zinc-800/80 hover:border-zinc-700'
+                              modalPreviewDiff === 'easy' ? 'bg-emerald-950/40 border-emerald-500' : 'bg-zinc-900/50 border-[#967b02]/60 hover:border-[#967b02]'
                             }`}
                           >
                             <FramedSongCover
@@ -683,7 +676,7 @@ export const SongList: React.FC<{ onOpenAccount?: (tab?: 'login' | 'profile') =>
                           <div 
                             onClick={() => setModalPreviewDiff('normal')}
                             className={`p-2 rounded-xl border flex flex-col items-center gap-1.5 cursor-pointer transition ${
-                              modalPreviewDiff === 'normal' ? 'bg-blue-950/40 border-blue-500' : 'bg-zinc-900/50 border-zinc-800/80 hover:border-zinc-700'
+                              modalPreviewDiff === 'normal' ? 'bg-blue-950/40 border-blue-500' : 'bg-zinc-900/50 border-[#967b02]/60 hover:border-[#967b02]'
                             }`}
                           >
                             <FramedSongCover
@@ -702,7 +695,7 @@ export const SongList: React.FC<{ onOpenAccount?: (tab?: 'login' | 'profile') =>
                           <div 
                             onClick={() => setModalPreviewDiff('hard')}
                             className={`p-2 rounded-xl border flex flex-col items-center gap-1.5 cursor-pointer transition ${
-                              modalPreviewDiff === 'hard' ? 'bg-rose-950/40 border-rose-500' : 'bg-zinc-900/50 border-zinc-800/80 hover:border-zinc-700'
+                              modalPreviewDiff === 'hard' ? 'bg-rose-950/40 border-rose-500' : 'bg-zinc-900/50 border-[#967b02]/60 hover:border-[#967b02]'
                             }`}
                           >
                             <FramedSongCover
@@ -728,17 +721,17 @@ export const SongList: React.FC<{ onOpenAccount?: (tab?: 'login' | 'profile') =>
               </div>
 
               {/* Form Buttons */}
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-zinc-800">
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#967b02]">
                 <button
                   type="button"
                   onClick={() => setShowModal(false)}
-                  className="px-3 py-1.5 rounded-lg border border-zinc-800 text-zinc-400 hover:text-zinc-200 cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg border border-[#967b02] text-zinc-400 hover:text-zinc-200 cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-1.5 bg-cyan-500 hover:bg-cyan-400 text-black font-semibold rounded-lg shadow cursor-pointer"
+                  className="px-4 py-1.5 bg-[#600296] hover:bg-[#7A05BD] text-white border border-[#967b02] font-semibold rounded-lg shadow cursor-pointer"
                 >
                   Save Song Chart
                 </button>
@@ -762,9 +755,9 @@ export const SongList: React.FC<{ onOpenAccount?: (tab?: 'login' | 'profile') =>
 
       {/* Google Sheets Sync Modal */}
       {showSheetModal && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-          <div className="bg-[#0E131E] border border-zinc-800 rounded-2xl w-full max-w-xl p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
+        <div className="fixed inset-0 z-50 bg-[#020105]/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+          <div className="bg-[#0B0612] border border-[#967b02] border-t-4 border-t-[#600296] w-full max-w-xl p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-[#967b02] pb-3">
               <div className="flex items-center gap-2">
                 <FileSpreadsheet className="w-5 h-5 text-emerald-400" />
                 <div>
@@ -794,7 +787,7 @@ export const SongList: React.FC<{ onOpenAccount?: (tab?: 'login' | 'profile') =>
                 value={sheetUrl}
                 onChange={(e) => setSheetUrl(e.target.value)}
                 placeholder="https://docs.google.com/spreadsheets/d/..."
-                className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-xl text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-emerald-500 font-mono text-[11px]"
+                className="w-full px-3 py-2 bg-zinc-950 border border-[#967b02] rounded-xl text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-emerald-500 font-mono text-[11px]"
               />
               <p className="text-[11px] text-zinc-500">
                 Requires the Google Sheet to be shared as &quot;Anyone with the link can view&quot;. Cover art URLs and Elements in the Sheet are automatically synced to the website, News posts, and Firestore.
@@ -804,7 +797,7 @@ export const SongList: React.FC<{ onOpenAccount?: (tab?: 'login' | 'profile') =>
                   type="checkbox"
                   checked={strictSheetCoverArt}
                   onChange={(e) => setStrictSheetCoverArt(e.target.checked)}
-                  className="rounded border-zinc-700 bg-zinc-900 text-emerald-500 focus:ring-emerald-500"
+                  className="rounded border-[#967b02] bg-zinc-900 text-emerald-500 focus:ring-emerald-500"
                 />
                 <span>Use Google Sheet Cover Art &amp; Element strictly (empty cell clears old Firestore value)</span>
               </label>
@@ -832,7 +825,7 @@ export const SongList: React.FC<{ onOpenAccount?: (tab?: 'login' | 'profile') =>
                     {syncProgress.done} / {syncProgress.total}
                   </span>
                 </div>
-                <div className="w-full h-2 rounded-full bg-zinc-900 overflow-hidden border border-zinc-800">
+                <div className="w-full h-2 rounded-full bg-zinc-900 overflow-hidden border border-[#967b02]">
                   <div
                     className="h-full bg-emerald-500 transition-all"
                     style={{ width: `${Math.round((syncProgress.done / Math.max(1, syncProgress.total)) * 100)}%` }}
@@ -842,14 +835,14 @@ export const SongList: React.FC<{ onOpenAccount?: (tab?: 'login' | 'profile') =>
             )}
 
             {sheetPreview && (
-              <div className="p-3 rounded-xl bg-zinc-950/90 border border-zinc-800 space-y-2">
+              <div className="p-3 rounded-xl bg-zinc-950/90 border border-[#967b02] space-y-2">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-semibold text-zinc-200">
                     Sheet Preview ({sheetPreview.length} songs, {sheetPreview.filter((s) => Boolean(s.coverArt)).length} cover art links)
                   </span>
                   <span className="text-[11px] text-zinc-500">Sample rows</span>
                 </div>
-                <div className="divide-y divide-zinc-800/80 text-[11px]">
+                <div className="divide-y divide-[#967b02]/50 text-[11px]">
                   {[
                     ...sheetPreview.filter((s) => Boolean(s.coverArt)).slice(0, 3),
                     ...sheetPreview.filter((s) => !s.coverArt).slice(0, 3),
@@ -862,10 +855,10 @@ export const SongList: React.FC<{ onOpenAccount?: (tab?: 'login' | 'profile') =>
                             <img
                               src={item.coverArt}
                               alt={item.title}
-                              className="w-7 h-7 rounded object-cover border border-zinc-700 shrink-0"
+                              className="w-7 h-7 rounded object-cover border border-[#967b02] shrink-0"
                             />
                           ) : (
-                            <div className="w-7 h-7 rounded bg-zinc-900 border border-zinc-800 flex items-center justify-center text-[9px] text-zinc-600 shrink-0">
+                            <div className="w-7 h-7 rounded bg-zinc-900 border border-[#967b02] flex items-center justify-center text-[9px] text-zinc-600 shrink-0">
                               —
                             </div>
                           )}
@@ -883,12 +876,12 @@ export const SongList: React.FC<{ onOpenAccount?: (tab?: 'login' | 'profile') =>
               </div>
             )}
 
-            <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-zinc-800">
+            <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-[#967b02]">
               <button
                 type="button"
                 disabled={isFetchingSheet || isSyncingSheet}
                 onClick={handlePreviewSheet}
-                className="px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-700 text-xs font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                className="px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-[#967b02] text-xs font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${isFetchingSheet ? 'animate-spin' : ''}`} />
                 <span>{isFetchingSheet ? 'Reading Sheet...' : 'Preview Sheet'}</span>

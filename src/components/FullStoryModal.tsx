@@ -88,7 +88,6 @@ export const FullStoryModal: React.FC<FullStoryModalProps> = ({
           <div className="flex items-center gap-1.5">
             <button
               onClick={toggleTextToSpeech}
-              title={isPlayingAudio ? 'Stop audio' : 'Listen to story'}
               className={`p-2 rounded-lg transition-colors flex items-center gap-1.5 text-xs font-medium cursor-pointer ${
                 isPlayingAudio 
                   ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30' 
@@ -110,7 +109,6 @@ export const FullStoryModal: React.FC<FullStoryModalProps> = ({
 
             <button
               onClick={handleShare}
-              title="Copy story link"
               className="p-2 rounded-lg hover:bg-zinc-800 text-zinc-400 hover:text-zinc-100 transition-colors cursor-pointer"
             >
               {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Share2 className="w-4 h-4" />}
@@ -118,7 +116,6 @@ export const FullStoryModal: React.FC<FullStoryModalProps> = ({
 
             <button
               onClick={() => setBookmarked(!bookmarked)}
-              title="Bookmark story"
               className="p-2 rounded-lg hover:bg-zinc-800 text-zinc-400 hover:text-zinc-100 transition-colors cursor-pointer"
             >
               <Bookmark className={`w-4 h-4 ${bookmarked ? 'fill-cyan-400 text-cyan-400' : ''}`} />
@@ -129,7 +126,6 @@ export const FullStoryModal: React.FC<FullStoryModalProps> = ({
                 onClose();
                 onEdit(article);
               }}
-              title="Edit in newsroom"
               className="p-2 rounded-lg hover:bg-zinc-800 text-zinc-400 hover:text-zinc-100 transition-colors flex items-center gap-1 text-xs font-medium cursor-pointer"
             >
               <Edit3 className="w-4 h-4" />

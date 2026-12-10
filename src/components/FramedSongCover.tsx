@@ -24,7 +24,7 @@ export const FramedSongCover: React.FC<FramedSongCoverProps> = ({
   coverArt,
   difficulty = 'normal',
   frames: providedFrames,
-  className = 'w-16 h-16 rounded-xl',
+  className = 'w-16 h-16',
   imageClassName = 'w-full h-full object-cover',
   alt = 'Song Cover',
   fallbackIconSize = 20,
@@ -108,8 +108,7 @@ export const FramedSongCover: React.FC<FramedSongCoverProps> = ({
   return (
     <div
       onClick={onClick}
-      title={title}
-      className={`relative aspect-square overflow-hidden bg-zinc-950 border border-zinc-800/90 flex items-center justify-center select-none ${className} ${
+      className={`relative aspect-square overflow-hidden bg-[#06030A] border border-[#967b02] flex items-center justify-center select-none ${className} ${
         onClick ? 'cursor-pointer' : ''
       }`}
     >

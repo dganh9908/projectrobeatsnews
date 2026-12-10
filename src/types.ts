@@ -197,6 +197,25 @@ export interface StreakLeaderboardEntry {
   updatedAt: string;
 }
 
+export type DiscussionTopic = 'general' | 'missions' | 'songs' | 'feedback';
+
+export interface DiscussionMessage {
+  id: string;
+  topic: DiscussionTopic;
+  authorUid: string;
+  authorName: string;
+  authorUsername?: string;
+  authorAvatar?: string;
+  authorRole: 'admin' | 'staff' | 'player';
+  content: string;
+  replyToId?: string;
+  replyToAuthor?: string;
+  replyToPreview?: string;
+  reactions?: Record<string, number>;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface WebhookTemplateConfig {
   titleTemplate?: string;
   bodyTemplate?: string;

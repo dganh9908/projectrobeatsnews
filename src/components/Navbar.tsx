@@ -114,7 +114,6 @@ export const Navbar: React.FC<{
               </div>
               <button
                 onClick={logout}
-                title="Log out"
                 className="p-1.5 text-zinc-400 hover:text-zinc-200 rounded-lg hover:bg-zinc-800 transition"
               >
                 <LogOut className="w-4 h-4" />

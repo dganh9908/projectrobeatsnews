@@ -386,10 +386,10 @@ export const AdminPanel: React.FC<{
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 animate-fadeIn">
-      <div className="bg-[#0E131F] border border-zinc-800 rounded-2xl w-full max-w-5xl h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+    <div className="fixed inset-0 z-50 bg-[#020105]/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 animate-fadeIn">
+      <div className="bg-[#0B0612] border border-[#967b02] border-t-4 border-t-[#600296] w-full max-w-5xl h-[90vh] flex flex-col shadow-2xl overflow-hidden">
         {/* Panel Header */}
-        <div className="p-4 px-6 border-b border-zinc-800 flex items-center justify-between bg-zinc-950/60">
+        <div className="p-4 px-6 border-b border-[#967b02] flex items-center justify-between bg-zinc-950/60">
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-lg bg-orange-500/10 border border-orange-500/30 text-orange-400">
               <Shield className="w-5 h-5" />
@@ -409,12 +409,12 @@ export const AdminPanel: React.FC<{
         </div>
 
         {/* Navigation Tabs */}
-        <div className="flex border-b border-zinc-800/80 bg-zinc-900/40 px-6 overflow-x-auto gap-2 py-2">
+        <div className="flex border-b border-[#967b02]/60 bg-zinc-900/40 px-6 overflow-x-auto gap-2 py-2">
           <button
             onClick={() => setActiveTab('users')}
             className={`px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition shrink-0 ${
               activeTab === 'users'
-                ? 'bg-cyan-500 text-black shadow-md'
+                ? 'bg-[#600296] text-white border border-[#967b02] shadow-md'
                 : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/50'
             }`}
           >
@@ -426,7 +426,7 @@ export const AdminPanel: React.FC<{
             onClick={() => setActiveTab('webhooks')}
             className={`px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition shrink-0 ${
               activeTab === 'webhooks'
-                ? 'bg-indigo-500 text-white shadow-md'
+                ? 'bg-[#600296] text-white border border-[#967b02] shadow-md'
                 : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/50'
             }`}
           >
@@ -485,7 +485,7 @@ export const AdminPanel: React.FC<{
           {/* TAB 2: DISCORD WEBHOOKS & PUBLISHING TEMPLATES (Admin Only) */}
           {activeTab === 'webhooks' && (
             <form onSubmit={handleSaveWebhooks} className="space-y-6 max-w-4xl">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-zinc-900/40 p-4 rounded-xl border border-zinc-800/80">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-zinc-900/40 p-4 rounded-xl border border-[#967b02]/60">
                 <div>
                   <h3 className="text-sm font-bold text-zinc-100">Discord Webhooks &amp; Publishing Templates</h3>
                   <p className="text-xs text-zinc-400 mt-0.5">
@@ -495,7 +495,7 @@ export const AdminPanel: React.FC<{
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs rounded-xl shadow-md transition disabled:opacity-50 flex items-center gap-2 shrink-0 cursor-pointer self-start sm:self-auto"
+                  className="px-4 py-2 bg-[#600296] hover:bg-[#7A05BD] text-white border border-[#967b02] font-semibold text-xs rounded-xl shadow-md transition disabled:opacity-50 flex items-center gap-2 shrink-0 cursor-pointer self-start sm:self-auto"
                 >
                   <Save className="w-4 h-4" />
                   <span>{saving ? 'Saving...' : 'Save Webhooks & Templates'}</span>
@@ -574,7 +574,7 @@ export const AdminPanel: React.FC<{
                 );
 
                 return (
-                  <div key={cat} className="p-4 rounded-xl bg-zinc-900/60 border border-zinc-800 space-y-3">
+                  <div key={cat} className="p-4 rounded-xl bg-zinc-900/60 border border-[#967b02] space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <label className="text-xs font-semibold text-zinc-200 flex items-center gap-2">
                         <span className="w-2.5 h-2.5 rounded-full bg-indigo-500" />
@@ -582,8 +582,8 @@ export const AdminPanel: React.FC<{
                         <span
                           className={`text-[10px] font-mono px-2 py-0.5 rounded border ${
                             hasCustomTemplate
-                              ? 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30'
-                              : 'bg-zinc-800 text-zinc-400 border-zinc-700'
+                              ? 'bg-indigo-500/15 text-indigo-300 border-[#967b02]'
+                              : 'bg-zinc-800 text-zinc-400 border-[#967b02]'
                           }`}
                         >
                           {hasCustomTemplate ? 'Custom Template' : 'Default Template'}
@@ -595,7 +595,7 @@ export const AdminPanel: React.FC<{
                         onClick={() =>
                           setExpandedWebhookTemplates((prev) => ({ ...prev, [cat]: !prev[cat] }))
                         }
-                        className="px-2.5 py-1 rounded-lg bg-zinc-800/90 hover:bg-indigo-500/20 text-zinc-200 hover:text-indigo-200 border border-zinc-700 hover:border-indigo-500/40 text-[11px] font-semibold flex items-center gap-1.5 transition cursor-pointer"
+                        className="px-2.5 py-1 rounded-lg bg-zinc-800/90 hover:bg-indigo-500/20 text-zinc-200 hover:text-indigo-200 border border-[#967b02] hover:border-[#967b02] text-[11px] font-semibold flex items-center gap-1.5 transition cursor-pointer"
                       >
                         <FileText className="w-3.5 h-3.5 text-indigo-400" />
                         <span>{isExpanded ? 'Hide Template' : 'View / Edit Template'}</span>
@@ -617,12 +617,12 @@ export const AdminPanel: React.FC<{
                               : val,
                         }));
                       }}
-                      className="w-full px-3 py-2 bg-black/60 border border-zinc-700/80 rounded-lg text-xs text-zinc-100 font-mono focus:outline-none focus:border-indigo-500"
+                      className="w-full px-3 py-2 bg-black/60 border border-[#967b02]/70 rounded-lg text-xs text-zinc-100 font-mono focus:outline-none focus:border-pink-400"
                     />
 
                     {/* Admin-Only Publishing Template Editor */}
                     {isExpanded && (
-                      <div className="pt-3 mt-2 border-t border-zinc-800/90 space-y-3">
+                      <div className="pt-3 mt-2 border-t border-[#967b02] space-y-3">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="text-[11px] font-bold text-indigo-300 uppercase tracking-wider flex items-center gap-1.5">
                             <FileText className="w-3.5 h-3.5" />
@@ -634,7 +634,7 @@ export const AdminPanel: React.FC<{
                               onClick={() =>
                                 setPreviewWebhookCategory((prev) => ({ ...prev, [cat]: !prev[cat] }))
                               }
-                              className="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-cyan-300 border border-zinc-700 text-[11px] font-semibold flex items-center gap-1 cursor-pointer transition"
+                              className="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-cyan-300 border border-[#967b02] text-[11px] font-semibold flex items-center gap-1 cursor-pointer transition"
                             >
                               <Eye className="w-3 h-3" />
                               <span>{isPreviewOpen ? 'Hide Preview' : 'Preview'}</span>
@@ -642,8 +642,7 @@ export const AdminPanel: React.FC<{
                             <button
                               type="button"
                               onClick={handleLoadDefaultTemplate}
-                              className="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-700 text-[11px] font-semibold cursor-pointer transition"
-                              title="Fill fields with the default template so you can customize it"
+                              className="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-[#967b02] text-[11px] font-semibold cursor-pointer transition"
                             >
                               Load Default
                             </button>
@@ -651,8 +650,7 @@ export const AdminPanel: React.FC<{
                               <button
                                 type="button"
                                 onClick={handleResetTemplate}
-                                className="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-rose-950/60 text-zinc-400 hover:text-rose-300 border border-zinc-700 hover:border-rose-500/40 text-[11px] font-semibold flex items-center gap-1 cursor-pointer transition"
-                                title="Clear custom template and revert to built-in default"
+                                className="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-rose-950/60 text-zinc-400 hover:text-rose-300 border border-[#967b02] hover:border-rose-500/40 text-[11px] font-semibold flex items-center gap-1 cursor-pointer transition"
                               >
                                 <RotateCcw className="w-3 h-3" />
                                 <span>Reset</span>
@@ -675,8 +673,7 @@ export const AdminPanel: React.FC<{
                                   : variable;
                                 updateTemplateField('bodyTemplate', nextBody);
                               }}
-                              title={`Click to append ${variable} to Body Template`}
-                              className="px-1.5 py-0.5 rounded bg-black/70 hover:bg-indigo-500/20 text-indigo-300 border border-zinc-700/80 hover:border-indigo-500/40 font-mono cursor-pointer transition"
+                              className="px-1.5 py-0.5 rounded bg-black/70 hover:bg-indigo-500/20 text-indigo-300 border border-[#967b02]/70 hover:border-[#967b02] font-mono cursor-pointer transition"
                             >
                               {variable}
                             </button>
@@ -693,7 +690,7 @@ export const AdminPanel: React.FC<{
                               value={curTemplate.titleTemplate || ''}
                               onChange={(e) => updateTemplateField('titleTemplate', e.target.value)}
                               placeholder={defaults.titleTemplate}
-                              className="w-full px-3 py-2 bg-black/60 border border-zinc-700/80 rounded-lg text-xs text-zinc-100 font-mono focus:outline-none focus:border-indigo-500"
+                              className="w-full px-3 py-2 bg-black/60 border border-[#967b02]/70 rounded-lg text-xs text-zinc-100 font-mono focus:outline-none focus:border-pink-400"
                             />
                           </div>
 
@@ -706,7 +703,7 @@ export const AdminPanel: React.FC<{
                               value={curTemplate.footerTemplate || ''}
                               onChange={(e) => updateTemplateField('footerTemplate', e.target.value)}
                               placeholder={defaults.footerTemplate}
-                              className="w-full px-3 py-2 bg-black/60 border border-zinc-700/80 rounded-lg text-xs text-zinc-100 font-mono focus:outline-none focus:border-indigo-500"
+                              className="w-full px-3 py-2 bg-black/60 border border-[#967b02]/70 rounded-lg text-xs text-zinc-100 font-mono focus:outline-none focus:border-pink-400"
                             />
                           </div>
                         </div>
@@ -720,12 +717,12 @@ export const AdminPanel: React.FC<{
                             value={curTemplate.bodyTemplate || ''}
                             onChange={(e) => updateTemplateField('bodyTemplate', e.target.value)}
                             placeholder={defaults.bodyTemplate}
-                            className="w-full px-3 py-2 bg-black/60 border border-zinc-700/80 rounded-lg text-xs text-zinc-100 font-mono leading-relaxed focus:outline-none focus:border-indigo-500"
+                            className="w-full px-3 py-2 bg-black/60 border border-[#967b02]/70 rounded-lg text-xs text-zinc-100 font-mono leading-relaxed focus:outline-none focus:border-pink-400"
                           />
                         </div>
 
                         {isPreviewOpen && (
-                          <div className="p-3.5 rounded-xl bg-[#1E1F22] border-l-4 border-indigo-500 space-y-2">
+                          <div className="p-3.5 rounded-xl bg-[#1E1F22] border-l-4 border-[#967b02] space-y-2">
                             <div className="text-[10px] font-mono uppercase tracking-wider text-zinc-400">
                               Discord Embed Preview ({cat})
                             </div>
@@ -735,7 +732,7 @@ export const AdminPanel: React.FC<{
                             <pre className="text-[11px] text-zinc-200 whitespace-pre-wrap break-words font-sans leading-relaxed">
                               {previewData.body}
                             </pre>
-                            <div className="text-[10px] text-zinc-400 pt-1 border-t border-zinc-700/60">
+                            <div className="text-[10px] text-zinc-400 pt-1 border-t border-[#967b02]/70">
                               {previewData.footer}
                             </div>
                           </div>
@@ -749,7 +746,7 @@ export const AdminPanel: React.FC<{
               <button
                 type="submit"
                 disabled={saving}
-                className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs rounded-xl shadow-md transition disabled:opacity-50 flex items-center gap-2 cursor-pointer"
+                className="px-5 py-2.5 bg-[#600296] hover:bg-[#7A05BD] text-white border border-[#967b02] font-semibold text-xs rounded-xl shadow-md transition disabled:opacity-50 flex items-center gap-2 cursor-pointer"
               >
                 <Save className="w-4 h-4" />
                 <span>{saving ? 'Saving...' : 'Save Discord Webhooks & Templates'}</span>
@@ -774,8 +771,7 @@ export const AdminPanel: React.FC<{
                   <button
                     type="button"
                     onClick={handleResetRanks}
-                    className="px-3 py-1.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-medium rounded-lg border border-zinc-700 transition flex items-center gap-1.5 cursor-pointer"
-                    title="Reset to official 5 RoBeats rank tiers"
+                    className="px-3 py-1.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-medium rounded-lg border border-[#967b02] transition flex items-center gap-1.5 cursor-pointer"
                   >
                     <RotateCcw className="w-3.5 h-3.5 text-amber-400" />
                     Reset Official 5 Tiers
@@ -793,7 +789,7 @@ export const AdminPanel: React.FC<{
 
               <div className="space-y-3">
                 {ranks.map((r, idx) => (
-                  <div key={r.id || idx} className="p-4 rounded-xl bg-zinc-900/60 border border-zinc-800 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                  <div key={r.id || idx} className="p-4 rounded-xl bg-zinc-900/60 border border-[#967b02] flex flex-col sm:flex-row items-start sm:items-center gap-4">
                     <div
                       className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0 border shadow-inner"
                       style={{ borderColor: r.color, backgroundColor: `${r.color}18` }}
@@ -817,7 +813,7 @@ export const AdminPanel: React.FC<{
                             copy[idx].name = e.target.value as any;
                             setRanks(copy);
                           }}
-                          className="w-full px-2.5 py-1.5 bg-black/60 border border-zinc-700 rounded-lg text-zinc-100 font-semibold focus:outline-none focus:border-amber-400"
+                          className="w-full px-2.5 py-1.5 bg-black/60 border border-[#967b02] rounded-lg text-zinc-100 font-semibold focus:outline-none focus:border-amber-400"
                         />
                       </div>
                       <div>
@@ -831,7 +827,7 @@ export const AdminPanel: React.FC<{
                               copy[idx].color = e.target.value;
                               setRanks(copy);
                             }}
-                            className="w-7 h-7 rounded border border-zinc-700 bg-transparent cursor-pointer shrink-0"
+                            className="w-7 h-7 rounded border border-[#967b02] bg-transparent cursor-pointer shrink-0"
                           />
                           <input
                             type="text"
@@ -841,7 +837,7 @@ export const AdminPanel: React.FC<{
                               copy[idx].color = e.target.value;
                               setRanks(copy);
                             }}
-                            className="w-full px-2 py-1.5 bg-black/60 border border-zinc-700 rounded-lg text-zinc-100 font-mono text-xs focus:outline-none focus:border-amber-400"
+                            className="w-full px-2 py-1.5 bg-black/60 border border-[#967b02] rounded-lg text-zinc-100 font-mono text-xs focus:outline-none focus:border-amber-400"
                           />
                         </div>
                       </div>
@@ -856,7 +852,7 @@ export const AdminPanel: React.FC<{
                             copy[idx].iconUrl = e.target.value;
                             setRanks(copy);
                           }}
-                          className="w-full px-2.5 py-1.5 bg-black/60 border border-zinc-700 rounded-lg text-zinc-100 font-mono text-xs truncate focus:outline-none focus:border-amber-400"
+                          className="w-full px-2.5 py-1.5 bg-black/60 border border-[#967b02] rounded-lg text-zinc-100 font-mono text-xs truncate focus:outline-none focus:border-amber-400"
                         />
                       </div>
                       <div className="sm:col-span-3">
@@ -870,7 +866,7 @@ export const AdminPanel: React.FC<{
                             copy[idx].description = e.target.value;
                             setRanks(copy);
                           }}
-                          className="w-full px-2.5 py-1.5 bg-black/40 border border-zinc-800 rounded-lg text-zinc-300 text-xs focus:outline-none focus:border-amber-400"
+                          className="w-full px-2.5 py-1.5 bg-black/40 border border-[#967b02] rounded-lg text-zinc-300 text-xs focus:outline-none focus:border-amber-400"
                         />
                       </div>
                     </div>
@@ -881,7 +877,6 @@ export const AdminPanel: React.FC<{
                         onClick={() => handleDeleteRank(idx)}
                         disabled={ranks.length <= 1}
                         className="p-2 text-zinc-500 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
-                        title="Delete rank tier"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -919,7 +914,7 @@ export const AdminPanel: React.FC<{
 
               <div className="space-y-3">
                 {elements.map((el, idx) => (
-                  <div key={el.name || idx} className="p-4 rounded-xl bg-zinc-900/60 border border-zinc-800 flex items-center gap-4">
+                  <div key={el.name || idx} className="p-4 rounded-xl bg-zinc-900/60 border border-[#967b02] flex items-center gap-4">
                     <span
                       className="w-6 h-6 rounded-full shrink-0 border border-white/20"
                       style={{ backgroundColor: el.hexColor || el.color || '#94A3B8' }}
@@ -935,7 +930,7 @@ export const AdminPanel: React.FC<{
                             copy[idx].name = e.target.value;
                             setElements(copy);
                           }}
-                          className="w-full px-2 py-1.5 bg-black/60 border border-zinc-700 rounded text-zinc-100"
+                          className="w-full px-2 py-1.5 bg-black/60 border border-[#967b02] rounded text-zinc-100"
                         />
                       </div>
                       <div>
@@ -948,7 +943,7 @@ export const AdminPanel: React.FC<{
                             copy[idx].hexColor = e.target.value;
                             setElements(copy);
                           }}
-                          className="w-full px-2 py-1.5 bg-black/60 border border-zinc-700 rounded text-zinc-100 font-mono"
+                          className="w-full px-2 py-1.5 bg-black/60 border border-[#967b02] rounded text-zinc-100 font-mono"
                         />
                       </div>
                       <div>
@@ -962,7 +957,7 @@ export const AdminPanel: React.FC<{
                             copy[idx].imageUrl = e.target.value;
                             setElements(copy);
                           }}
-                          className="w-full px-2 py-1.5 bg-black/60 border border-zinc-700 rounded text-zinc-100 font-mono truncate"
+                          className="w-full px-2 py-1.5 bg-black/60 border border-[#967b02] rounded text-zinc-100 font-mono truncate"
                         />
                       </div>
                     </div>
@@ -985,7 +980,7 @@ export const AdminPanel: React.FC<{
           {/* TAB: DIFFICULTY COVER ART FRAMES */}
           {activeTab === 'frames' && (
             <div className="space-y-6 max-w-4xl">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-zinc-900/40 p-4 rounded-xl border border-zinc-800/80">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-zinc-900/40 p-4 rounded-xl border border-[#967b02]/60">
                 <div>
                   <h3 className="text-sm font-bold text-zinc-100 flex items-center gap-2">
                     <Square className="w-4 h-4 text-emerald-400" />
@@ -1000,8 +995,7 @@ export const AdminPanel: React.FC<{
                   <button
                     type="button"
                     onClick={handleResetFrames}
-                    className="px-3 py-1.5 rounded-xl border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-zinc-300 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition"
-                    title="Reset to standard frames"
+                    className="px-3 py-1.5 rounded-xl border border-[#967b02] bg-zinc-900 hover:bg-zinc-800 text-zinc-300 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span>Reset Defaults</span>
@@ -1010,7 +1004,7 @@ export const AdminPanel: React.FC<{
                     type="button"
                     onClick={handleSaveFrames}
                     disabled={saving}
-                    className="px-4 py-1.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black text-xs font-bold flex items-center gap-1.5 shadow-md disabled:opacity-50 cursor-pointer transition"
+                    className="px-4 py-1.5 rounded-xl bg-[#600296] hover:bg-[#7A05BD] text-white border border-[#967b02] text-xs font-bold flex items-center gap-1.5 shadow-md disabled:opacity-50 cursor-pointer transition"
                   >
                     <Save className="w-3.5 h-3.5" />
                     <span>{saving ? 'Saving...' : 'Save Frames'}</span>
@@ -1034,7 +1028,7 @@ export const AdminPanel: React.FC<{
                     </div>
 
                     {/* Sample Preview */}
-                    <div className="flex flex-col items-center justify-center p-3 bg-zinc-900/60 rounded-xl border border-zinc-800/80">
+                    <div className="flex flex-col items-center justify-center p-3 bg-zinc-900/60 rounded-xl border border-[#967b02]/60">
                       <FramedSongCover
                         coverArt="https://static.wikia.nocookie.net/robeats/images/f/f6/Mondaynightnormal.png/revision/latest/scale-to-width-down/100?cb=20200703131704"
                         difficulty="easy"
@@ -1054,12 +1048,12 @@ export const AdminPanel: React.FC<{
                         value={frames.easy}
                         onChange={(e) => setFrames({ ...frames, easy: e.target.value })}
                         placeholder="https://... direct image link for Easy frame"
-                        className="w-full px-3 py-2 bg-zinc-900 border border-zinc-800 rounded-xl text-white text-xs placeholder-zinc-600 focus:outline-none focus:border-emerald-500"
+                        className="w-full px-3 py-2 bg-zinc-900 border border-[#967b02] rounded-xl text-white text-xs placeholder-zinc-600 focus:outline-none focus:border-emerald-500"
                       />
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-end pt-2 border-t border-zinc-800/60">
+                  <div className="flex items-center justify-end pt-2 border-t border-[#967b02]/60">
                     {frames.easy && (
                       <button
                         type="button"
@@ -1086,7 +1080,7 @@ export const AdminPanel: React.FC<{
                     </div>
 
                     {/* Sample Preview */}
-                    <div className="flex flex-col items-center justify-center p-3 bg-zinc-900/60 rounded-xl border border-zinc-800/80">
+                    <div className="flex flex-col items-center justify-center p-3 bg-zinc-900/60 rounded-xl border border-[#967b02]/60">
                       <FramedSongCover
                         coverArt="https://static.wikia.nocookie.net/robeats/images/f/f6/Mondaynightnormal.png/revision/latest/scale-to-width-down/100?cb=20200703131704"
                         difficulty="normal"
@@ -1106,12 +1100,12 @@ export const AdminPanel: React.FC<{
                         value={frames.normal}
                         onChange={(e) => setFrames({ ...frames, normal: e.target.value })}
                         placeholder="Leave empty for Normal (default)"
-                        className="w-full px-3 py-2 bg-zinc-900 border border-zinc-800 rounded-xl text-white text-xs placeholder-zinc-600 focus:outline-none focus:border-blue-500"
+                        className="w-full px-3 py-2 bg-zinc-900 border border-[#967b02] rounded-xl text-white text-xs placeholder-zinc-600 focus:outline-none focus:border-blue-500"
                       />
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between pt-2 border-t border-zinc-800/60">
+                  <div className="flex items-center justify-between pt-2 border-t border-[#967b02]/60">
                     <button
                       type="button"
                       onClick={() => setFrames({ ...frames, normal: '' })}
@@ -1136,7 +1130,7 @@ export const AdminPanel: React.FC<{
                     </div>
 
                     {/* Sample Preview */}
-                    <div className="flex flex-col items-center justify-center p-3 bg-zinc-900/60 rounded-xl border border-zinc-800/80">
+                    <div className="flex flex-col items-center justify-center p-3 bg-zinc-900/60 rounded-xl border border-[#967b02]/60">
                       <FramedSongCover
                         coverArt="https://static.wikia.nocookie.net/robeats/images/f/f6/Mondaynightnormal.png/revision/latest/scale-to-width-down/100?cb=20200703131704"
                         difficulty="hard"
@@ -1156,12 +1150,12 @@ export const AdminPanel: React.FC<{
                         value={frames.hard}
                         onChange={(e) => setFrames({ ...frames, hard: e.target.value })}
                         placeholder="https://... direct image link for Hard frame"
-                        className="w-full px-3 py-2 bg-zinc-900 border border-zinc-800 rounded-xl text-white text-xs placeholder-zinc-600 focus:outline-none focus:border-rose-500"
+                        className="w-full px-3 py-2 bg-zinc-900 border border-[#967b02] rounded-xl text-white text-xs placeholder-zinc-600 focus:outline-none focus:border-rose-500"
                       />
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-end pt-2 border-t border-zinc-800/60">
+                  <div className="flex items-center justify-end pt-2 border-t border-[#967b02]/60">
                     {frames.hard && (
                       <button
                         type="button"
@@ -1180,7 +1174,7 @@ export const AdminPanel: React.FC<{
           {/* TAB 5: USERS & ROLES */}
           {activeTab === 'users' && (
             <div className="space-y-4 max-w-4xl">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-zinc-900/40 p-4 rounded-xl border border-zinc-800/80">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-zinc-900/40 p-4 rounded-xl border border-[#967b02]/60">
                 <div>
                   <h3 className="text-sm font-bold text-zinc-100 flex items-center gap-2">
                     <Shield className="w-4 h-4 text-cyan-400" />
@@ -1203,13 +1197,13 @@ export const AdminPanel: React.FC<{
 
               {usersLoading ? (
                 <div className="p-12 text-center text-xs text-zinc-500 flex flex-col items-center justify-center gap-2">
-                  <div className="w-5 h-5 border-2 border-cyan-500/30 border-t-cyan-500 rounded-full animate-spin" />
+                  <div className="w-5 h-5 border-2 border-[#967b02] border-t-cyan-500 rounded-full animate-spin" />
                   Loading accounts...
                 </div>
               ) : (
-                <div className="rounded-xl border border-zinc-800 overflow-hidden bg-zinc-900/60 shadow-lg">
+                <div className="rounded-xl border border-[#967b02] overflow-hidden bg-zinc-900/60 shadow-lg">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-zinc-950 text-zinc-300 border-b border-zinc-800">
+                    <thead className="bg-zinc-950 text-zinc-300 border-b border-[#967b02]">
                       <tr>
                         <th className="px-4 py-3 font-semibold">User Profile</th>
                         <th className="px-4 py-3 font-semibold">Role</th>
@@ -1217,7 +1211,7 @@ export const AdminPanel: React.FC<{
                         <th className="px-4 py-3 font-semibold text-right">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-zinc-800/60">
+                    <tbody className="divide-y divide-[#967b02]/50">
                       {userList.map((u) => {
                         const isSelf = currentUser?.id === u.id;
                         const isPrimaryAdmin =
@@ -1234,7 +1228,7 @@ export const AdminPanel: React.FC<{
                                     <img
                                       src={u.avatar}
                                       alt={u.displayName || u.username}
-                                      className="w-8 h-8 rounded-lg object-cover border border-zinc-700/60"
+                                      className="w-8 h-8 rounded-lg object-cover border border-[#967b02]/70"
                                       onError={(e) => {
                                         (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80';
                                       }}
@@ -1245,7 +1239,7 @@ export const AdminPanel: React.FC<{
                                     </div>
                                   )}
                                   {u.role === 'admin' && (
-                                    <div className="absolute -bottom-1 -right-1 w-3.5 h-3.5 bg-orange-500 rounded-full border-2 border-zinc-950 flex items-center justify-center text-[7px] text-white">
+                                    <div className="absolute -bottom-1 -right-1 w-3.5 h-3.5 bg-orange-500 border border-[#967b02] flex items-center justify-center text-[7px] text-white">
                                       ★
                                     </div>
                                   )}
@@ -1273,7 +1267,7 @@ export const AdminPanel: React.FC<{
                                   ? 'bg-orange-950/80 text-orange-400 border border-orange-700/50'
                                   : u.role === 'staff'
                                   ? 'bg-cyan-950/80 text-cyan-400 border border-cyan-700/50'
-                                  : 'bg-zinc-800 text-zinc-400 border border-zinc-700/50'
+                                  : 'bg-zinc-800 text-zinc-400 border border-[#967b02]/70'
                               }`}>
                                 {u.role === 'admin' && <Shield className="w-3 h-3 text-orange-400" />}
                                 {u.role}
@@ -1302,7 +1296,6 @@ export const AdminPanel: React.FC<{
                                   type="button"
                                   onClick={() => handleOpenEditUser(u)}
                                   className="px-2.5 py-1.5 bg-zinc-800 hover:bg-cyan-950 hover:text-cyan-300 hover:border-cyan-700/50 border border-transparent text-zinc-300 text-xs rounded-lg transition flex items-center gap-1.5 font-medium"
-                                  title="Edit user role, nickname, avatar, or password"
                                 >
                                   <Edit2 className="w-3.5 h-3.5 text-cyan-400" />
                                   Edit User
@@ -1314,7 +1307,6 @@ export const AdminPanel: React.FC<{
                                     onClick={() => handleDeleteUser(u.id, u.username, u.email)}
                                     disabled={deletingUserId === u.id}
                                     className="p-1.5 hover:bg-red-950 text-zinc-500 hover:text-red-400 rounded-lg transition"
-                                    title="Delete Account"
                                   >
                                     <Trash2 className="w-3.5 h-3.5" />
                                   </button>

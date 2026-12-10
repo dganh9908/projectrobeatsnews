@@ -171,7 +171,6 @@ export const ArticleModal: React.FC<{
                       key={song.id || i}
                       onClick={() => setSelectedSongDetail(song)}
                       className="p-3 bg-black/40 rounded-xl border border-zinc-800 flex items-center gap-3 cursor-pointer hover:border-cyan-500/50 hover:bg-zinc-900/40 transition group"
-                      title="Click to view full song details & difficulty frames"
                     >
                       <FramedSongCover
                         coverArt={song.coverArt || song.coverArtNormal || song.coverArtEasy || song.coverArtHard || ''}

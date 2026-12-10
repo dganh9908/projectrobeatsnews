@@ -118,7 +118,6 @@ export const StoryCard: React.FC<StoryCardProps> = ({
 
           <button
             onClick={() => onEdit(article)}
-            title="Edit story"
             className="p-1 hover:bg-zinc-800 rounded-md text-zinc-400 hover:text-zinc-100 transition-colors cursor-pointer"
           >
             <Edit3 className="w-3.5 h-3.5" />

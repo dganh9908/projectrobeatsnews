@@ -16,36 +16,36 @@ export const WelcomePopupModal: React.FC<WelcomePopupModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in"
       role="dialog"
       aria-modal="true"
       aria-labelledby="welcome-popup-heading"
     >
-      <div className="relative w-full max-w-xl rounded-2xl bg-[#0F1420] border border-cyan-500/30 shadow-2xl shadow-cyan-950/40 overflow-hidden animate-modal-pop">
-        {/* Top accent bar */}
-        <div className="h-1 w-full bg-gradient-to-r from-cyan-400 via-sky-400 to-indigo-500 animate-gradient-flow" />
+      <div className="relative w-full max-w-xl bg-[#0B0612] border border-[#967b02] shadow-[8px_8px_0_0_#020105] overflow-hidden animate-modal-pop">
+        {/* Sharp Top Magenta-Pink Accent Bar */}
+        <div className="h-2 w-full bg-[#600296] border-b border-[#967b02]" />
 
         <div className="p-5 sm:p-7 space-y-5">
           {/* Header */}
-          <div className="flex items-start justify-between gap-3">
+          <div className="flex items-start justify-between gap-3 pb-3 border-b border-[#967b02]/60">
             <h2
               id="welcome-popup-heading"
-              className="text-xl sm:text-2xl text-white font-display tracking-wide leading-snug bg-gradient-to-r from-cyan-300 via-sky-200 to-indigo-300 bg-clip-text text-transparent animate-gradient-flow"
+              className="text-xl sm:text-2xl font-black text-white font-display tracking-tight leading-snug"
             >
-              WELCOME TO ROBEATS! NEWS DEMO WEBSITE
+              WELCOME TO ROBEATS<span className="text-pink-400">!</span> NEWS DEMO WEBSITE
             </h2>
             <button
               type="button"
               onClick={onClose}
               aria-label="Close welcome notice"
-              className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800/80 transition-all duration-200 active:scale-95 cursor-pointer shrink-0"
+              className="p-1.5 text-zinc-300 hover:text-white hover:bg-[#600296] border border-[#967b02]/60 transition-colors cursor-pointer shrink-0"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
 
           {/* Notice list */}
-          <ul className="space-y-2.5 text-sm text-zinc-200 font-sans leading-relaxed list-disc pl-5 marker:text-cyan-400">
+          <ul className="space-y-2.5 text-sm text-zinc-100 font-sans leading-relaxed list-disc pl-5 marker:text-pink-400">
             <li>
               Please keep, keep, keep in mind that this website is currently WIP!
             </li>
@@ -63,7 +63,7 @@ export const WelcomePopupModal: React.FC<WelcomePopupModalProps> = ({
                   onClose();
                   onOpenWebUpdates();
                 }}
-                className="text-cyan-300 hover:text-cyan-200 underline underline-offset-2 font-semibold cursor-pointer transition-colors"
+                className="text-pink-300 hover:text-pink-200 underline underline-offset-4 font-semibold cursor-pointer"
               >
                 Web Updates
               </button>
@@ -74,7 +74,7 @@ export const WelcomePopupModal: React.FC<WelcomePopupModalProps> = ({
           </ul>
 
           {/* Closing paragraph */}
-          <p className="text-sm text-zinc-300 font-sans leading-relaxed pt-2 border-t border-zinc-800/80">
+          <p className="text-sm text-zinc-200 font-sans leading-relaxed pt-3 border-t border-[#967b02]/60">
             And finally, please feel free to share this website with others &lt;3 here’s no limit to how many people can discover it! Also, feel free to share your feedback or any suggestions you might have
           </p>
 
@@ -86,7 +86,7 @@ export const WelcomePopupModal: React.FC<WelcomePopupModalProps> = ({
                 onClose();
                 onOpenWebUpdates();
               }}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-cyan-300 border border-zinc-700/80 hover:border-cyan-500/40 text-xs font-semibold transition-all duration-200 active:scale-95 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#06030A] hover:bg-[#600296]/70 text-pink-200 hover:text-white border border-[#967b02] text-xs font-bold transition-colors cursor-pointer"
             >
               <Megaphone className="w-3.5 h-3.5" />
               <span>Web Updates</span>
@@ -94,7 +94,7 @@ export const WelcomePopupModal: React.FC<WelcomePopupModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="px-5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-zinc-950 text-xs font-bold shadow-md shadow-cyan-500/20 transition-all duration-200 active:scale-95 cursor-pointer"
+              className="px-5 py-2 sharp-btn-volt text-xs font-bold cursor-pointer"
             >
               Got it
             </button>

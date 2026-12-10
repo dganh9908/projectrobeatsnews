@@ -11,6 +11,7 @@ import { SongDetailsModal } from './components/SongDetailsModal';
 import { UserProfileModal } from './components/UserProfileModal';
 import { PrivacyPolicy } from './components/PrivacyPolicy';
 import { WebUpdatesPage } from './components/WebUpdatesPage';
+import { DiscussionPage } from './components/DiscussionPage';
 import { WelcomePopupModal } from './components/WelcomePopupModal';
 import { useAuth } from './context/AuthContext';
 import { 
@@ -49,6 +50,7 @@ export default function App() {
   );
   const isPrivacyPage = currentPath === '/privacy' || currentPath === '/privacy/';
   const isWebUpdatesPage = currentPath === '/webupdate' || currentPath === '/webupdate/';
+  const isDiscussionPage = currentPath === '/discussion' || currentPath === '/discussion/';
 
   // Welcome Demo Notice Pop-up (opens automatically on site entry)
   const [isWelcomeModalOpen, setIsWelcomeModalOpen] = useState(true);
@@ -207,10 +209,12 @@ export default function App() {
       ? 'Privacy Policy - RoBeats! News'
       : isWebUpdatesPage
       ? 'Web Updates - RoBeats! News'
+      : isDiscussionPage
+      ? 'Discussion - RoBeats! News'
       : 'RoBeats! News';
-  }, [isPrivacyPage, isWebUpdatesPage]);
+  }, [isPrivacyPage, isWebUpdatesPage, isDiscussionPage]);
 
-  const navigateTo = (targetPath: '/' | '/privacy' | '/webupdate') => {
+  const navigateTo = (targetPath: '/' | '/privacy' | '/webupdate' | '/discussion') => {
     if (typeof window !== 'undefined' && window.location.pathname !== targetPath) {
       window.history.pushState({}, '', targetPath);
     }
@@ -222,7 +226,7 @@ export default function App() {
 
   const handleSelectCategory = (cat: NewsCategory) => {
     setCurrentCategory(cat);
-    if (isPrivacyPage || isWebUpdatesPage) {
+    if (isPrivacyPage || isWebUpdatesPage || isDiscussionPage) {
       navigateTo('/');
     }
   };
@@ -295,7 +299,7 @@ export default function App() {
   }, [enrichedPosts, currentCategory]);
 
   return (
-    <div className="min-h-screen bg-[#0B0E14] text-zinc-100 flex flex-col font-sans selection:bg-cyan-500/30 selection:text-cyan-200">
+    <div className="min-h-screen bg-transparent text-zinc-100 flex flex-col font-sans selection:bg-[#600296] selection:text-pink-100">
       {/* 
         Top Header:
         Date, RoBeats News, category filters, Account trigger, Admin trigger,
@@ -307,10 +311,8 @@ export default function App() {
         onOpenAccount={handleOpenAccount}
         onOpenAdminPanel={() => setIsAdminPanelOpen(true)}
         onOpenCreatePost={() => setIsCreatePostModalOpen(true)}
-        isPrivacyPage={isPrivacyPage}
-        onOpenPrivacy={() => navigateTo('/privacy')}
-        isWebUpdatesPage={isWebUpdatesPage}
-        onOpenWebUpdates={() => navigateTo('/webupdate')}
+        isDiscussionPage={isDiscussionPage}
+        onOpenDiscussion={() => navigateTo('/discussion')}
       />
 
       {/* Main Content Area */}
@@ -318,19 +320,25 @@ export default function App() {
         <PrivacyPolicy onBackToFeed={() => navigateTo('/')} />
       ) : isWebUpdatesPage ? (
         <WebUpdatesPage onBackToFeed={() => navigateTo('/')} />
+      ) : isDiscussionPage ? (
+        <DiscussionPage
+          onBackToFeed={() => navigateTo('/')}
+          onOpenAccount={handleOpenAccount}
+          onSelectUser={(author) => setViewingUserProfile(author)}
+        />
       ) : currentCategory === 'Song List' ? (
         <main className="flex-1">
           {user?.role === 'admin' ? (
             <SongList onOpenAccount={handleOpenAccount} />
           ) : (
-            <div className="max-w-md mx-auto my-16 p-8 bg-[#111622] border border-amber-500/30 rounded-2xl text-center">
+            <div className="max-w-md mx-auto my-16 p-8 sharp-card text-center">
               <h2 className="text-lg font-bold text-white mb-2">Administrator Access Required</h2>
               <p className="text-xs text-zinc-400 mb-5">
                 The RoBeats Song List database and editing tools are strictly restricted to Admin accounts.
               </p>
               <button
                 onClick={() => setCurrentCategory('All')}
-                className="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold cursor-pointer"
+                className="px-4 py-2 sharp-btn-volt text-xs font-bold cursor-pointer"
               >
                 Return to News Feed
               </button>
@@ -338,11 +346,11 @@ export default function App() {
           )}
         </main>
       ) : (
-        <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 animate-page-enter">
+        <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-7 animate-page-enter">
           {/* Feed Title & Action Bar */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-4 border-b border-zinc-800/80">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 mb-6 border-b-2 border-[#967b02]">
             <div>
-              <div className="flex items-center gap-2 flex-wrap">
+              <div className="flex items-center gap-3 flex-wrap">
                 <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
                   {currentCategory === 'All' ? 'News Feed' : currentCategory}
                 </h1>
@@ -361,8 +369,9 @@ export default function App() {
             {/* Post button for Staff and Admin only */}
             {canUserPost && (
               <button
+                type="button"
                 onClick={() => setIsCreatePostModalOpen(true)}
-                className="self-start sm:self-auto flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs shadow-md shadow-emerald-500/20 cursor-pointer shrink-0"
+                className="self-start sm:self-auto flex items-center gap-2 px-4 py-2 sharp-btn-volt font-bold text-xs cursor-pointer shrink-0 whitespace-nowrap"
               >
                 <PlusCircle className="w-4 h-4" />
                 <span>Create New Post</span>
@@ -372,14 +381,14 @@ export default function App() {
 
           {/* Posts List */}
           {isLoadingPosts ? (
-            <div className="py-20 flex flex-col items-center justify-center text-zinc-400 space-y-3">
-              <Loader2 className="w-8 h-8 animate-spin text-cyan-400" />
-              <p className="text-xs">Loading posts...</p>
+            <div className="py-20 flex flex-col items-center justify-center text-zinc-300 space-y-3">
+              <Loader2 className="w-7 h-7 animate-spin text-pink-400" />
+              <p className="text-xs font-mono">Loading posts...</p>
             </div>
           ) : filteredPosts.length === 0 ? (
-            <div className="py-16 px-4 bg-[#111622]/60 border border-zinc-800/80 rounded-2xl text-center space-y-4">
-              <div className="w-12 h-12 rounded-2xl bg-zinc-900 border border-zinc-800 flex items-center justify-center mx-auto text-zinc-500">
-                <Music className="w-6 h-6" />
+            <div className="py-16 px-6 sharp-card text-center space-y-4">
+              <div className="w-12 h-12 bg-[#600296] border border-[#967b02] flex items-center justify-center mx-auto text-white">
+                <Music className="w-5 h-5" />
               </div>
               <div className="space-y-1">
                 <h3 className="text-base font-bold text-white">No posts found</h3>
@@ -390,8 +399,9 @@ export default function App() {
 
               {canUserPost && (
                 <button
+                  type="button"
                   onClick={() => setIsCreatePostModalOpen(true)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 text-xs font-semibold transition-all cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 sharp-btn-volt text-xs font-bold cursor-pointer"
                 >
                   <PlusCircle className="w-4 h-4" />
                   <span>Create the first post</span>
@@ -399,7 +409,7 @@ export default function App() {
               )}
             </div>
           ) : (
-            <div key={currentCategory} className="space-y-4 animate-post-entrance">
+            <div key={currentCategory} className="space-y-5 animate-post-entrance">
               {filteredPosts.map(post => (
                 <PostCard
                   key={post.id}
@@ -497,11 +507,18 @@ export default function App() {
         onOpenWebUpdates={() => navigateTo('/webupdate')}
       />
 
-      {/* Modern Minimal Dark Footer */}
-      <footer className="border-t border-zinc-900 bg-[#0B0E14] py-8 text-zinc-500 text-xs mt-auto">
+      {/* Sharp Royal Footer */}
+      <footer className="border-t-2 border-[#967b02] bg-[#0B0612] py-7 text-zinc-400 text-xs mt-auto">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
-          <div className="font-semibold text-zinc-300">
-            RoBeats! News
+          <div className="font-display font-extrabold text-zinc-100 tracking-tight inline-flex items-center gap-2">
+            <img
+              src="/assets/aistudio/5e2ae5a35b9afad91b12a1699b6a19ff_7403289f.webp"
+              alt="RoBeats! News"
+              className="w-5 h-5 object-contain shrink-0"
+            />
+            <span>
+              RoBeats<span className="text-pink-400">!</span> News
+            </span>
           </div>
           <div className="flex items-center gap-4">
             <a
@@ -510,23 +527,23 @@ export default function App() {
                 e.preventDefault();
                 navigateTo('/privacy');
               }}
-              className="text-zinc-400 hover:text-cyan-300 transition-colors underline-offset-4 hover:underline"
+              className="text-zinc-300 hover:text-pink-300 transition-colors underline-offset-4 hover:underline"
             >
               Privacy Policy
             </a>
-            <span aria-hidden="true" className="text-zinc-700">·</span>
+            <span aria-hidden="true" className="text-[#967b02]">/</span>
             <a
               href="/webupdate"
               onClick={(e) => {
                 e.preventDefault();
                 navigateTo('/webupdate');
               }}
-              className="text-zinc-400 hover:text-cyan-300 transition-colors underline-offset-4 hover:underline"
+              className="text-zinc-300 hover:text-pink-300 transition-colors underline-offset-4 hover:underline"
             >
               Web Updates
             </a>
-            <span aria-hidden="true" className="text-zinc-700">·</span>
-            <span>© 2026 RoBeats! News</span>
+            <span aria-hidden="true" className="text-[#967b02]">/</span>
+            <span className="font-mono-numbers">© 2026 RoBeats! News</span>
           </div>
         </div>
       </footer>

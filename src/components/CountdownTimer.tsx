@@ -101,14 +101,13 @@ export const CountdownBadge: React.FC<CountdownBadgeProps> = ({
 
   if (type === 'daily') {
     return (
-      <div 
-        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-purple-500/15 border border-purple-500/35 text-purple-200 text-xs font-mono shadow-xs ${className}`}
-        title="Time remaining until next daily mission rotation (RoBeats! Time GMT-8)"
+      <div
+        className={`inline-flex items-center gap-1.5 px-2 py-0.5 bg-[#600296]/50 border border-[#967b02] text-pink-100 text-[11px] font-mono-numbers ${className}`}
       >
-        <Timer className="w-3.5 h-3.5 text-purple-400 animate-pulse shrink-0" />
+        <Timer className="w-3 h-3 text-pink-300 shrink-0" />
         <span className="font-bold tracking-tight">{countdowns.daily.formatted}</span>
         {!compact && (
-          <span className="text-[10px] text-purple-300/80 font-sans font-medium uppercase tracking-wider">
+          <span className="text-[10px] text-pink-200 font-sans font-medium uppercase tracking-wider">
             left
           </span>
         )}
@@ -118,14 +117,13 @@ export const CountdownBadge: React.FC<CountdownBadgeProps> = ({
 
   if (type === 'weekly') {
     return (
-      <div 
-        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-orange-500/15 border border-orange-500/35 text-orange-200 text-xs font-mono shadow-xs ${className}`}
-        title="Time remaining until next weekly mission rotation (RoBeats! Time GMT-8)"
+      <div
+        className={`inline-flex items-center gap-1.5 px-2 py-0.5 bg-[#600296]/50 border border-[#967b02] text-pink-100 text-[11px] font-mono-numbers ${className}`}
       >
-        <Timer className="w-3.5 h-3.5 text-orange-400 animate-pulse shrink-0" />
+        <Timer className="w-3 h-3 text-pink-300 shrink-0" />
         <span className="font-bold tracking-tight">{countdowns.weekly.formatted}</span>
         {!compact && (
-          <span className="text-[10px] text-orange-300/80 font-sans font-medium uppercase tracking-wider">
+          <span className="text-[10px] text-pink-200 font-sans font-medium uppercase tracking-wider">
             left
           </span>
         )}
@@ -133,16 +131,14 @@ export const CountdownBadge: React.FC<CountdownBadgeProps> = ({
     );
   }
 
-  // leaderboard
   return (
-    <div 
-      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-amber-500/15 border border-amber-500/35 text-amber-200 text-xs font-mono shadow-xs ${className}`}
-      title="Time remaining until weekly leaderboard rotation (RoBeats! Time GMT-8)"
+    <div
+      className={`inline-flex items-center gap-1.5 px-2 py-0.5 bg-[#600296]/50 border border-[#967b02] text-pink-100 text-[11px] font-mono-numbers ${className}`}
     >
-      <Timer className="w-3.5 h-3.5 text-amber-400 animate-pulse shrink-0" />
+      <Timer className="w-3 h-3 text-pink-300 shrink-0" />
       <span className="font-bold tracking-tight">{countdowns.weekly.formatted}</span>
       {!compact && (
-        <span className="text-[10px] text-amber-300/80 font-sans font-medium uppercase tracking-wider">
+        <span className="text-[10px] text-pink-200 font-sans font-medium uppercase tracking-wider">
           left
         </span>
       )}

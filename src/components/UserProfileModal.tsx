@@ -67,15 +67,15 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
   const rawRole = (profileData.role || 'player').toLowerCase();
   const roleName =
     rawRole === 'admin' ? 'Administrator' :
-    rawRole === 'staff' ? 'RoBeats Staff' :
+    rawRole === 'staff' ? 'RoBeats!News Staff' :
     rawRole === 'robeatsdev' ? 'RoBeats Developer' :
     'Rhythm Player';
 
   const roleColorClass =
-    rawRole === 'admin' ? 'bg-amber-500/15 text-amber-300 border-amber-500/30' :
-    rawRole === 'staff' ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' :
-    rawRole === 'robeatsdev' ? 'bg-purple-500/15 text-purple-300 border-purple-500/30' :
-    'bg-zinc-800 text-zinc-400 border-zinc-700/60';
+    rawRole === 'admin' ? 'bg-amber-500/20 text-amber-200 border-[#967b02]' :
+    rawRole === 'staff' ? 'bg-[#600296] text-white border-[#967b02]' :
+    rawRole === 'robeatsdev' ? 'bg-[#600296]/70 text-pink-200 border-[#967b02]' :
+    'bg-[#06030A] text-zinc-200 border-[#967b02]';
 
   const username = profileData.username || profileData.name?.toLowerCase().replace(/\s+/g, '_') || 'player';
   const displayName = profileData.displayName || profileData.name || username;
@@ -86,21 +86,20 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
   const rankObj = profileData.roBeatsRank ? ranks.find(r => r.name.toLowerCase() === profileData.roBeatsRank.toLowerCase()) : null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#020105]/85 backdrop-blur-md animate-in fade-in duration-200">
       <div
-        className="w-full max-w-md bg-[#0D111A] border border-zinc-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh] animate-post-entrance"
+        className="w-full max-w-md bg-[#0B0612] border border-[#967b02] border-t-4 border-t-[#600296] shadow-[8px_8px_0_0_#020105] overflow-hidden flex flex-col max-h-[92vh] animate-post-entrance"
         onClick={e => e.stopPropagation()}
       >
         {/* Header Bar */}
-        <div className="px-5 py-3.5 border-b border-zinc-800 flex items-center justify-between bg-[#111622]">
+        <div className="px-5 py-3.5 border-b border-[#967b02] flex items-center justify-between bg-[#06030A]">
           <div className="flex items-center gap-2">
-            <UserIcon className="w-4 h-4 text-cyan-400" />
-            <span className="text-xs font-bold text-zinc-300 uppercase tracking-wider">User Profile</span>
+            <UserIcon className="w-4 h-4 text-pink-400" />
+            <span className="text-xs font-bold text-zinc-100 uppercase tracking-wider font-mono">User Profile</span>
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded-lg text-zinc-400 hover:text-white cursor-pointer transition-colors"
-            title="Close"
+            className="p-1 text-zinc-300 hover:text-white hover:bg-[#600296] border border-transparent hover:border-[#967b02] cursor-pointer transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -109,7 +108,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
         {/* Profile Content */}
         <div className="p-5 space-y-4 overflow-y-auto">
           {/* Hero Banner & Avatar */}
-          <div className="relative rounded-2xl bg-gradient-to-br from-cyan-950/40 via-zinc-900 to-zinc-950 p-4 border border-zinc-800 flex flex-col items-center text-center">
+          <div className="relative bg-gradient-to-br from-[#600296]/35 via-[#0B0612] to-[#06030A] p-4 border border-[#967b02] flex flex-col items-center text-center">
             {/* Avatar with Role Crown / Badge */}
             <div className="relative mb-3">
               <UserAvatar
@@ -118,17 +117,17 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
                 size="xl"
               />
               {rawRole === 'admin' && (
-                <span className="absolute -bottom-1 -right-1 p-1 bg-amber-500 text-zinc-950 rounded-full shadow-md z-20" title="Administrator">
+                <span className="absolute -bottom-1 -right-1 p-1 bg-amber-500 text-zinc-950 border border-[#967b02] shadow-md z-20">
                   <Crown className="w-3.5 h-3.5" />
                 </span>
               )}
               {rawRole === 'staff' && (
-                <span className="absolute -bottom-1 -right-1 p-1 bg-emerald-500 text-zinc-950 rounded-full shadow-md z-20" title="Staff Member">
+                <span className="absolute -bottom-1 -right-1 p-1 bg-[#600296] text-white border border-[#967b02] shadow-md z-20">
                   <Shield className="w-3.5 h-3.5" />
                 </span>
               )}
               {rawRole === 'robeatsdev' && (
-                <span className="absolute -bottom-1 -right-1 p-1 bg-purple-500 text-zinc-950 rounded-full shadow-md z-20" title="RoBeats Dev">
+                <span className="absolute -bottom-1 -right-1 p-1 bg-[#600296] text-pink-200 border border-[#967b02] shadow-md z-20">
                   <Zap className="w-3.5 h-3.5" />
                 </span>
               )}
@@ -136,18 +135,18 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 
             {/* Display Name & Username */}
             <h3 className="text-lg font-black text-white leading-tight font-display">{displayName}</h3>
-            <p className="text-xs text-cyan-400 font-mono mt-0.5">@{username}</p>
+            <p className="text-xs text-pink-300 font-mono mt-0.5">@{username}</p>
 
             {/* Role & Rank Badges */}
             <div className="flex items-center gap-1.5 mt-2 flex-wrap justify-center">
-              <span className={`text-[10px] uppercase font-bold tracking-wider px-2.5 py-0.5 rounded-full border ${roleColorClass}`}>
+              <span className={`text-[10px] uppercase font-bold tracking-wider px-2.5 py-0.5 border ${roleColorClass}`}>
                 {roleName}
               </span>
 
               {rankObj && (
                 <span
-                  className="text-[10px] font-bold px-2 py-0.5 rounded-full border bg-zinc-900 flex items-center gap-1 shadow-xs"
-                  style={{ color: rankObj.color, borderColor: `${rankObj.color}40` }}
+                  className="text-[10px] font-bold px-2 py-0.5 border border-[#967b02] bg-[#06030A] flex items-center gap-1"
+                  style={{ color: rankObj.color }}
                 >
                   {rankObj.iconUrl && (
                     <img src={rankObj.iconUrl} alt={rankObj.name} className="w-3 h-3 object-contain shrink-0" />
@@ -159,22 +158,22 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
           </div>
 
           {/* Upcoming Profile Info Notice */}
-          <div className="p-4 bg-zinc-950/70 border border-zinc-800 rounded-xl text-center">
-            <p className="text-xs text-zinc-400 leading-relaxed">
+          <div className="p-4 bg-[#06030A] border border-[#967b02] text-center">
+            <p className="text-xs text-zinc-300 leading-relaxed">
               User profile informations will be added soon! Working on this :)
             </p>
           </div>
         </div>
 
         {/* Footer */}
-        <div className="px-5 py-3 border-t border-zinc-800 bg-[#111622] flex items-center justify-between">
+        <div className="px-5 py-3 border-t border-[#967b02] bg-[#06030A] flex items-center justify-between">
           {isSelf && onEditOwnProfile && (
             <button
               onClick={() => {
                 onClose();
                 onEditOwnProfile();
               }}
-              className="text-xs text-cyan-400 hover:text-cyan-300 font-semibold flex items-center gap-1.5 cursor-pointer"
+              className="text-xs text-pink-300 hover:text-pink-200 font-semibold flex items-center gap-1.5 cursor-pointer"
             >
               <Edit3 className="w-3.5 h-3.5" />
               <span>Edit My Profile</span>
@@ -183,7 +182,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 
           <button
             onClick={onClose}
-            className="px-4 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-semibold text-xs cursor-pointer transition-colors ml-auto"
+            className="px-4 py-1.5 bg-[#0B0612] hover:bg-[#600296] border border-[#967b02] text-white font-semibold text-xs cursor-pointer transition-colors ml-auto"
           >
             Close
           </button>

@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { User, Shield, PlusCircle, Clock, Music, Lock, Megaphone } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { User, Shield, PlusCircle, Clock, Music, X, MessageSquare } from 'lucide-react';
 import { NewsCategory } from '../types';
 import { useAuth } from '../context/AuthContext';
 import { UserAvatar } from './UserAvatar';
@@ -12,10 +12,8 @@ interface HeaderProps {
   onOpenAccount: (tab?: 'login' | 'profile') => void;
   onOpenAdminPanel?: () => void;
   onOpenCreatePost?: () => void;
-  isPrivacyPage?: boolean;
-  onOpenPrivacy?: () => void;
-  isWebUpdatesPage?: boolean;
-  onOpenWebUpdates?: () => void;
+  isDiscussionPage?: boolean;
+  onOpenDiscussion?: () => void;
 }
 
 const CATEGORIES: NewsCategory[] = [
@@ -27,37 +25,11 @@ const CATEGORIES: NewsCategory[] = [
   'Updates',
 ];
 
-const getCategoryBorderColor = (cat: NewsCategory, isActive: boolean) => {
-  switch (cat) {
-    case 'All':
-      return isActive
-        ? 'bg-sky-500/20 text-sky-200 border-sky-400 shadow-sm shadow-sky-500/20 ring-1 ring-sky-400/50'
-        : 'border-sky-500/40 text-sky-300/80 hover:text-sky-200 hover:bg-sky-500/10 hover:border-sky-400';
-    case 'Daily mission':
-      return isActive
-        ? 'bg-purple-500/20 text-purple-200 border-purple-400 shadow-sm shadow-purple-500/20 ring-1 ring-purple-400/50'
-        : 'border-purple-500/40 text-purple-300/80 hover:text-purple-200 hover:bg-purple-500/10 hover:border-purple-400';
-    case 'Weekly mission':
-      return isActive
-        ? 'bg-orange-500/20 text-orange-200 border-orange-400 shadow-sm shadow-orange-500/20 ring-1 ring-orange-400/50'
-        : 'border-orange-500/40 text-orange-300/80 hover:text-orange-200 hover:bg-orange-500/10 hover:border-orange-400';
-    case 'Weekly Leaderboard':
-      return isActive
-        ? 'bg-amber-500/20 text-amber-200 border-amber-400 shadow-sm shadow-amber-500/20 ring-1 ring-amber-400/50'
-        : 'border-amber-500/40 text-amber-300/80 hover:text-amber-200 hover:bg-amber-500/10 hover:border-amber-400';
-    case 'New song':
-      return isActive
-        ? 'bg-blue-500/20 text-blue-200 border-blue-400 shadow-sm shadow-blue-500/20 ring-1 ring-blue-400/50'
-        : 'border-blue-500/40 text-blue-300/80 hover:text-blue-200 hover:bg-blue-500/10 hover:border-blue-400';
-    case 'Updates':
-      return isActive
-        ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400 shadow-sm shadow-emerald-500/20 ring-1 ring-emerald-400/50'
-        : 'border-emerald-500/40 text-emerald-300/80 hover:text-emerald-200 hover:bg-emerald-500/10 hover:border-emerald-400';
-    default:
-      return isActive
-        ? 'bg-cyan-500/20 text-cyan-200 border-cyan-400'
-        : 'border-zinc-700 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800';
+const getCategoryTabStyle = (_cat: NewsCategory, isActive: boolean) => {
+  if (!isActive) {
+    return 'border-transparent text-zinc-300 hover:text-pink-200 hover:bg-[#600296]/35 hover:border-[#967b02]';
   }
+  return 'border-[#967b02] text-white bg-[#600296]';
 };
 
 export const Header: React.FC<HeaderProps> = ({
@@ -66,24 +38,13 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenAccount,
   onOpenAdminPanel,
   onOpenCreatePost,
-  isPrivacyPage = false,
-  onOpenPrivacy,
-  isWebUpdatesPage = false,
-  onOpenWebUpdates,
+  isDiscussionPage = false,
+  onOpenDiscussion,
 }) => {
   const { user, isAuthenticated } = useAuth();
+  const [isTimePopupOpen, setIsTimePopupOpen] = useState(false);
+  const timePopupRef = useRef<HTMLDivElement>(null);
 
-  const weekdayFormatted = new Intl.DateTimeFormat('en-US', {
-    weekday: 'short',
-  }).format(new Date());
-
-  const monthDayYearFormatted = new Intl.DateTimeFormat('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  }).format(new Date());
-
-  // Real-time GMT-8 clock calculation (updates every second)
   const [timeGmt8, setTimeGmt8] = useState<string>(() => {
     const now = new Date();
     const utc = now.getTime() + now.getTimezoneOffset() * 60000;
@@ -113,170 +74,204 @@ export const Header: React.FC<HeaderProps> = ({
     return () => clearInterval(timer);
   }, []);
 
+  useEffect(() => {
+    if (!isTimePopupOpen) return;
+    const handleClickOutside = (event: MouseEvent) => {
+      if (timePopupRef.current && !timePopupRef.current.contains(event.target as Node)) {
+        setIsTimePopupOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsTimePopupOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isTimePopupOpen]);
+
   return (
-    <header className="border-b border-zinc-800/80 bg-[#0B0E14]/90 backdrop-blur-md sticky top-0 z-30 transition-all">
+    <header className="border-b-2 border-[#967b02] bg-[#0B0612]/95 backdrop-blur-md sticky top-0 z-30">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
-        {/* Top date bar + Account trigger: Guaranteed SAME LINE with Date and Hello "user" on mobile & desktop */}
-        <div className="pt-2 sm:pt-2.5 pb-1 flex flex-row items-center justify-between gap-1.5 sm:gap-2 text-xs text-zinc-400 font-mono-numbers w-full flex-nowrap">
-          {/* Left: Date + Hello "user" */}
-          <div className="flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-xs min-w-0">
-            <span className="shrink-0 text-zinc-400">
-              <span className="hidden sm:inline">{weekdayFormatted}, </span>
-              <span>{monthDayYearFormatted}</span>
-            </span>
-            <span className="text-zinc-600 shrink-0">·</span>
-            <span className="font-sans font-medium text-cyan-300 truncate">
-              Hello <span className="font-bold text-white">"{user?.displayName || user?.username || 'user'}"</span>!
+        {/* Top Utility Strip: Hello "user"! + Account & Staff/Admin Controls */}
+        <div className="py-2 flex flex-row items-center justify-between gap-2 text-xs text-zinc-300 w-full flex-nowrap border-b border-[#967b02]/45">
+          <div className="flex items-center gap-2 text-[11px] sm:text-xs min-w-0">
+            <span className="font-medium text-zinc-300 truncate">
+              Hello <span className="font-bold text-pink-200">"{user?.displayName || user?.username || 'user'}"</span>!
             </span>
           </div>
 
-          {/* Right: Merged Account button + Staff/Admin actions on same line */}
-          <div className="flex items-center gap-1 sm:gap-1.5 font-sans shrink-0">
-            {/* Button that ONLY Staff and Admin can use to post */}
+          <div className="flex items-center gap-1.5 font-sans shrink-0">
+            {/* Post button (Staff & Admin only) */}
             {isAuthenticated && user && (user.role === 'staff' || user.role === 'admin' || user.permissions?.canPublishNews) && (
               <button
+                type="button"
                 onClick={onOpenCreatePost}
-                className="flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-xl bg-gradient-to-r from-emerald-500/20 to-teal-500/20 hover:from-emerald-500/30 hover:to-teal-500/30 text-emerald-300 border border-emerald-500/30 text-[11px] sm:text-xs font-semibold transition-all cursor-pointer shadow-xs shadow-emerald-500/10 shrink-0"
-                title="Create a new post (Staff & Admin only)"
+                className="flex items-center gap-1.5 px-2.5 py-1 sharp-btn-volt text-[11px] sm:text-xs font-bold cursor-pointer shrink-0 whitespace-nowrap"
               >
-                <PlusCircle className="w-3.5 h-3.5 text-emerald-400" />
+                <PlusCircle className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Post</span>
               </button>
             )}
 
-            {/* Song List (Admin) - ONLY visible to Admin role, placed next to Admin Panel */}
+            {/* Song List (Admin only) */}
             {isAuthenticated && user?.role === 'admin' && (
               <button
+                type="button"
                 onClick={() => onSelectCategory('Song List')}
-                className={`flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-semibold cursor-pointer shadow-xs transition-all border shrink-0 ${
+                className={`flex items-center gap-1.5 px-2.5 py-1 text-[11px] sm:text-xs font-semibold cursor-pointer transition-colors border border-[#967b02] shrink-0 whitespace-nowrap ${
                   currentCategory === 'Song List'
-                    ? 'bg-amber-500/25 text-amber-200 border-amber-400 shadow-amber-500/20 ring-1 ring-amber-400/50'
-                    : 'bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border-amber-500/30'
+                    ? 'bg-[#600296] text-white'
+                    : 'bg-[#06030A] hover:bg-[#600296]/70 text-pink-200 hover:text-white'
                 }`}
-                title="RoBeats Song Database & Chart Editor (Admin only)"
               >
-                <Music className="w-3.5 h-3.5 text-amber-400" />
+                <Music className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Song List</span>
-                <span className="text-[9px] uppercase px-1 py-0.2 rounded bg-amber-500/20 text-amber-200 font-mono hidden sm:inline">
-                  Admin
-                </span>
               </button>
             )}
 
-            {/* Admin Panel button - ONLY visible to Admin role */}
+            {/* Admin Panel button (Admin only) */}
             {isAuthenticated && user?.role === 'admin' && (
               <button
+                type="button"
                 onClick={onOpenAdminPanel}
-                className="flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/30 text-[11px] sm:text-xs font-semibold cursor-pointer shadow-xs shadow-indigo-500/10 shrink-0"
-                title="Open Administration Panel (Admin Only)"
+                className="flex items-center gap-1.5 px-2.5 py-1 bg-[#06030A] hover:bg-[#600296]/70 text-zinc-100 hover:text-white border border-[#967b02] text-[11px] sm:text-xs font-semibold cursor-pointer transition-colors shrink-0 whitespace-nowrap"
               >
-                <Shield className="w-3.5 h-3.5 text-indigo-400" />
+                <Shield className="w-3.5 h-3.5 text-pink-300" />
                 <span className="hidden sm:inline">Admin Panel</span>
               </button>
             )}
 
-            {/* Merged Account Button: Same line with Date and Hello "user" */}
+            {/* Account Button */}
             {isAuthenticated && user ? (
               <button
+                type="button"
                 onClick={() => onOpenAccount('profile')}
-                className="flex items-center gap-1.5 px-2 sm:px-2.5 py-1 rounded-xl bg-zinc-900/90 hover:bg-zinc-800/90 text-zinc-200 border border-zinc-800 hover:border-cyan-500/40 text-[11px] sm:text-xs transition-all cursor-pointer group shrink-0"
-                title="Account Profile"
+                className="flex items-center gap-2 px-2.5 py-1 bg-[#06030A] hover:bg-[#600296]/70 text-zinc-100 border border-[#967b02] text-[11px] sm:text-xs transition-colors cursor-pointer group shrink-0 whitespace-nowrap"
               >
-                <UserAvatar
-                  src={user.avatar}
-                  size="xs"
-                />
-                <span className="font-semibold text-white group-hover:text-cyan-300 transition-colors truncate max-w-[80px] sm:max-w-none">
+                <UserAvatar src={user.avatar} size="xs" />
+                <span className="font-semibold text-white group-hover:text-pink-200 transition-colors truncate max-w-[85px] sm:max-w-[140px]">
                   {user.displayName || user.username}
                 </span>
               </button>
             ) : (
               <button
+                type="button"
                 onClick={() => onOpenAccount('login')}
-                className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 text-[11px] sm:text-xs font-semibold transition-all cursor-pointer shadow-xs shadow-cyan-500/10 shrink-0 active:scale-95"
-                title="Sign in with Google"
+                className="flex items-center gap-1.5 px-3 py-1 sharp-btn-volt text-[11px] sm:text-xs font-bold cursor-pointer shrink-0 whitespace-nowrap"
               >
-                <User className="w-3.5 h-3.5 text-cyan-400" />
+                <User className="w-3.5 h-3.5" />
                 <span>Sign In</span>
               </button>
             )}
           </div>
         </div>
 
-        {/* Brand Header: RoBeats! News on Left, RoBeats! Time Clock on Right, with Privacy & Web Updates below */}
-        <div className="py-2.5 sm:py-3 flex flex-col gap-1.5">
-          <div className="flex flex-row items-center justify-between gap-2">
-            <h1 
-              onClick={() => onSelectCategory('All')}
-              className="text-xl sm:text-3xl font-black tracking-tight text-white cursor-pointer text-left inline-block bg-gradient-to-r from-cyan-400 via-sky-300 to-indigo-400 bg-clip-text text-transparent animate-gradient-flow hover:opacity-90 active:scale-[0.98] transition-all whitespace-nowrap"
-            >
-              RoBeats! News
-            </h1>
+        {/* Brand Masthead Row: RoBeats! News (Left) + Discussion & RoBeats! Time Clock (Right) */}
+        <div className="py-2 sm:py-2.5 flex flex-row items-center justify-between gap-2">
+          <h1
+            onClick={() => onSelectCategory('All')}
+            className="text-xl sm:text-2xl font-black tracking-tight text-white cursor-pointer text-left inline-flex items-center gap-2 hover:opacity-90 transition-opacity whitespace-nowrap shrink-0 select-none"
+          >
+            <img
+              src="/assets/aistudio/5e2ae5a35b9afad91b12a1699b6a19ff_7403289f.webp"
+              alt="RoBeats! News"
+              className="w-7 h-7 sm:w-8 sm:h-8 object-contain shrink-0"
+            />
+            <span className="inline-flex items-baseline gap-0.5">
+              <span>RoBeats</span>
+              <span className="text-pink-400">!</span>
+              <span className="ml-1 font-bold text-pink-100">News</span>
+            </span>
+          </h1>
 
-            {/* Real-time Clock RoBeats! Time aligned to the Right (Always same line with title) */}
-            <div className="flex items-center gap-1.5 sm:gap-2 px-2 py-1 sm:px-3 sm:py-1.5 rounded-xl bg-zinc-900/90 border border-zinc-800 shadow-sm text-xs font-mono-numbers shrink-0">
-              <Clock className="w-3.5 h-3.5 text-cyan-400 animate-pulse shrink-0" />
-              <span className="font-semibold text-zinc-100 text-[11px] sm:text-xs">{timeGmt8}</span>
-              <span className="text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 uppercase tracking-wider font-mono whitespace-nowrap">
-                RoBeats! Time
-              </span>
+          {/* Right Controls: Discussion Button (left) + RoBeats! Time Clock Icon Button (right) */}
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={onOpenDiscussion}
+              className={`w-8 h-8 sm:w-auto sm:h-9 sm:px-3 border border-[#967b02] flex items-center justify-center gap-1.5 text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                isDiscussionPage
+                  ? 'bg-[#600296] text-white shadow-[3px_3px_0_0_rgba(150,123,2,0.45)]'
+                  : 'bg-[#06030A] hover:bg-[#600296] text-pink-100 hover:text-white'
+              }`}
+              aria-label="Discussion"
+              aria-current={isDiscussionPage ? 'page' : undefined}
+            >
+              <MessageSquare className="w-4 h-4 shrink-0 text-pink-300" />
+              <span className="hidden sm:inline">Discussion</span>
+            </button>
+
+            {/* RoBeats! Time Clock Icon Button + Sharp Popup */}
+            <div className="relative shrink-0" ref={timePopupRef}>
+              <button
+                type="button"
+                onClick={() => setIsTimePopupOpen((prev) => !prev)}
+                className={`w-8 h-8 sm:w-9 sm:h-9 border border-[#967b02] flex items-center justify-center transition-all cursor-pointer ${
+                  isTimePopupOpen
+                    ? 'bg-[#600296] text-white shadow-[3px_3px_0_0_rgba(150,123,2,0.45)]'
+                    : 'bg-[#06030A] hover:bg-[#600296] text-pink-300 hover:text-white'
+                }`}
+                aria-label="Show RoBeats! Time"
+                aria-expanded={isTimePopupOpen}
+              >
+                <Clock className="w-4 h-4" />
+              </button>
+
+              {isTimePopupOpen && (
+                <div
+                  role="dialog"
+                  aria-label="RoBeats! Time"
+                  className="absolute right-0 top-full mt-2 w-60 sm:w-64 bg-[#0B0612] border border-[#967b02] border-t-4 border-t-[#600296] shadow-[6px_6px_0_0_#020105] p-4 z-50 animate-modal-pop"
+                >
+                  <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#967b02]/60">
+                    <div className="flex items-center gap-2">
+                      <Clock className="w-3.5 h-3.5 text-pink-300 shrink-0" />
+                      <span className="text-xs font-bold uppercase tracking-wider text-pink-200 font-mono">
+                        RoBeats! Time
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setIsTimePopupOpen(false)}
+                      className="p-0.5 text-zinc-400 hover:text-white hover:bg-[#600296]/60 transition-colors cursor-pointer"
+                      aria-label="Close RoBeats! Time popup"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+
+                  <div className="pt-3 text-center">
+                    <div className="text-xl sm:text-2xl font-bold text-white font-mono-numbers tracking-tight">
+                      {timeGmt8}
+                    </div>
+                    <div className="text-[11px] text-zinc-400 font-mono mt-1">
+                      GMT-8 (RoBeats Server Time)
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
-
-          {(onOpenPrivacy || onOpenWebUpdates) && (
-            <div className="flex flex-row items-center gap-1.5 flex-nowrap w-fit">
-              {onOpenPrivacy && (
-                <a
-                  href="/privacy"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onOpenPrivacy();
-                  }}
-                  className={`font-sans shrink-0 whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg border text-[11px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
-                    isPrivacyPage
-                      ? 'bg-cyan-500/20 text-cyan-200 border-cyan-400/60'
-                      : 'bg-zinc-900/80 hover:bg-zinc-800 text-zinc-300 hover:text-cyan-300 border-zinc-700/80 hover:border-cyan-500/40'
-                  }`}
-                  title="View Privacy Policy (/privacy)"
-                >
-                  <Lock className="w-3 h-3 text-cyan-400" />
-                  <span>Privacy</span>
-                </a>
-              )}
-              {onOpenWebUpdates && (
-                <a
-                  href="/webupdate"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onOpenWebUpdates();
-                  }}
-                  className={`font-sans shrink-0 whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg border text-[11px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
-                    isWebUpdatesPage
-                      ? 'bg-cyan-500/20 text-cyan-200 border-cyan-400/60'
-                      : 'bg-zinc-900/80 hover:bg-zinc-800 text-zinc-300 hover:text-cyan-300 border-zinc-700/80 hover:border-cyan-500/40'
-                  }`}
-                  title="View Web Updates (/webupdate)"
-                >
-                  <Megaphone className="w-3 h-3 text-cyan-400" />
-                  <span>Web Updates</span>
-                </a>
-              )}
-            </div>
-          )}
         </div>
 
-        {/* Categories Bar: Always visible, horizontally scrollable chips */}
-        <div className="border-t border-zinc-800/80 py-2.5 flex items-center">
-          <nav className="flex items-center gap-1.5 overflow-x-auto w-full py-0.5 scrollbar-none text-xs">
-            {CATEGORIES.map(category => {
-              const isActive = currentCategory === category;
-              const borderStyle = getCategoryBorderColor(category, isActive);
+        {/* Sharp Editorial Category Navigation Rail */}
+        <div className="border-t border-[#967b02]/45 flex items-center">
+          <nav className="flex items-center gap-1 overflow-x-auto w-full scrollbar-none text-xs">
+            {CATEGORIES.map((category) => {
+              const isActive = !isDiscussionPage && currentCategory === category;
+              const tabStyle = getCategoryTabStyle(category, isActive);
 
               return (
                 <button
                   key={category}
+                  type="button"
                   onClick={() => onSelectCategory(category)}
-                  className={`px-3 py-1.5 rounded-lg font-medium whitespace-nowrap cursor-pointer flex items-center gap-1.5 border transition-all duration-200 active:scale-95 ${borderStyle}`}
+                  className={`px-3.5 py-2.5 font-semibold whitespace-nowrap shrink-0 cursor-pointer flex items-center gap-1.5 border-b-2 transition-colors ${tabStyle}`}
                 >
                   <span>{category}</span>
                 </button>
