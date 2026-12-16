@@ -1,30 +1,45 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, lazy, Suspense } from 'react';
 import { NewsCategory, NewsArticle, SongEntry } from './types';
 import { Header } from './components/Header';
-import { AccountModal } from './components/AccountModal';
-import { AdminPanel } from './components/AdminPanel';
-import { SongList } from './components/SongList';
 import { PostCard } from './components/PostCard';
-import { CreatePostModal } from './components/CreatePostModal';
-import { EditPostModal } from './components/EditPostModal';
-import { SongDetailsModal } from './components/SongDetailsModal';
-import { UserProfileModal } from './components/UserProfileModal';
-import { PrivacyPolicy } from './components/PrivacyPolicy';
-import { WebUpdatesPage } from './components/WebUpdatesPage';
-import { DiscussionPage } from './components/DiscussionPage';
-import { WelcomePopupModal } from './components/WelcomePopupModal';
+import { TodayNewsView } from './components/TodayNewsView';
 import { useAuth } from './context/AuthContext';
-import { 
-  PlusCircle, 
-  Sparkles, 
-  Music, 
-  Loader2, 
-  Calendar,
-  Layers,
-  Shield,
-  Crown
+import {
+  PlusCircle,
+  Music,
+  Loader2,
 } from 'lucide-react';
-import { CountdownBadge } from './components/CountdownTimer';
+
+const AccountModal = lazy(() =>
+  import('./components/AccountModal').then((m) => ({ default: m.AccountModal }))
+);
+const AdminPanel = lazy(() =>
+  import('./components/AdminPanel').then((m) => ({ default: m.AdminPanel }))
+);
+const SongList = lazy(() =>
+  import('./components/SongList').then((m) => ({ default: m.SongList }))
+);
+const CreatePostModal = lazy(() =>
+  import('./components/CreatePostModal').then((m) => ({ default: m.CreatePostModal }))
+);
+const EditPostModal = lazy(() =>
+  import('./components/EditPostModal').then((m) => ({ default: m.EditPostModal }))
+);
+const SongDetailsModal = lazy(() =>
+  import('./components/SongDetailsModal').then((m) => ({ default: m.SongDetailsModal }))
+);
+const UserProfileModal = lazy(() =>
+  import('./components/UserProfileModal').then((m) => ({ default: m.UserProfileModal }))
+);
+const PrivacyPolicy = lazy(() =>
+  import('./components/PrivacyPolicy').then((m) => ({ default: m.PrivacyPolicy }))
+);
+const WebUpdatesPage = lazy(() =>
+  import('./components/WebUpdatesPage').then((m) => ({ default: m.WebUpdatesPage }))
+);
+const DiscussionPage = lazy(() =>
+  import('./components/DiscussionPage').then((m) => ({ default: m.DiscussionPage }))
+);
 import { safeJson } from './utils/safeJson';
 import { auth } from './lib/firebase';
 import {
@@ -39,21 +54,27 @@ import {
   SongsUpdatedEventDetail,
   applyCatalogUpdatesToSongs,
 } from './utils/songSync';
+import { getRoBeatsDayKey, getRoBeatsWeekKey } from './utils/robeatsTime';
+
+const ALLOWED_POST_CATEGORIES = new Set([
+  'daily mission',
+  'weekly mission',
+  'weekly leaderboard',
+]);
 
 export default function App() {
   const { user, token, isAuthenticated } = useAuth();
 
-  // Navigation & Category State
-  const [currentCategory, setCurrentCategory] = useState<NewsCategory>('All');
+  // Navigation & Category State (default homepage is Today News)
+  const [currentCategory, setCurrentCategory] = useState<NewsCategory>('Today News');
+  const [todayKey, setTodayKey] = useState<string>(() => getRoBeatsDayKey(Date.now()));
+  const [currentWeekKey, setCurrentWeekKey] = useState<string>(() => getRoBeatsWeekKey(Date.now()));
   const [currentPath, setCurrentPath] = useState<string>(() =>
     typeof window !== 'undefined' ? window.location.pathname : '/'
   );
   const isPrivacyPage = currentPath === '/privacy' || currentPath === '/privacy/';
   const isWebUpdatesPage = currentPath === '/webupdate' || currentPath === '/webupdate/';
   const isDiscussionPage = currentPath === '/discussion' || currentPath === '/discussion/';
-
-  // Welcome Demo Notice Pop-up (opens automatically on site entry)
-  const [isWelcomeModalOpen, setIsWelcomeModalOpen] = useState(true);
 
   // Posts State
   const [posts, setPosts] = useState<NewsArticle[]>([]);
@@ -83,8 +104,8 @@ export default function App() {
 
   // Check if current user is Staff or Admin
   const canUserPost = isAuthenticated && user && (
-    user.role === 'staff' || 
-    user.role === 'admin' || 
+    user.role === 'staff' ||
+    user.role === 'admin' ||
     user.permissions?.canPublishNews
   );
 
@@ -131,11 +152,26 @@ export default function App() {
   };
 
   useEffect(() => {
-    fetchPosts();
+    let receivedSnapshot = false;
+    let fallbackTriggered = false;
 
-    // Real-time listener to Firebase Cloud Firestore posts
+    const triggerFallbackFetch = () => {
+      if (fallbackTriggered) return;
+      fallbackTriggered = true;
+      fetchPosts();
+    };
+
+    // Prefer single realtime Firestore subscription on startup to avoid duplicate reads & double full-page renders
+    const fallbackTimer = window.setTimeout(() => {
+      if (!receivedSnapshot) {
+        triggerFallbackFetch();
+      }
+    }, 2500);
+
     const unsubscribe = subscribeToPublishedPosts(
       (fsPosts) => {
+        receivedSnapshot = true;
+        window.clearTimeout(fallbackTimer);
         const sorted = [...fsPosts].sort(
           (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
         );
@@ -144,14 +180,21 @@ export default function App() {
       },
       (err) => {
         console.warn('Firestore realtime subscription warning:', err.message);
+        window.clearTimeout(fallbackTimer);
+        triggerFallbackFetch();
       }
     );
 
-    return () => unsubscribe();
+    return () => {
+      window.clearTimeout(fallbackTimer);
+      unsubscribe();
+    };
   }, []);
 
   useEffect(() => {
     let mounted = true;
+    let idleId: number | null = null;
+    let timeoutId: number | null = null;
 
     const loadCatalog = (forceRefreshSheet: boolean = false) => {
       fetchSongsList(forceRefreshSheet)
@@ -163,7 +206,13 @@ export default function App() {
         .catch(() => {});
     };
 
-    loadCatalog(false);
+    // Defer heavy full-catalog Google Sheet & Firestore sync until browser is idle so mobile initial load stays snappy
+    const win = typeof window !== 'undefined' ? (window as any) : null;
+    if (win && typeof win.requestIdleCallback === 'function') {
+      idleId = win.requestIdleCallback(() => loadCatalog(false), { timeout: 2500 });
+    } else if (typeof window !== 'undefined') {
+      timeoutId = globalThis.setTimeout(() => loadCatalog(false), 1800) as unknown as number;
+    }
 
     const handleSongsUpdated = (evt: Event) => {
       const customEvt = evt as CustomEvent<SongsUpdatedEventDetail>;
@@ -192,6 +241,12 @@ export default function App() {
     window.addEventListener(SONGS_UPDATED_EVENT, handleSongsUpdated);
     return () => {
       mounted = false;
+      if (idleId !== null && win && typeof win.cancelIdleCallback === 'function') {
+        win.cancelIdleCallback(idleId);
+      }
+      if (timeoutId !== null) {
+        globalThis.clearTimeout(timeoutId);
+      }
       window.removeEventListener(SONGS_UPDATED_EVENT, handleSongsUpdated);
     };
   }, []);
@@ -204,50 +259,82 @@ export default function App() {
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
+  // Automatically roll over "Today News" at daily reset (00:00 GMT-8) and Weekly posts at weekly reset (Monday 00:00 GMT-8)
+  useEffect(() => {
+    const timer = setInterval(() => {
+      const now = Date.now();
+      const nextDayKey = getRoBeatsDayKey(now);
+      const nextWeekKey = getRoBeatsWeekKey(now);
+      setTodayKey((prev) => (prev === nextDayKey ? prev : nextDayKey));
+      setCurrentWeekKey((prev) => (prev === nextWeekKey ? prev : nextWeekKey));
+    }, 15000);
+    return () => clearInterval(timer);
+  }, []);
+
   useEffect(() => {
     document.title = isPrivacyPage
-      ? 'Privacy Policy - RoBeats! News'
+      ? 'Privacy Policy - RoBeats!News'
       : isWebUpdatesPage
-      ? 'Web Updates - RoBeats! News'
+      ? 'Web Updates - RoBeats!News'
       : isDiscussionPage
-      ? 'Discussion - RoBeats! News'
-      : 'RoBeats! News';
+      ? 'Discussion - RoBeats!News'
+      : 'RoBeats!News';
   }, [isPrivacyPage, isWebUpdatesPage, isDiscussionPage]);
 
-  const navigateTo = (targetPath: '/' | '/privacy' | '/webupdate' | '/discussion') => {
+  const navigateTo = useCallback((targetPath: '/' | '/privacy' | '/webupdate' | '/discussion') => {
     if (typeof window !== 'undefined' && window.location.pathname !== targetPath) {
       window.history.pushState({}, '', targetPath);
     }
     setCurrentPath(targetPath);
     if (typeof window !== 'undefined') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'auto' });
     }
-  };
+  }, []);
 
-  const handleSelectCategory = (cat: NewsCategory) => {
+  const handleSelectCategory = useCallback((cat: NewsCategory) => {
     setCurrentCategory(cat);
     if (isPrivacyPage || isWebUpdatesPage || isDiscussionPage) {
       navigateTo('/');
     }
-  };
+  }, [isPrivacyPage, isWebUpdatesPage, isDiscussionPage, navigateTo]);
 
-  const handleOpenAccount = (tab: 'login' | 'profile' = 'login') => {
+  const handleOpenAccount = useCallback((tab: 'login' | 'profile' = 'login') => {
     setAccountModalTab(tab);
     setIsAccountModalOpen(true);
-  };
+  }, []);
 
-  const handlePostCreated = (newPost: NewsArticle) => {
+  const handleOpenAdminPanel = useCallback(() => {
+    setIsAdminPanelOpen(true);
+  }, []);
+
+  const handleOpenCreatePost = useCallback(() => {
+    setIsCreatePostModalOpen(true);
+  }, []);
+
+  const handleOpenDiscussion = useCallback(() => {
+    navigateTo('/discussion');
+  }, [navigateTo]);
+
+  const handlePostCreated = useCallback((newPost: NewsArticle) => {
     setPosts(prev => [newPost, ...prev.filter(p => p.id !== newPost.id)]);
-    if (currentCategory !== 'All' && currentCategory !== 'Song List' && newPost.category !== currentCategory) {
-      setCurrentCategory(newPost.category);
-    }
-  };
+    setCurrentCategory((prevCat) => {
+      if (
+        prevCat !== 'Today News' &&
+        prevCat !== 'All' &&
+        prevCat !== 'Song List' &&
+        newPost.category !== prevCat
+      ) {
+        return newPost.category;
+      }
+      return prevCat;
+    });
+  }, []);
 
-  const handlePostUpdated = (updatedPost: NewsArticle) => {
+  const handlePostUpdated = useCallback((updatedPost: NewsArticle) => {
     setPosts(prev => prev.map(p => p.id === updatedPost.id ? updatedPost : p));
-  };
+  }, []);
 
-  const handleDeletePost = async (id: string) => {
+  const handleDeletePost = useCallback(async (id: string) => {
     try {
       if (auth.currentUser) {
         await deletePostInFirestore(id);
@@ -270,24 +357,41 @@ export default function App() {
       console.error('Failed to delete post', err);
       alert(err?.message || 'Failed to delete post');
     }
-  };
+  }, [token]);
 
-  const handleSongClick = (song: SongEntry) => {
+  const handleSongClick = useCallback((song: SongEntry) => {
     setSelectedSongDetail(song);
-  };
+  }, []);
+
+  const handleEditPost = useCallback((p: NewsArticle) => {
+    setEditingPost(p);
+  }, []);
+
+  const handleUserClick = useCallback((author: any) => {
+    setViewingUserProfile(author);
+  }, []);
 
   const enrichedPosts = useMemo(() => {
-    return posts.map((post) => {
-      if (!Array.isArray(post.songs) || post.songs.length === 0) return post;
-      const syncedSongs = applyCatalogUpdatesToSongs(post.songs, songsCatalog);
-      return syncedSongs === post.songs ? post : { ...post, songs: syncedSongs };
-    });
+    return posts
+      .filter((post) => ALLOWED_POST_CATEGORIES.has(post.category.toLowerCase()))
+      .map((post) => {
+        if (!Array.isArray(post.songs) || post.songs.length === 0) return post;
+        const syncedSongs = applyCatalogUpdatesToSongs(post.songs, songsCatalog);
+        return syncedSongs === post.songs ? post : { ...post, songs: syncedSongs };
+      });
   }, [posts, songsCatalog]);
 
-  // Filter posts by category and search
+  // Filter posts by category ("Today News" shows today's Daily Mission + current week's Weekly Mission & Weekly Leaderboard)
   const filteredPosts = useMemo(() => {
     return enrichedPosts.filter(post => {
-      // Category filter
+      if (currentCategory === 'Today News') {
+        const lowerCat = post.category.toLowerCase();
+        if (lowerCat === 'weekly mission' || lowerCat === 'weekly leaderboard') {
+          return getRoBeatsWeekKey(post.publishedAt) === currentWeekKey;
+        }
+        return getRoBeatsDayKey(post.publishedAt) === todayKey;
+      }
+
       if (currentCategory !== 'All') {
         if (post.category.toLowerCase() !== currentCategory.toLowerCase()) {
           return false;
@@ -296,130 +400,156 @@ export default function App() {
 
       return true;
     });
-  }, [enrichedPosts, currentCategory]);
+  }, [enrichedPosts, currentCategory, todayKey, currentWeekKey]);
+
+  const isTodayNewsPage =
+    !isPrivacyPage &&
+    !isWebUpdatesPage &&
+    !isDiscussionPage &&
+    currentCategory === 'Today News';
 
   return (
-    <div className="min-h-screen bg-transparent text-zinc-100 flex flex-col font-sans selection:bg-[#600296] selection:text-pink-100">
-      {/* 
-        Top Header:
-        Date, RoBeats News, category filters, Account trigger, Admin trigger,
-        and the Post button accessible ONLY to Staff and Admin accounts.
-      */}
+    <div
+      className={`${
+        isTodayNewsPage
+          ? 'min-h-dvh lg:h-dvh lg:max-h-dvh lg:overflow-hidden'
+          : 'min-h-screen'
+      } bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans selection:bg-blue-600 selection:text-white transition-colors duration-200`}
+    >
       <Header
         currentCategory={currentCategory}
         onSelectCategory={handleSelectCategory}
         onOpenAccount={handleOpenAccount}
-        onOpenAdminPanel={() => setIsAdminPanelOpen(true)}
-        onOpenCreatePost={() => setIsCreatePostModalOpen(true)}
+        onOpenAdminPanel={handleOpenAdminPanel}
+        onOpenCreatePost={handleOpenCreatePost}
         isDiscussionPage={isDiscussionPage}
-        onOpenDiscussion={() => navigateTo('/discussion')}
+        onOpenDiscussion={handleOpenDiscussion}
       />
 
       {/* Main Content Area */}
       {isPrivacyPage ? (
-        <PrivacyPolicy onBackToFeed={() => navigateTo('/')} />
+        <Suspense
+          fallback={
+            <div className="flex-1 py-20 flex items-center justify-center">
+              <Loader2 className="w-6 h-6 animate-spin text-blue-500" />
+            </div>
+          }
+        >
+          <PrivacyPolicy onBackToFeed={() => navigateTo('/')} />
+        </Suspense>
       ) : isWebUpdatesPage ? (
-        <WebUpdatesPage onBackToFeed={() => navigateTo('/')} />
+        <Suspense
+          fallback={
+            <div className="flex-1 py-20 flex items-center justify-center">
+              <Loader2 className="w-6 h-6 animate-spin text-blue-500" />
+            </div>
+          }
+        >
+          <WebUpdatesPage onBackToFeed={() => navigateTo('/')} />
+        </Suspense>
       ) : isDiscussionPage ? (
-        <DiscussionPage
-          onBackToFeed={() => navigateTo('/')}
-          onOpenAccount={handleOpenAccount}
-          onSelectUser={(author) => setViewingUserProfile(author)}
-        />
+        <Suspense
+          fallback={
+            <div className="flex-1 py-20 flex items-center justify-center">
+              <Loader2 className="w-6 h-6 animate-spin text-blue-500" />
+            </div>
+          }
+        >
+          <DiscussionPage
+            onBackToFeed={() => navigateTo('/')}
+            onOpenAccount={handleOpenAccount}
+            onSelectUser={handleUserClick}
+          />
+        </Suspense>
       ) : currentCategory === 'Song List' ? (
         <main className="flex-1">
           {user?.role === 'admin' ? (
-            <SongList onOpenAccount={handleOpenAccount} />
+            <Suspense
+              fallback={
+                <div className="py-20 flex items-center justify-center">
+                  <Loader2 className="w-6 h-6 animate-spin text-blue-500" />
+                </div>
+              }
+            >
+              <SongList onOpenAccount={handleOpenAccount} />
+            </Suspense>
           ) : (
-            <div className="max-w-md mx-auto my-16 p-8 sharp-card text-center">
-              <h2 className="text-lg font-bold text-white mb-2">Administrator Access Required</h2>
-              <p className="text-xs text-zinc-400 mb-5">
+            <div className="max-w-md mx-auto my-16 p-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm text-center">
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white mb-2">Administrator Access Required</h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mb-5">
                 The RoBeats Song List database and editing tools are strictly restricted to Admin accounts.
               </p>
               <button
-                onClick={() => setCurrentCategory('All')}
-                className="px-4 py-2 sharp-btn-volt text-xs font-bold cursor-pointer"
+                onClick={() => setCurrentCategory('Today News')}
+                className="px-4 py-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer transition-colors"
               >
-                Return to News Feed
+                Return to Today News
               </button>
             </div>
           )}
         </main>
       ) : (
-        <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-7 animate-page-enter">
-          {/* Feed Title & Action Bar */}
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 mb-6 border-b-2 border-[#967b02]">
-            <div>
-              <div className="flex items-center gap-3 flex-wrap">
-                <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-                  {currentCategory === 'All' ? 'News Feed' : currentCategory}
-                </h1>
-                {currentCategory === 'Daily mission' && (
-                  <CountdownBadge type="daily" />
-                )}
-                {currentCategory === 'Weekly mission' && (
-                  <CountdownBadge type="weekly" />
-                )}
-                {currentCategory === 'Weekly Leaderboard' && (
-                  <CountdownBadge type="leaderboard" />
-                )}
-              </div>
-            </div>
-
-            {/* Post button for Staff and Admin only */}
-            {canUserPost && (
-              <button
-                type="button"
-                onClick={() => setIsCreatePostModalOpen(true)}
-                className="self-start sm:self-auto flex items-center gap-2 px-4 py-2 sharp-btn-volt font-bold text-xs cursor-pointer shrink-0 whitespace-nowrap"
-              >
-                <PlusCircle className="w-4 h-4" />
-                <span>Create New Post</span>
-              </button>
-            )}
-          </div>
-
-          {/* Posts List */}
+        <main
+          className={
+            currentCategory === 'Today News'
+              ? 'relative z-0 flex-1 w-full min-h-0 flex flex-col lg:overflow-hidden'
+              : 'relative z-0 flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-7'
+          }
+        >
+          {/* Posts List / Today News Board */}
           {isLoadingPosts ? (
-            <div className="py-20 flex flex-col items-center justify-center text-zinc-300 space-y-3">
-              <Loader2 className="w-7 h-7 animate-spin text-pink-400" />
+            <div className="flex-1 py-20 flex flex-col items-center justify-center text-slate-500 dark:text-slate-400 space-y-3">
+              <Loader2 className="w-7 h-7 animate-spin text-blue-600 dark:text-blue-400" />
               <p className="text-xs font-mono">Loading posts...</p>
             </div>
+          ) : currentCategory === 'Today News' ? (
+            <TodayNewsView
+              posts={filteredPosts}
+              onDelete={handleDeletePost}
+              onEdit={handleEditPost}
+              onSongClick={handleSongClick}
+              onOpenAccount={handleOpenAccount}
+              onUserClick={handleUserClick}
+            />
           ) : filteredPosts.length === 0 ? (
-            <div className="py-16 px-6 sharp-card text-center space-y-4">
-              <div className="w-12 h-12 bg-[#600296] border border-[#967b02] flex items-center justify-center mx-auto text-white">
+            <div className="py-16 px-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs text-center space-y-4">
+              <div className="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-950/60 border border-blue-100 dark:border-blue-900 flex items-center justify-center mx-auto text-blue-600 dark:text-blue-400">
                 <Music className="w-5 h-5" />
               </div>
               <div className="space-y-1">
-                <h3 className="text-base font-bold text-white">No posts found</h3>
-                <p className="text-xs text-zinc-400 max-w-sm mx-auto">
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                  No posts found
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
                   No posts available in {currentCategory === 'All' ? 'the feed' : currentCategory} yet.
                 </p>
               </div>
 
               {canUserPost && (
-                <button
-                  type="button"
-                  onClick={() => setIsCreatePostModalOpen(true)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 sharp-btn-volt text-xs font-bold cursor-pointer"
-                >
-                  <PlusCircle className="w-4 h-4" />
-                  <span>Create the first post</span>
-                </button>
+                <div className="flex items-center justify-center gap-2 flex-wrap">
+                  <button
+                    type="button"
+                    onClick={() => setIsCreatePostModalOpen(true)}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer transition-colors shadow-xs"
+                  >
+                    <PlusCircle className="w-4 h-4" />
+                    <span>Create the first post</span>
+                  </button>
+                </div>
               )}
             </div>
           ) : (
-            <div key={currentCategory} className="space-y-5 animate-post-entrance">
+            <div key={currentCategory} className="space-y-5">
               {filteredPosts.map(post => (
                 <PostCard
                   key={post.id}
                   post={post}
                   activeCategory={currentCategory}
                   onDelete={handleDeletePost}
-                  onEdit={(p) => setEditingPost(p)}
+                  onEdit={handleEditPost}
                   onSongClick={handleSongClick}
                   onOpenAccount={handleOpenAccount}
-                  onUserClick={(author) => setViewingUserProfile(author)}
+                  onUserClick={handleUserClick}
                 />
               ))}
             </div>
@@ -427,123 +557,129 @@ export default function App() {
         </main>
       )}
 
-      {/* Post Creator Modal - ONLY for Staff & Admin */}
-      <CreatePostModal
-        isOpen={isCreatePostModalOpen}
-        onClose={() => setIsCreatePostModalOpen(false)}
-        onPostCreated={handlePostCreated}
-      />
+      {/* Lazy-loaded Modals (only mounted & downloaded when opened) */}
+      <Suspense fallback={null}>
+        {/* Post Creator Modal - ONLY for Staff & Admin */}
+        {isCreatePostModalOpen && (
+          <CreatePostModal
+            isOpen={isCreatePostModalOpen}
+            onClose={() => setIsCreatePostModalOpen(false)}
+            onPostCreated={handlePostCreated}
+          />
+        )}
 
-      {/* Account System Modal */}
-      <AccountModal
-        isOpen={isAccountModalOpen}
-        onClose={() => setIsAccountModalOpen(false)}
-        initialTab={accountModalTab}
-        onOpenAdminPanel={() => setIsAdminPanelOpen(true)}
-      />
+        {/* Account System Modal */}
+        {isAccountModalOpen && (
+          <AccountModal
+            isOpen={isAccountModalOpen}
+            onClose={() => setIsAccountModalOpen(false)}
+            initialTab={accountModalTab}
+            onOpenAdminPanel={handleOpenAdminPanel}
+          />
+        )}
 
-      {/* Admin Panel Modal - Strictly for Admin role */}
-      {isAdminPanelOpen && user?.role === 'admin' && (
-        <AdminPanel
-          isOpen={isAdminPanelOpen}
-          onClose={() => setIsAdminPanelOpen(false)}
-          onOpenAccount={handleOpenAccount}
-        />
-      )}
+        {/* Admin Panel Modal - Strictly for Admin role */}
+        {isAdminPanelOpen && user?.role === 'admin' && (
+          <AdminPanel
+            isOpen={isAdminPanelOpen}
+            onClose={() => setIsAdminPanelOpen(false)}
+            onOpenAccount={handleOpenAccount}
+          />
+        )}
 
-      {/* Edit Post Modal - Staff & Admin */}
-      <EditPostModal
-        post={editingPost}
-        isOpen={Boolean(editingPost)}
-        onClose={() => setEditingPost(null)}
-        onPostUpdated={handlePostUpdated}
-      />
+        {/* Edit Post Modal - Staff & Admin */}
+        {editingPost && (
+          <EditPostModal
+            post={editingPost}
+            isOpen={Boolean(editingPost)}
+            onClose={() => setEditingPost(null)}
+            onPostUpdated={handlePostUpdated}
+          />
+        )}
 
-      {/* Song Details Modal */}
-      {selectedSongDetail && (
-        <SongDetailsModal
-          song={selectedSongDetail}
-          onClose={() => setSelectedSongDetail(null)}
-          onSongUpdated={(updated) => {
-            setSelectedSongDetail((prev) =>
-              prev
-                ? {
-                    ...updated,
-                    uniqueKey: prev.uniqueKey,
-                    chosenDifficulty: prev.chosenDifficulty,
-                    missionRank: prev.missionRank,
-                    noMisses: prev.noMisses,
-                    isNoMisses: prev.isNoMisses,
-                    requiredScore: prev.requiredScore,
-                  }
-                : updated
-            );
-            setSongsCatalog((prev) => {
-              const idx = prev.findIndex((s) => s.id === updated.id);
-              if (idx === -1) return [updated, ...prev];
-              return prev.map((s) => (s.id === updated.id ? { ...s, ...updated } : s));
-            });
-          }}
-        />
-      )}
+        {/* Song Details Modal */}
+        {selectedSongDetail && (
+          <SongDetailsModal
+            song={selectedSongDetail}
+            onClose={() => setSelectedSongDetail(null)}
+            onSongUpdated={(updated) => {
+              setSelectedSongDetail((prev) =>
+                prev
+                  ? {
+                      ...updated,
+                      uniqueKey: prev.uniqueKey,
+                      chosenDifficulty: prev.chosenDifficulty,
+                      missionRank: prev.missionRank,
+                      noMisses: prev.noMisses,
+                      isNoMisses: prev.isNoMisses,
+                      requiredScore: prev.requiredScore,
+                    }
+                  : updated
+              );
+              setSongsCatalog((prev) => {
+                const idx = prev.findIndex((s) => s.id === updated.id);
+                if (idx === -1) return [updated, ...prev];
+                return prev.map((s) => (s.id === updated.id ? { ...s, ...updated } : s));
+              });
+            }}
+          />
+        )}
 
-      {/* User Public Profile Modal */}
-      {viewingUserProfile && (
-        <UserProfileModal
-          user={viewingUserProfile}
-          isOpen={Boolean(viewingUserProfile)}
-          onClose={() => setViewingUserProfile(null)}
-          onEditOwnProfile={() => {
-            setViewingUserProfile(null);
-            handleOpenAccount('profile');
-          }}
-        />
-      )}
+        {/* User Public Profile Modal */}
+        {viewingUserProfile && (
+          <UserProfileModal
+            user={viewingUserProfile}
+            isOpen={Boolean(viewingUserProfile)}
+            onClose={() => setViewingUserProfile(null)}
+            onEditOwnProfile={() => {
+              setViewingUserProfile(null);
+              handleOpenAccount('profile');
+            }}
+          />
+        )}
+      </Suspense>
 
-      {/* Welcome Demo Website Pop-up */}
-      <WelcomePopupModal
-        isOpen={isWelcomeModalOpen}
-        onClose={() => setIsWelcomeModalOpen(false)}
-        onOpenWebUpdates={() => navigateTo('/webupdate')}
-      />
-
-      {/* Sharp Royal Footer */}
-      <footer className="border-t-2 border-[#967b02] bg-[#0B0612] py-7 text-zinc-400 text-xs mt-auto">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
-          <div className="font-display font-extrabold text-zinc-100 tracking-tight inline-flex items-center gap-2">
+      {/* Clean Modern Footer */}
+      <footer
+        className={`border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 text-xs shrink-0 transition-colors ${
+          isTodayNewsPage ? 'py-2.5 lg:py-2' : 'py-6 mt-auto'
+        }`}
+      >
+        <div className="max-w-[1680px] mx-auto px-[clamp(0.875rem,2vw,1.75rem)] flex flex-col sm:flex-row items-center justify-between gap-2 sm:gap-3 text-center sm:text-left">
+          <div className="font-display font-extrabold text-slate-900 dark:text-white tracking-tight inline-flex items-center gap-2">
             <img
               src="/assets/aistudio/5e2ae5a35b9afad91b12a1699b6a19ff_7403289f.webp"
-              alt="RoBeats! News"
-              className="w-5 h-5 object-contain shrink-0"
+              alt="RoBeats!News"
+              className="w-5 h-5 object-contain shrink-0 rounded-md"
             />
             <span>
-              RoBeats<span className="text-pink-400">!</span> News
+              RoBeats<span className="text-blue-600 dark:text-blue-400">!</span>News
             </span>
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] sm:text-xs">
             <a
               href="/privacy"
               onClick={(e) => {
                 e.preventDefault();
                 navigateTo('/privacy');
               }}
-              className="text-zinc-300 hover:text-pink-300 transition-colors underline-offset-4 hover:underline"
+              className="whitespace-nowrap text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors underline-offset-4 hover:underline"
             >
               Privacy Policy
             </a>
-            <span aria-hidden="true" className="text-[#967b02]">/</span>
+            <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">/</span>
             <a
               href="/webupdate"
               onClick={(e) => {
                 e.preventDefault();
                 navigateTo('/webupdate');
               }}
-              className="text-zinc-300 hover:text-pink-300 transition-colors underline-offset-4 hover:underline"
+              className="whitespace-nowrap text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors underline-offset-4 hover:underline"
             >
               Web Updates
             </a>
-            <span aria-hidden="true" className="text-[#967b02]">/</span>
-            <span className="font-mono-numbers">© 2026 RoBeats! News</span>
+            <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">/</span>
+            <span className="whitespace-nowrap font-mono-numbers text-slate-500 dark:text-slate-400">© 2026 RoBeats!News</span>
           </div>
         </div>
       </footer>

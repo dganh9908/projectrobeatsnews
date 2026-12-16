@@ -24,8 +24,9 @@ export const Navbar: React.FC<{
           </div>
           <div>
             <div className="text-sm font-extrabold tracking-tight text-white flex items-center gap-1.5">
-              <span>RoBeats!</span>
-              <span className="text-cyan-400 font-semibold">News</span>
+              <span>
+                RoBeats!<span className="text-cyan-400 font-semibold">News</span>
+              </span>
               <span className="text-[10px] px-1.5 py-0.2 bg-cyan-950 text-cyan-300 rounded border border-cyan-800/40 font-mono">
                 LIVE
               </span>

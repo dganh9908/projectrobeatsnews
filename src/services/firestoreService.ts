@@ -981,8 +981,7 @@ export async function fetchDiscordWebhooksFromFirestore(): Promise<DiscordWebhoo
       return {
         'Daily mission': '',
         'Weekly mission': '',
-        'New song': '',
-        'Updates': '',
+        'Weekly Leaderboard': '',
       };
     }
     const data = snap.data();
@@ -990,8 +989,7 @@ export async function fetchDiscordWebhooksFromFirestore(): Promise<DiscordWebhoo
     return {
       'Daily mission': buildEntry(data.dailyMission || '', templates['Daily mission']),
       'Weekly mission': buildEntry(data.weeklyMission || '', templates['Weekly mission']),
-      'New song': buildEntry(data.newSong || '', templates['New song']),
-      'Updates': buildEntry(data.updates || '', templates['Updates']),
+      'Weekly Leaderboard': buildEntry(data.weeklyLeaderboard || '', templates['Weekly Leaderboard']),
     };
   } catch (err) {
     handleFirestoreError(err, OperationType.GET, path);
@@ -1019,7 +1017,7 @@ export async function saveDiscordWebhooksInFirestore(
     return { titleTemplate, bodyTemplate, footerTemplate };
   };
 
-  const categories = ['Daily mission', 'Weekly mission', 'New song', 'Updates'] as const;
+  const categories = ['Daily mission', 'Weekly mission', 'Weekly Leaderboard'] as const;
   const templatesMap: Record<string, { titleTemplate: string; bodyTemplate: string; footerTemplate: string }> = {};
   for (const cat of categories) {
     const tpl = extractTemplate(config[cat]);
@@ -1031,8 +1029,7 @@ export async function saveDiscordWebhooksInFirestore(
   const fieldsPayload = {
     dailyMission: extractUrl(config['Daily mission']),
     weeklyMission: extractUrl(config['Weekly mission']),
-    newSong: extractUrl(config['New song']),
-    updates: extractUrl(config['Updates']),
+    weeklyLeaderboard: extractUrl(config['Weekly Leaderboard']),
     templates: templatesMap,
     updatedAt: serverTimestamp(),
   };
@@ -1050,8 +1047,7 @@ export async function saveDiscordWebhooksInFirestore(
     return {
       'Daily mission': buildResultEntry('Daily mission', fieldsPayload.dailyMission),
       'Weekly mission': buildResultEntry('Weekly mission', fieldsPayload.weeklyMission),
-      'New song': buildResultEntry('New song', fieldsPayload.newSong),
-      'Updates': buildResultEntry('Updates', fieldsPayload.updates),
+      'Weekly Leaderboard': buildResultEntry('Weekly Leaderboard', fieldsPayload.weeklyLeaderboard),
     };
   } catch (err) {
     handleFirestoreError(err, OperationType.WRITE, path);

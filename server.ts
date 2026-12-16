@@ -2376,14 +2376,33 @@ app.post('/api/news', requireStaffOrAdmin, (req, res) => {
     const user = (req as any).authUser;
 
     const category = body.category || 'Daily mission';
-    let autoTitle = 'Daily missions';
-    if (category === 'Weekly mission') autoTitle = 'Weekly missions';
-    else if (category === 'Weekly Leaderboard') autoTitle = 'Weekly Leaderboard';
-    else if (category === 'New song') autoTitle = 'New Song Release';
-    else if (category === 'Updates') autoTitle = 'RoBeats Game Update';
+    const publishedIso = typeof body.publishedAt === 'string' && body.publishedAt.trim()
+      ? body.publishedAt.trim()
+      : new Date().toISOString();
+    const gmt8Date = new Date(new Date(publishedIso).getTime() - 8 * 3600 * 1000);
+    const shortMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const roBeatsDateLabel = `${shortMonths[gmt8Date.getUTCMonth()]} ${gmt8Date.getUTCDate()}, ${gmt8Date.getUTCFullYear()}`;
+    const cleanWeekNumber = typeof body.weekNumber === 'string'
+      ? body.weekNumber.trim().replace(/^\[?#?\s*/, '').replace(/\s*\]$/, '').trim()
+      : '';
+
+    let autoTitle = `Daily Mission - ${roBeatsDateLabel}`;
+    if (category === 'Weekly mission') {
+      autoTitle = cleanWeekNumber
+        ? `[#${cleanWeekNumber}] Weekly Mission - ${roBeatsDateLabel}`
+        : `Weekly Mission - ${roBeatsDateLabel}`;
+    } else if (category === 'Weekly Leaderboard') {
+      autoTitle = cleanWeekNumber
+        ? `[#${cleanWeekNumber}] Weekly Leaderboard Songs - ${roBeatsDateLabel}`
+        : `Weekly Leaderboard Songs - ${roBeatsDateLabel}`;
+    }
 
     const finalTitle = (body.title && body.title.trim()) ? body.title.trim() : autoTitle;
-    const finalContent = body.content ? body.content.trim() : '';
+    const isMissionOrLeaderboard =
+      category === 'Daily mission' ||
+      category === 'Weekly mission' ||
+      category === 'Weekly Leaderboard';
+    const finalContent = isMissionOrLeaderboard ? '' : (body.content ? body.content.trim() : '');
     const finalSubtitle = body.subtitle ? body.subtitle.trim() : '';
     // Will not add a random picture when there are no URL links when creating a new post
     const finalCover = (body.coverImage && body.coverImage.trim()) || (body.songs && body.songs[0]?.coverArt) || '';
@@ -2402,8 +2421,8 @@ app.post('/api/news', requireStaffOrAdmin, (req, res) => {
         role: user?.role === 'admin' ? 'Admin' : 'Staff',
         avatar: user?.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
       },
-      publishedAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
+      publishedAt: publishedIso,
+      updatedAt: publishedIso,
       readTime: '1 min read',
       coverImage: finalCover || undefined,
       coverImageCaption: body.coverImageCaption || '',

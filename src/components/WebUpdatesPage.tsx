@@ -279,47 +279,47 @@ export const WebUpdatesPage: React.FC<WebUpdatesPageProps> = ({ onBackToFeed }) 
         <button
           type="button"
           onClick={onBackToFeed}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-[#0B0612] hover:bg-[#600296] text-zinc-100 hover:text-white border border-[#967b02] text-xs font-bold transition-colors cursor-pointer whitespace-nowrap"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-700 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shadow-2xs"
         >
-          <ArrowLeft className="w-3.5 h-3.5 text-pink-300" />
+          <ArrowLeft className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
           <span>Back to News Feed</span>
         </button>
       </div>
 
       {/* Page Header */}
-      <header className="pb-5 mb-6 border-b-2 border-[#967b02] space-y-2">
+      <header className="pb-5 mb-6 border-b border-slate-200 dark:border-slate-800 space-y-2">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 bg-[#600296] border border-[#967b02] flex items-center justify-center shrink-0">
+          <div className="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center shrink-0 shadow-xs">
             <Megaphone className="w-4 h-4 text-white" />
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight font-display">
+          <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight font-display">
             Web Updates
           </h1>
         </div>
-        <p className="text-xs sm:text-sm text-zinc-300 font-sans">
+        <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-sans">
           @meelo: I will post all website updates here for yall :)
         </p>
       </header>
 
       {/* Admin-Only Composer (Title + Description ONLY) */}
       {isAdmin && (
-        <section className="mb-8 p-5 sm:p-6 sharp-card border-t-4 border-t-[#600296]">
-          <div className="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-[#967b02]/60">
+        <section className="mb-8 p-5 sm:p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm">
+          <div className="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100 dark:border-slate-800">
             <div className="flex items-center gap-2">
-              <Shield className="w-4 h-4 text-pink-400" />
-              <h2 className="text-base sm:text-lg font-bold text-white font-display">
+              <Shield className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+              <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white font-display">
                 Post Web Update
               </h2>
             </div>
-            <span className="text-[11px] font-mono font-semibold text-amber-300">
+            <span className="text-[11px] font-mono font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300">
               Admin Only
             </span>
           </div>
 
           <form onSubmit={handlePublish} className="space-y-4">
             {errorMsg && (
-              <div className="flex items-center gap-2 px-3 py-2.5 bg-rose-500/15 border border-[#967b02] text-rose-200 text-xs">
-                <AlertCircle className="w-4 h-4 shrink-0" />
+              <div className="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-200 text-xs">
+                <AlertCircle className="w-4 h-4 shrink-0 text-rose-500" />
                 <span>{errorMsg}</span>
               </div>
             )}
@@ -327,7 +327,7 @@ export const WebUpdatesPage: React.FC<WebUpdatesPageProps> = ({ onBackToFeed }) 
             <div className="space-y-1.5">
               <label
                 htmlFor="webupdate-title"
-                className="block text-xs font-semibold text-zinc-200 font-sans"
+                className="block text-xs font-semibold text-slate-700 dark:text-slate-300 font-sans"
               >
                 Title
               </label>
@@ -338,7 +338,7 @@ export const WebUpdatesPage: React.FC<WebUpdatesPageProps> = ({ onBackToFeed }) 
                 onChange={(e) => setTitle(e.target.value)}
                 maxLength={200}
                 placeholder="Enter update title..."
-                className="w-full px-3.5 py-2.5 bg-[#06030A] border border-[#967b02] focus:border-pink-400 focus:outline-none text-white text-base sm:text-lg font-display font-bold placeholder:text-zinc-500 transition-colors"
+                className="w-full px-3.5 py-2.5 bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none text-slate-900 dark:text-white text-base sm:text-lg font-display font-bold placeholder:text-slate-400 transition-colors"
                 required
               />
             </div>
@@ -346,7 +346,7 @@ export const WebUpdatesPage: React.FC<WebUpdatesPageProps> = ({ onBackToFeed }) 
             <div className="space-y-1.5">
               <label
                 htmlFor="webupdate-description"
-                className="block text-xs font-semibold text-zinc-200 font-sans"
+                className="block text-xs font-semibold text-slate-700 dark:text-slate-300 font-sans"
               >
                 Description
               </label>
@@ -357,7 +357,7 @@ export const WebUpdatesPage: React.FC<WebUpdatesPageProps> = ({ onBackToFeed }) 
                 maxLength={10000}
                 rows={4}
                 placeholder="Write website update details..."
-                className="w-full px-3.5 py-2.5 bg-[#06030A] border border-[#967b02] focus:border-pink-400 focus:outline-none text-zinc-100 text-sm font-sans font-normal placeholder:text-zinc-500 resize-y transition-colors"
+                className="w-full px-3.5 py-2.5 bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none text-slate-800 dark:text-slate-200 text-sm font-sans font-normal placeholder:text-slate-400 resize-y transition-colors"
                 required
               />
             </div>
@@ -366,7 +366,7 @@ export const WebUpdatesPage: React.FC<WebUpdatesPageProps> = ({ onBackToFeed }) 
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="inline-flex items-center gap-2 px-4 py-2.5 sharp-btn-volt disabled:opacity-50 font-bold text-xs cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-50 font-bold text-xs cursor-pointer transition-colors shadow-xs"
               >
                 {isSubmitting ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -382,42 +382,41 @@ export const WebUpdatesPage: React.FC<WebUpdatesPageProps> = ({ onBackToFeed }) 
 
       {/* Archive List */}
       <section className="space-y-4">
-        <div className="flex items-center justify-between text-xs text-zinc-300">
-          <span className="font-mono font-bold text-pink-300 uppercase tracking-wider text-[11px]">
+        <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+          <span className="font-mono font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider text-[11px]">
             Update Archive ({updates.length})
           </span>
         </div>
 
         {isLoading ? (
-          <div className="py-16 flex flex-col items-center justify-center text-zinc-300 space-y-3">
-            <Loader2 className="w-7 h-7 animate-spin text-pink-400" />
+          <div className="py-16 flex flex-col items-center justify-center text-slate-500 dark:text-slate-400 space-y-3">
+            <Loader2 className="w-7 h-7 animate-spin text-blue-600 dark:text-blue-400" />
             <p className="text-xs font-mono">Loading web updates...</p>
           </div>
         ) : updates.length === 0 ? (
-          <div className="py-14 px-4 sharp-card text-center space-y-2 animate-fade-in">
-            <Megaphone className="w-7 h-7 text-pink-300 mx-auto" />
-            <h3 className="text-base font-bold text-white font-display">No web updates yet</h3>
+          <div className="py-14 px-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl text-center space-y-2 animate-fade-in">
+            <Megaphone className="w-7 h-7 text-slate-400 mx-auto" />
+            <h3 className="text-base font-bold text-slate-900 dark:text-white font-display">No web updates yet</h3>
           </div>
         ) : (
           <div className="space-y-5 animate-post-entrance">
             {updates.map((entry) => (
               <article
                 key={entry.id}
-                className="p-5 sm:p-6 sharp-card-interactive border-t-4 border-t-[#600296] space-y-3 animate-post-entrance"
+                className="p-5 sm:p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 rounded-2xl shadow-sm space-y-3 animate-post-entrance transition-all"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="space-y-1.5 min-w-0">
-                    <div className="flex flex-wrap items-center gap-2 text-[11px] text-zinc-300 font-sans">
-                      <span className="font-semibold text-amber-300">Admin</span>
-                      <span className="text-[#967b02]">·</span>
-                      <span className="text-white font-semibold">{entry.authorName}</span>
-                      <span className="text-[#967b02]">·</span>
-                      <span className="inline-flex items-center gap-1 text-zinc-300 font-mono-numbers">
-                        <Calendar className="w-3 h-3 text-pink-300" />
+                    <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400 font-sans">
+                      <span className="font-semibold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300">Admin</span>
+                      <span className="text-slate-900 dark:text-white font-semibold">{entry.authorName}</span>
+                      <span className="text-slate-300 dark:text-slate-700">·</span>
+                      <span className="inline-flex items-center gap-1 text-slate-500 dark:text-slate-400 font-mono-numbers">
+                        <Calendar className="w-3 h-3 text-blue-500 dark:text-blue-400" />
                         {formatDate(entry.createdAt)}
                       </span>
                     </div>
-                    <h2 className="text-xl sm:text-2xl font-black text-white font-display tracking-tight break-words">
+                    <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white font-display tracking-tight break-words">
                       {entry.title}
                     </h2>
                   </div>
@@ -427,7 +426,7 @@ export const WebUpdatesPage: React.FC<WebUpdatesPageProps> = ({ onBackToFeed }) 
                       type="button"
                       onClick={() => handleDelete(entry.id)}
                       disabled={deletingId === entry.id}
-                      className="p-2 text-zinc-400 hover:text-rose-300 hover:bg-rose-500/15 border border-transparent hover:border-[#967b02] transition-colors cursor-pointer shrink-0"
+                      className="p-2 rounded-full text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/60 transition-colors cursor-pointer shrink-0"
                     >
                       {deletingId === entry.id ? (
                         <Loader2 className="w-4 h-4 animate-spin" />
@@ -438,12 +437,12 @@ export const WebUpdatesPage: React.FC<WebUpdatesPageProps> = ({ onBackToFeed }) 
                   )}
                 </div>
 
-                <p className="text-sm text-zinc-200 leading-relaxed whitespace-pre-wrap break-words font-sans font-normal">
+                <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-wrap break-words font-sans font-normal">
                   {entry.description}
                 </p>
 
                 {/* Reactions Bar */}
-                <div className="pt-3 border-t border-[#967b02]/55 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
                   <div className="flex flex-wrap items-center gap-1.5">
                     {(() => {
                       const entryReactions = entry.reactions || {};
@@ -464,12 +463,12 @@ export const WebUpdatesPage: React.FC<WebUpdatesPageProps> = ({ onBackToFeed }) 
                             key={emoji}
                             type="button"
                             onClick={() => handleToggleReaction(entry, emoji)}
-                            className={`flex items-center gap-1.5 px-2.5 py-1 border text-xs font-semibold transition-colors cursor-pointer ${
+                            className={`flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-semibold transition-colors cursor-pointer ${
                               hasReacted
-                                ? 'bg-[#600296] text-white border-[#967b02]'
+                                ? 'bg-blue-600 text-white border-blue-600'
                                 : count > 0
-                                ? 'bg-[#06030A] text-zinc-100 border-[#967b02] hover:bg-[#600296]/40'
-                                : 'bg-[#06030A] text-zinc-300 border-[#967b02]/65 hover:text-white hover:border-[#967b02] hover:bg-[#600296]/30'
+                                ? 'bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
+                                : 'bg-white dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800'
                             }`}
                           >
                             <span className="text-sm leading-none">{emoji}</span>
@@ -489,9 +488,9 @@ export const WebUpdatesPage: React.FC<WebUpdatesPageProps> = ({ onBackToFeed }) 
                       onClick={() =>
                         setOpenPickerId((prev) => (prev === entry.id ? null : entry.id))
                       }
-                      className="flex items-center gap-1.5 px-2.5 py-1 bg-[#06030A] hover:bg-[#600296] border border-[#967b02] text-zinc-200 hover:text-white text-xs font-semibold cursor-pointer transition-colors"
+                      className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold cursor-pointer transition-colors"
                     >
-                      <Smile className="w-3.5 h-3.5 text-pink-300" />
+                      <Smile className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                       <span>React</span>
                     </button>
 

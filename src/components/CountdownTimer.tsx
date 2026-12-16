@@ -73,18 +73,77 @@ export function calculateCountdowns(): RoBeatsCountdowns {
   };
 }
 
+let sharedCountdowns: RoBeatsCountdowns = calculateCountdowns();
+const countdownSubscribers = new Set<() => void>();
+let sharedIntervalId: ReturnType<typeof setInterval> | null = null;
+let visibilityListenerAttached = false;
+
+function notifyCountdownSubscribers() {
+  sharedCountdowns = calculateCountdowns();
+  countdownSubscribers.forEach((cb) => cb());
+}
+
+function handleVisibilityChange() {
+  if (typeof document !== 'undefined' && !document.hidden && countdownSubscribers.size > 0) {
+    notifyCountdownSubscribers();
+  }
+}
+
+function subscribeToCountdowns(callback: () => void): () => void {
+  countdownSubscribers.add(callback);
+
+  if (sharedIntervalId === null) {
+    sharedCountdowns = calculateCountdowns();
+    sharedIntervalId = setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden) return;
+      notifyCountdownSubscribers();
+    }, 1000);
+  }
+
+  if (!visibilityListenerAttached && typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    visibilityListenerAttached = true;
+  }
+
+  return () => {
+    countdownSubscribers.delete(callback);
+    if (countdownSubscribers.size === 0 && sharedIntervalId !== null) {
+      clearInterval(sharedIntervalId);
+      sharedIntervalId = null;
+      if (visibilityListenerAttached && typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', handleVisibilityChange);
+        visibilityListenerAttached = false;
+      }
+    }
+  };
+}
+
 export function useRoBeatsCountdowns(): RoBeatsCountdowns {
-  const [countdowns, setCountdowns] = useState<RoBeatsCountdowns>(() => calculateCountdowns());
+  const [countdowns, setCountdowns] = useState<RoBeatsCountdowns>(() => sharedCountdowns);
 
   useEffect(() => {
-    const timer = setInterval(() => {
-      setCountdowns(calculateCountdowns());
-    }, 1000);
-    return () => clearInterval(timer);
+    setCountdowns(calculateCountdowns());
+    return subscribeToCountdowns(() => {
+      setCountdowns(sharedCountdowns);
+    });
   }, []);
 
   return countdowns;
 }
+
+export const LiveCountdownValue: React.FC<{
+  type: 'daily' | 'weekly';
+  className?: string;
+}> = React.memo(({ type, className = '' }) => {
+  const countdowns = useRoBeatsCountdowns();
+  return (
+    <span className={className}>
+      {type === 'daily' ? countdowns.daily.formatted : countdowns.weekly.formatted}
+    </span>
+  );
+});
+
+LiveCountdownValue.displayName = 'LiveCountdownValue';
 
 interface CountdownBadgeProps {
   type: 'daily' | 'weekly' | 'leaderboard';
@@ -92,7 +151,7 @@ interface CountdownBadgeProps {
   className?: string;
 }
 
-export const CountdownBadge: React.FC<CountdownBadgeProps> = ({
+export const CountdownBadge: React.FC<CountdownBadgeProps> = React.memo(({
   type,
   compact = false,
   className = '',
@@ -102,12 +161,12 @@ export const CountdownBadge: React.FC<CountdownBadgeProps> = ({
   if (type === 'daily') {
     return (
       <div
-        className={`inline-flex items-center gap-1.5 px-2 py-0.5 bg-[#600296]/50 border border-[#967b02] text-pink-100 text-[11px] font-mono-numbers ${className}`}
+        className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200 text-[11px] font-mono-numbers ${className}`}
       >
-        <Timer className="w-3 h-3 text-pink-300 shrink-0" />
+        <Timer className="w-3 h-3 text-emerald-700 dark:text-emerald-400 shrink-0" />
         <span className="font-bold tracking-tight">{countdowns.daily.formatted}</span>
         {!compact && (
-          <span className="text-[10px] text-pink-200 font-sans font-medium uppercase tracking-wider">
+          <span className="text-[10px] text-emerald-700 dark:text-emerald-400 font-sans font-medium uppercase tracking-wider">
             left
           </span>
         )}
@@ -118,12 +177,12 @@ export const CountdownBadge: React.FC<CountdownBadgeProps> = ({
   if (type === 'weekly') {
     return (
       <div
-        className={`inline-flex items-center gap-1.5 px-2 py-0.5 bg-[#600296]/50 border border-[#967b02] text-pink-100 text-[11px] font-mono-numbers ${className}`}
+        className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/70 border border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200 text-[11px] font-mono-numbers ${className}`}
       >
-        <Timer className="w-3 h-3 text-pink-300 shrink-0" />
+        <Timer className="w-3 h-3 text-amber-700 dark:text-amber-400 shrink-0" />
         <span className="font-bold tracking-tight">{countdowns.weekly.formatted}</span>
         {!compact && (
-          <span className="text-[10px] text-pink-200 font-sans font-medium uppercase tracking-wider">
+          <span className="text-[10px] text-amber-700 dark:text-amber-400 font-sans font-medium uppercase tracking-wider">
             left
           </span>
         )}
@@ -133,15 +192,17 @@ export const CountdownBadge: React.FC<CountdownBadgeProps> = ({
 
   return (
     <div
-      className={`inline-flex items-center gap-1.5 px-2 py-0.5 bg-[#600296]/50 border border-[#967b02] text-pink-100 text-[11px] font-mono-numbers ${className}`}
+      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cyan-50 dark:bg-cyan-950/70 border border-cyan-200 dark:border-cyan-800 text-cyan-900 dark:text-cyan-200 text-[11px] font-mono-numbers ${className}`}
     >
-      <Timer className="w-3 h-3 text-pink-300 shrink-0" />
+      <Timer className="w-3 h-3 text-cyan-700 dark:text-cyan-400 shrink-0" />
       <span className="font-bold tracking-tight">{countdowns.weekly.formatted}</span>
       {!compact && (
-        <span className="text-[10px] text-pink-200 font-sans font-medium uppercase tracking-wider">
+        <span className="text-[10px] text-cyan-700 dark:text-cyan-400 font-sans font-medium uppercase tracking-wider">
           left
         </span>
       )}
     </div>
   );
-};
+});
+
+CountdownBadge.displayName = 'CountdownBadge';

@@ -139,7 +139,7 @@ export interface Comment {
 
 export type PostComment = Comment;
 
-export type NewsCategory = 'All' | 'Daily mission' | 'Weekly mission' | 'New song' | 'Updates' | string;
+export type NewsCategory = 'Today News' | 'All' | 'Daily mission' | 'Weekly mission' | 'Weekly Leaderboard' | string;
 
 export interface Article {
   id: string;

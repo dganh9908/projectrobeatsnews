@@ -38,8 +38,31 @@ import {
 // In-memory cache for fast local access
 let cachedSongs: SongEntry[] | null = null;
 let cachedElements: ElementConfig[] | null = null;
+let pendingElementsPromise: Promise<ElementConfig[]> | null = null;
 let cachedRanks: RankConfig[] | null = null;
+let pendingRanksPromise: Promise<RankConfig[]> | null = null;
 let cachedFrames: DifficultyFramesConfig | null = null;
+let pendingFramesPromise: Promise<DifficultyFramesConfig> | null = null;
+
+export const FRAMES_UPDATED_EVENT = 'robeats:frames-updated';
+
+export function getCachedElementsList(): ElementConfig[] | null {
+  return cachedElements;
+}
+
+export function getCachedRanksList(): RankConfig[] | null {
+  return cachedRanks;
+}
+
+export function getCachedDifficultyFrames(): DifficultyFramesConfig | null {
+  return cachedFrames;
+}
+
+function broadcastFramesUpdate(frames: DifficultyFramesConfig) {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent(FRAMES_UPDATED_EVENT, { detail: frames }));
+  }
+}
 
 function getAuthToken(): string | null {
   try {
@@ -227,34 +250,52 @@ export function adminResetOverrides() {
 /**
  * Elements API: Fetch all configured element types and their image URLs
  */
-export async function fetchElementsList(): Promise<ElementConfig[]> {
-  try {
-    const fsElements = await fetchElementsFromFirestore();
-    if (fsElements.length > 0) {
-      cachedElements = fsElements;
-      return fsElements;
-    }
-  } catch (err) {
-    console.warn('Firestore fetchElements fallback:', err);
+export async function fetchElementsList(forceRefresh: boolean = false): Promise<ElementConfig[]> {
+  if (!forceRefresh && cachedElements && cachedElements.length > 0) {
+    return cachedElements;
+  }
+  if (!forceRefresh && pendingElementsPromise) {
+    return pendingElementsPromise;
   }
 
-  try {
-    const res = await fetch('/api/elements');
-    if (res.ok) {
-      const data: ElementConfig[] = await safeJson(res, []);
-      if (Array.isArray(data) && data.length > 0) {
-        cachedElements = data;
-        return data;
+  const loadPromise = (async () => {
+    try {
+      const fsElements = await fetchElementsFromFirestore();
+      if (fsElements.length > 0) {
+        cachedElements = fsElements;
+        return fsElements;
       }
+    } catch (err) {
+      console.warn('Firestore fetchElements fallback:', err);
     }
-  } catch (err) {
-    console.error('Error fetching elements', err);
-  }
 
-  if (!cachedElements) {
-    cachedElements = buildDefaultElements();
+    try {
+      const res = await fetch('/api/elements');
+      if (res.ok) {
+        const data: ElementConfig[] = await safeJson(res, []);
+        if (Array.isArray(data) && data.length > 0) {
+          cachedElements = data;
+          return data;
+        }
+      }
+    } catch (err) {
+      console.error('Error fetching elements', err);
+    }
+
+    if (!cachedElements) {
+      cachedElements = buildDefaultElements();
+    }
+    return cachedElements;
+  })();
+
+  pendingElementsPromise = loadPromise;
+  try {
+    return await loadPromise;
+  } finally {
+    if (pendingElementsPromise === loadPromise) {
+      pendingElementsPromise = null;
+    }
   }
-  return cachedElements;
 }
 
 /**
@@ -587,29 +628,43 @@ export async function fetchRanksList(forceRefresh: boolean = false): Promise<Ran
   if (!forceRefresh && cachedRanks && cachedRanks.length > 0) {
     return cachedRanks;
   }
-
-  try {
-    const fsRanks = await fetchRanksFromFirestore();
-    cachedRanks = fsRanks;
-    return fsRanks;
-  } catch (err) {
-    console.warn('Firestore fetchRanks fallback:', err);
+  if (!forceRefresh && pendingRanksPromise) {
+    return pendingRanksPromise;
   }
 
-  try {
-    const res = await fetch('/api/ranks');
-    if (res.ok) {
-      const ranks = await safeJson(res, []);
-      if (Array.isArray(ranks) && ranks.length > 0) {
-        cachedRanks = ranks;
-        return ranks;
-      }
+  const loadPromise = (async () => {
+    try {
+      const fsRanks = await fetchRanksFromFirestore();
+      cachedRanks = fsRanks;
+      return fsRanks;
+    } catch (err) {
+      console.warn('Firestore fetchRanks fallback:', err);
     }
-  } catch (err) {
-    console.error('Failed to load ranks:', err);
-  }
 
-  return DEFAULT_ROBEATS_RANKS;
+    try {
+      const res = await fetch('/api/ranks');
+      if (res.ok) {
+        const ranks = await safeJson(res, []);
+        if (Array.isArray(ranks) && ranks.length > 0) {
+          cachedRanks = ranks;
+          return ranks;
+        }
+      }
+    } catch (err) {
+      console.error('Failed to load ranks:', err);
+    }
+
+    return DEFAULT_ROBEATS_RANKS;
+  })();
+
+  pendingRanksPromise = loadPromise;
+  try {
+    return await loadPromise;
+  } finally {
+    if (pendingRanksPromise === loadPromise) {
+      pendingRanksPromise = null;
+    }
+  }
 }
 
 /**
@@ -682,23 +737,40 @@ export async function fetchDifficultyFrames(forceRefresh: boolean = false): Prom
   if (!forceRefresh && cachedFrames) {
     return cachedFrames;
   }
-  try {
-    const fsFrames = await fetchDifficultyFramesFromFirestore();
-    cachedFrames = fsFrames;
-    return fsFrames;
-  } catch (err) {
-    console.warn('Firestore fetchDifficultyFrames fallback:', err);
+  if (!forceRefresh && pendingFramesPromise) {
+    return pendingFramesPromise;
   }
 
+  const loadPromise = (async () => {
+    try {
+      const fsFrames = await fetchDifficultyFramesFromFirestore();
+      cachedFrames = fsFrames;
+      broadcastFramesUpdate(fsFrames);
+      return fsFrames;
+    } catch (err) {
+      console.warn('Firestore fetchDifficultyFrames fallback:', err);
+    }
+
+    try {
+      const res = await fetch('/api/frames');
+      if (!res.ok) throw new Error('Failed to fetch difficulty frames');
+      const data = await safeJson(res, DEFAULT_DIFFICULTY_FRAMES);
+      cachedFrames = data;
+      broadcastFramesUpdate(data);
+      return data;
+    } catch (err) {
+      console.error('Failed to load frames:', err);
+      return DEFAULT_DIFFICULTY_FRAMES;
+    }
+  })();
+
+  pendingFramesPromise = loadPromise;
   try {
-    const res = await fetch('/api/frames');
-    if (!res.ok) throw new Error('Failed to fetch difficulty frames');
-    const data = await safeJson(res, DEFAULT_DIFFICULTY_FRAMES);
-    cachedFrames = data;
-    return data;
-  } catch (err) {
-    console.error('Failed to load frames:', err);
-    return DEFAULT_DIFFICULTY_FRAMES;
+    return await loadPromise;
+  } finally {
+    if (pendingFramesPromise === loadPromise) {
+      pendingFramesPromise = null;
+    }
   }
 }
 
@@ -709,6 +781,7 @@ export async function updateDifficultyFrames(frames: DifficultyFramesConfig): Pr
   if (auth.currentUser) {
     const saved = await saveDifficultyFramesInFirestore(frames);
     cachedFrames = saved;
+    broadcastFramesUpdate(saved);
     return saved;
   }
 
@@ -730,6 +803,7 @@ export async function updateDifficultyFrames(frames: DifficultyFramesConfig): Pr
   const result = await safeJson(res, {});
   const finalFrames: DifficultyFramesConfig = result?.frames || frames;
   cachedFrames = finalFrames;
+  broadcastFramesUpdate(finalFrames);
   return finalFrames;
 }
 

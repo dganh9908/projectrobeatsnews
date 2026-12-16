@@ -220,11 +220,15 @@ service cloud.firestore {
 
     function isValidWebhookConfig(data) {
       return data.keys().hasAll(['id', 'updatedAt'])
-        && data.keys().hasOnly(['id', 'dailyMission', 'weeklyMission', 'newSong', 'updates', 'templates', 'updatedAt'])
+        && data.keys().hasOnly([
+          'id', 'dailyMission', 'weeklyMission', 'weeklyLeaderboard',
+          'newSong', 'updates', 'templates', 'updatedAt'
+        ])
         && isValidId(data.id)
         && data.updatedAt is timestamp
         && (!('dailyMission' in data) || (data.dailyMission is string && data.dailyMission.size() <= 512))
         && (!('weeklyMission' in data) || (data.weeklyMission is string && data.weeklyMission.size() <= 512))
+        && (!('weeklyLeaderboard' in data) || (data.weeklyLeaderboard is string && data.weeklyLeaderboard.size() <= 512))
         && (!('newSong' in data) || (data.newSong is string && data.newSong.size() <= 512))
         && (!('updates' in data) || (data.updates is string && data.updates.size() <= 512))
         && (!('templates' in data) || data.templates is map);
@@ -529,25 +533,27 @@ service cloud.firestore {
     }
 
     match /webhooks/{webhookId} {
-      allow get: if isStaff() && isValidId(webhookId);
+      allow get: if isValidId(webhookId) && isStaff();
       allow list: if isBootstrapAdmin();
 
-      allow create: if isAdmin()
+      allow create: if isVerified()
         && isValidId(webhookId)
         && isValidWebhookConfig(incoming())
         && incoming().id == webhookId
-        && incoming().updatedAt == request.time;
+        && incoming().updatedAt == request.time
+        && isAdmin();
 
-      allow update: if isAdmin()
+      allow update: if isVerified()
         && isValidId(webhookId)
         && isValidWebhookConfig(incoming())
         && incoming().id == existing().id
         && incoming().updatedAt == request.time
         && incoming().diff(existing()).affectedKeys().hasOnly([
-          'dailyMission', 'weeklyMission', 'newSong', 'updates', 'templates', 'updatedAt'
-        ]);
+          'dailyMission', 'weeklyMission', 'weeklyLeaderboard', 'newSong', 'updates', 'templates', 'updatedAt'
+        ])
+        && isAdmin();
 
-      allow delete: if isAdmin() && isValidId(webhookId);
+      allow delete: if isValidId(webhookId) && isAdmin();
     }
 
     match /web_updates/{updateId} {

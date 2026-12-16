@@ -46,13 +46,13 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
           src={cleanSrc}
           alt={alt}
           referrerPolicy="no-referrer"
-          className={`${sizeClasses} object-cover shrink-0 border border-[#967b02] bg-[#0B0612]`}
+          className={`${sizeClasses} rounded-full object-cover shrink-0 border border-slate-200 bg-slate-100`}
           onError={() => setFailed(true)}
         />
       ) : (
         <div
           aria-label={alt}
-          className={`${sizeClasses} shrink-0 border border-[#967b02] bg-[#600296] text-white font-display font-bold flex items-center justify-center select-none`}
+          className={`${sizeClasses} rounded-full shrink-0 border border-blue-200 bg-blue-600 text-white font-display font-bold flex items-center justify-center select-none`}
         >
           {initial && initial !== 'A' ? initial : <User className={iconSizes} />}
         </div>

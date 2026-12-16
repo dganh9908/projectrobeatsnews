@@ -172,14 +172,18 @@ export const ArticleModal: React.FC<{
                       onClick={() => setSelectedSongDetail(song)}
                       className="p-3 bg-black/40 rounded-xl border border-zinc-800 flex items-center gap-3 cursor-pointer hover:border-cyan-500/50 hover:bg-zinc-900/40 transition group"
                     >
-                      <FramedSongCover
-                        coverArt={song.coverArt || song.coverArtNormal || song.coverArtEasy || song.coverArtHard || ''}
-                        difficulty={cd}
-                        song={song}
-                        hasEasyDifficulty={hasE}
-                        className="w-12 h-12 rounded-lg shrink-0 shadow"
-                        showDifficultyBadge
-                      />
+                      <div className="shrink-0 pt-1 pr-1 pb-1">
+                        <FramedSongCover
+                          coverArt={song.coverArt || song.coverArtNormal || song.coverArtEasy || song.coverArtHard || ''}
+                          difficulty={cd}
+                          song={song}
+                          hasEasyDifficulty={hasE}
+                          showDifficultyLevel
+                          showElementBadge
+                          badgeSize="xs"
+                          className="w-12 h-12"
+                        />
+                      </div>
                       <div className="flex-1 min-w-0 text-xs">
                         <div className="font-semibold text-zinc-200 truncate group-hover:text-cyan-400 transition-colors">{song.title}</div>
                         <div className="text-[11px] text-zinc-400 truncate">{song.artist}</div>
