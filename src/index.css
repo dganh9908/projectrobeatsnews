@@ -231,3 +231,58 @@
     animation: none !important;
   }
 }
+
+@keyframes weeklyMissionBarFlip {
+  0%, 82% {
+    transform: rotateX(0deg);
+    animation-timing-function: cubic-bezier(0.25, 0.85, 0.3, 1);
+  }
+  100% {
+    transform: rotateX(360deg);
+  }
+}
+
+/* Desktop-only Mission & Leaderboard Animations (strictly excluded on phones & tablets) */
+@media (hover: hover) and (pointer: fine) and (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .wm-stage {
+    perspective: 1100px;
+  }
+
+  .wm-flip-bar {
+    transform-origin: center center;
+    backface-visibility: visible;
+    will-change: transform;
+    animation: weeklyMissionBarFlip 5s linear infinite;
+  }
+
+  .wm-flip-bar-delay {
+    animation-delay: 0.28s;
+  }
+
+  .wl-flip-trigger {
+    position: relative;
+    perspective: 800px;
+    z-index: 1;
+  }
+
+  .wl-flip-trigger:hover,
+  .wl-flip-trigger:focus-visible {
+    z-index: 20;
+  }
+
+  .wl-flip-inner {
+    transform: rotateY(0deg) scale(1) translateY(0);
+    transform-origin: center center;
+    will-change: transform;
+    transition:
+      transform 620ms cubic-bezier(0.22, 1, 0.36, 1),
+      filter 300ms ease;
+  }
+
+  .wl-flip-trigger:hover .wl-flip-inner,
+  .wl-flip-trigger:focus-visible .wl-flip-inner {
+    transform: rotateY(360deg) scale(1.14) translateY(-4px);
+    filter: drop-shadow(0 12px 20px rgba(34, 211, 238, 0.32));
+  }
+}
+

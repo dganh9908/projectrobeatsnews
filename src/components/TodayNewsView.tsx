@@ -554,7 +554,7 @@ export const TodayNewsView: React.FC<TodayNewsViewProps> = React.memo(({
             </div>
 
             {/* 2 Weekly Mission Song Rows — proportionally centered and scaled with viewport */}
-            <div className="flex-1 min-h-0 px-[clamp(0.875rem,2vw,1.75rem)] py-[clamp(0.65rem,1.4vh,1.15rem)] flex flex-col justify-center gap-[clamp(0.5rem,1.2vh,0.95rem)] bg-[#241305]">
+            <div className="wm-stage flex-1 min-h-0 px-[clamp(0.875rem,2vw,1.75rem)] py-[clamp(0.65rem,1.4vh,1.15rem)] flex flex-col justify-center gap-[clamp(0.5rem,1.2vh,0.95rem)] bg-[#241305]">
               {weeklyMissionSongs.length === 0 ? (
                 <div className="py-5 flex flex-col items-center justify-center text-center">
                   <p className="text-sm font-semibold text-amber-100/75">
@@ -575,7 +575,7 @@ export const TodayNewsView: React.FC<TodayNewsViewProps> = React.memo(({
                       key={song.uniqueKey || `${weeklyMissionPost?.id}_${song.id}_${idx}`}
                       type="button"
                       onClick={() => onSongClick?.(song)}
-                      className="w-full text-left flex items-center gap-[clamp(0.75rem,1.4vw,1.15rem)] p-[clamp(0.5rem,1.1vh,0.85rem)] rounded-2xl bg-[#341B08]/90 hover:bg-[#42230B] border border-amber-800/50 hover:border-amber-500/70 transition-colors cursor-pointer group/wm"
+                      className={`wm-flip-bar ${idx > 0 ? 'wm-flip-bar-delay' : ''} w-full text-left flex items-center gap-[clamp(0.75rem,1.4vw,1.15rem)] p-[clamp(0.5rem,1.1vh,0.85rem)] rounded-2xl bg-[#341B08]/90 hover:bg-[#42230B] border border-amber-800/50 hover:border-amber-500/70 transition-colors cursor-pointer group/wm`}
                     >
                       <div className="shrink-0 w-[clamp(58px,15.5vw,72px)] lg:w-[clamp(58px,8.8vmin,90px)] pt-1.5 pr-2.5 pb-2.5 pl-0.5">
                         <FramedSongCover
@@ -679,9 +679,9 @@ export const TodayNewsView: React.FC<TodayNewsViewProps> = React.memo(({
                         onClick={() => onSongClick?.(song)}
                         title={song.title}
                         aria-label={song.title}
-                        className="min-w-0 w-full flex items-center justify-center group/lb rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 cursor-pointer"
+                        className="wl-flip-trigger min-w-0 w-full flex items-center justify-center group/lb rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 cursor-pointer"
                       >
-                        <div className="w-full max-w-[clamp(70px,21vw,110px)] lg:max-w-[clamp(70px,13vmin,128px)] pt-[8%] pr-[10%] pb-[10%] pl-[2%]">
+                        <div className="wl-flip-inner w-full max-w-[clamp(70px,21vw,110px)] lg:max-w-[clamp(70px,13vmin,128px)] pt-[8%] pr-[10%] pb-[10%] pl-[2%]">
                           <FramedSongCover
                             coverArt={
                               song.coverArt ||
@@ -701,7 +701,7 @@ export const TodayNewsView: React.FC<TodayNewsViewProps> = React.memo(({
                             badgeSize="fluid"
                             elementSize="lg"
                             className="w-full"
-                            imageClassName="w-full h-full object-cover group-hover/lb:scale-105"
+                            imageClassName="w-full h-full object-cover"
                           />
                         </div>
                       </button>
